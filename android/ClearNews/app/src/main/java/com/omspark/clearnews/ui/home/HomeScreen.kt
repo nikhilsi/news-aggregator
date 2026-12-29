@@ -211,10 +211,11 @@ private fun StoryGrid(feed: FeedState, loader: FeedLoader, newSince: Instant?, o
         }
     }
     // A reload that brings new stories shows them: Compose would hold on to the story that was first before.
-    remember(feed.stories) {
+    val stories = remember(feed.stories) {
         Snapshot.withoutReadObservation {
             if (place.firstVisibleItemIndex == 0 && place.firstVisibleItemScrollOffset == 0) place.requestScrollToItem(0)
         }
+        feed.stories
     }
     LaunchedEffect(nearEnd, feed.more, feed.reloading, feed.stories.size) {
         if (nearEnd && feed.more == More.READY) loader.loadNextPage()
@@ -231,7 +232,7 @@ private fun StoryGrid(feed: FeedState, loader: FeedLoader, newSince: Instant?, o
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        items(feed.stories, key = { it.url }) { article ->
+        items(stories, key = { it.url }) { article ->
             ArticleCard(
                 article = article,
                 now = now,
