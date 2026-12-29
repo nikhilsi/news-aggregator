@@ -3,8 +3,8 @@
 #   android/scripts/emulator.sh start cn-api37-pixel8a
 #   android/scripts/ui-tests.sh             all tests
 #   android/scripts/ui-tests.sh TodayTest   one class
-# It judges the run by the result files, not by Gradle's exit code: the test engine once said BUILD SUCCESSFUL
-# after running nothing (GitaVani, Dec 8, 2026). Exits 1 unless at least one test ran and none failed.
+# It checks the result files as well as Gradle's exit code: the test engine once said BUILD SUCCESSFUL after
+# running nothing (GitaVani, Dec 8, 2026). Exits 1 unless at least one test ran, none failed and Gradle agrees.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)/ClearNews"
@@ -18,6 +18,10 @@ if [[ "$("${ADB[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
   echo "no booted emulator at $ANDROID_SERIAL; run android/scripts/emulator.sh start <avd> first"
   exit 1
 fi
+if [[ "$("${ADB[@]}" emu avd name 2>/dev/null | head -1 | tr -d '\r')" != cn-* ]]; then
+  echo "$ANDROID_SERIAL is not one of ClearNews's emulators"
+  exit 1
+fi
 "${ADB[@]}" uninstall com.omspark.clearnews.debug >/dev/null 2>&1 || true
 "${ADB[@]}" uninstall com.omspark.clearnews.debug.test >/dev/null 2>&1 || true
 rm -rf "${RESULTS:?}"
@@ -25,9 +29,9 @@ rm -rf "${RESULTS:?}"
 filter=()
 [[ -n "${1:-}" ]] && filter=("-Pandroid.testInstrumentationRunnerArguments.class=com.omspark.clearnews.$1")
 log="${TMPDIR:-/tmp}/clearnews-ui-tests.log"
-(cd "$ROOT" && ./gradlew connectedDebugAndroidTest ${filter[@]+"${filter[@]}"} --console=plain > "$log" 2>&1) || true
+(cd "$ROOT" && ./gradlew connectedDebugAndroidTest ${filter[@]+"${filter[@]}"} --console=plain > "$log" 2>&1) && built=0 || built=$?
 
-python3 -I - "$RESULTS" "$log" <<'PY'
+python3 -I - "$RESULTS" "$log" "$built" <<'PY'
 import sys, glob, xml.etree.ElementTree as ET
 files = glob.glob(sys.argv[1] + "/*.xml")
 if not files:
@@ -47,9 +51,12 @@ for f in files:
         ran += 1
         if problem is not None:
             failed += 1
-            print("  FAIL " + name + ": " + (problem.text or "").strip().splitlines()[0][:300])
+            print("  FAIL " + name + ": " + (problem.text or "no message").strip().split("\n")[0][:300])
         else:
             print("  ok   " + name)
 print("%d ran, %d failed, %d skipped" % (ran, failed, skipped))
+if sys.argv[3] != "0" and not failed:
+    print("Gradle failed although no test did: the run may be incomplete. See " + sys.argv[2])
+    sys.exit(1)
 sys.exit(1 if ran == 0 or failed else 0)
 PY

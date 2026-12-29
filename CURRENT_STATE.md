@@ -2,7 +2,7 @@
 
 **Last Updated**: December 28, 2026
 
-## Status: Live on Cloudflare at getclearnews.com | iOS v2.1 on App Store | Android v1.0.0 (APK) | 51 sources across 15 categories
+## Status: Live on Cloudflare at getclearnews.com | iOS v2.1 on App Store | Android v2.2.0 in progress | 51 sources across 15 categories
 
 ### Move to Cloudflare (Nov 1, 2026, task #400)
 
@@ -35,8 +35,8 @@ Decisions made with the move (Nikhil): Google Analytics removed (it never worked
 - 2.1 (build 6, #425) has been live on the App Store since Nov 10, 2026, 9:21 AM PT, released by Apple on approval (submitted Nov 9). Build 3 (Nov 5) brought the Today screen with "Covered by N outlets" and the Fox and NPR marks, the reader display fixes and the About text; builds 4 to 6 (Nov 9) added the morning edition (a Settings switch and time, a one-time offer at the end of Today, a tap that opens the story; #435) and breaking news (#487). Checked with the decoder sweep and a simulator run against production, then on TestFlight by Nikhil and Urmila (Family Testers; uploads with `ios/scripts/testflight-upload.sh`). Store text and screenshots: `appstore/`. Full feature list in [ios/README.md](ios/README.md).
 - Phones still on 2.0 (user agent `ClearNews/2`) keep working against the same API.
 
-### Android App (Kotlin + Jetpack Compose): v1.0.0
-- The March 2026 code, unchanged by the move. An old signed APK sits on GitHub Releases. It was never publicized and isn't a channel. ClearNews is not on Google Play or F-Droid yet.
+### Android App (Kotlin + Jetpack Compose): v2.2.0, in progress
+- Built up from the March 2026 code (1.0.0), step by step: [docs/android-spec.md](docs/android-spec.md). An old signed APK sits on GitHub Releases. It was never publicized and isn't a channel. ClearNews is not on Google Play or F-Droid yet.
 - In progress since Dec 28, 2026: #426 brings the app level with iPhone 2.1, and #503 puts it on Google Play as a new app, `com.omspark.clearnews`, in the OmSpark LLC organization account. Google Play is the only channel. Comparison: [docs/reviews/2026-12-28-android-vs-iphone-2.1.md](docs/reviews/2026-12-28-android-vs-iphone-2.1.md).
 - The `clearnews` key (RSA 2048, valid to 2053) becomes the Google Play upload key. It is backed up in `~/.secrets/android/` since Nov 10.
 

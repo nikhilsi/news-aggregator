@@ -23,16 +23,19 @@ mkdir -p "$STATE_DIR"
 running_pid() {
   [[ -f "$PID_FILE" ]] || return 1
   local pid; pid=$(cat "$PID_FILE")
-  kill -0 "$pid" 2>/dev/null && echo "$pid"
+  # The number could have been reused by another program since.
+  ps -o command= -p "$pid" 2>/dev/null | grep -q -- "-port $PORT" && echo "$pid"
 }
 
 case "${1:-}" in
   start)
     avd="${2:?usage: emulator.sh start <avd> [--window]}"
+    if [[ "$avd" != cn-* ]]; then echo "only ClearNews's own emulators (cn-...)"; exit 2; fi
     if pid=$(running_pid); then echo "already running (pid $pid); stop it first"; exit 1; fi
+    if "${ADB[@]}" get-state >/dev/null 2>&1; then echo "something else already runs as $SERIAL"; exit 1; fi
     window_flag=(-no-window)
     [[ "${3:-}" == "--window" ]] && window_flag=()
-    nohup "$EMULATOR" -avd "$avd" -port "$PORT" "${window_flag[@]}" -no-snapshot-save -no-boot-anim > "$LOG_FILE" 2>&1 &
+    nohup "$EMULATOR" -avd "$avd" -port "$PORT" ${window_flag[@]+"${window_flag[@]}"} -no-snapshot-save -no-boot-anim > "$LOG_FILE" 2>&1 &
     echo $! > "$PID_FILE"
     echo "started $avd as $SERIAL (pid $(cat "$PID_FILE")), log $LOG_FILE"
     # Up to 6 minutes for Android to finish booting. Stop early if the emulator process dies.

@@ -21,7 +21,7 @@
 
 **Optional** (if relevant to task):
 - **ios/README.md** - SwiftUI app structure
-- **android/ClearNews/README.md** - Android app architecture
+- **docs/android-spec.md** - Android app: structure, rules and the build steps
 - **worker/src/sources.ts** - News source configuration
 
 

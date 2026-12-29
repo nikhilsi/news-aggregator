@@ -30,4 +30,4 @@ export ANDROID_HOME=~/Library/Android/sdk
 ../scripts/emulator.sh stop
 ```
 
-ClearNews's emulators have names starting `cn-` and run on port 5578. The scripts never touch a phone or another app's emulator. GitHub runs the unit tests, lint and an unsigned release build on every push (`.github/workflows/android-check.yml`).
+ClearNews's emulators have names starting `cn-` and run on port 5578. The scripts never touch a phone or another app's emulator. GitHub runs the unit tests, lint and an unsigned release build on every push that touches the app (`.github/workflows/android-check.yml`).

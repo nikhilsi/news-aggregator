@@ -33,6 +33,7 @@ xcuserdata/
 
 # Android
 android/ClearNews/.gradle/
+android/ClearNews/.kotlin/
 android/ClearNews/build/
 android/ClearNews/app/build/
 android/ClearNews/local.properties
