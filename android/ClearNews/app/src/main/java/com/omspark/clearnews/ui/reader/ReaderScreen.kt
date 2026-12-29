@@ -1,5 +1,6 @@
 package com.omspark.clearnews.ui.reader
 
+import android.webkit.WebView
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -79,7 +81,11 @@ fun ReaderScreen(settings: AppSettings, onBack: () -> Unit, reader: ReaderViewMo
     val answer = (state as? ReaderState.Answer)?.content
     // The time is read once, when the answer comes: a page that changed every minute would load again every minute.
     val header = remember(answer) { ReaderHeader.of(reader.target, answer, clock()) }
-    var lost by rememberSaveable { mutableIntStateOf(0) }
+    // A story that crashes the page twice is not tried a third time. Android ending the page for memory doesn't count.
+    var crashes by rememberSaveable { mutableIntStateOf(0) }
+    var pages by remember { mutableIntStateOf(0) }
+    // Every phone has one, unless its owner switched it off.
+    val canShowPages = remember { WebView.getCurrentWebViewPackage() != null }
 
     Column(
         modifier = Modifier
@@ -90,11 +96,20 @@ fun ReaderScreen(settings: AppSettings, onBack: () -> Unit, reader: ReaderViewMo
         val below = Modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
-        val html = answer?.takeIf { it.isOk }?.contentHtml
-        if (html != null && lost < 2) {
-            Page(reader, header, html, photo, settings, attempt = lost, onLost = { lost++ }, modifier = below)
+        val html = answer?.takeIf { it.isOk }?.contentHtml?.takeIf { it.isNotBlank() }
+        if (html != null && crashes < 2 && canShowPages) {
+            Page(
+                reader, header, html, photo, settings,
+                attempt = pages,
+                onLost = { crashed ->
+                    pages++
+                    if (crashed) crashes++
+                },
+                modifier = below,
+            )
         } else {
-            Shell(header, photo, below) {
+            // Without an answer there is no second address to try, so a photo still missing leaves no box.
+            Shell(header, photo.takeUnless { state is ReaderState.NoAnswer && it == ReaderPhoto.Loading } ?: ReaderPhoto.None, below) {
                 when (val shown = state) {
                     ReaderState.Loading -> TextPlaceholder()
                     is ReaderState.NoAnswer -> Message(shown.message, "Retry", onClick = reader::load)
@@ -139,13 +154,16 @@ private fun Page(
     photo: ReaderPhoto,
     settings: AppSettings,
     attempt: Int,
-    onLost: () -> Unit,
+    onLost: (crashed: Boolean) -> Unit,
     modifier: Modifier,
 ) {
     val fontScale by settings.readerFontScale.collectAsStateWithLifecycle()
     val colors = MaterialTheme.colorScheme
-    // The text doesn't wait for the photo: one still loading has its box. If it fails, the page is made without it.
-    val withPhoto = photo != ReaderPhoto.None
+    var place by rememberSaveable { mutableFloatStateOf(0f) }
+    // The text doesn't wait for the photo: one still loading has its box. If it fails, the page is made without it,
+    // unless the reader has already scrolled: the box is out of sight then, and a new page would lose their line.
+    var withPhoto by remember { mutableStateOf(photo != ReaderPhoto.None) }
+    LaunchedEffect(photo) { if (photo == ReaderPhoto.None && place == 0f) withPhoto = false }
     val html = remember(header, content, withPhoto, colors, fontScale) {
         ReaderHtml.page(
             header = header,
@@ -162,7 +180,6 @@ private fun Page(
             fontScale = fontScale,
         )
     }
-    var place by rememberSaveable { mutableFloatStateOf(0f) }
     var shown by remember { mutableStateOf(false) }
     var everShown by remember { mutableStateOf(false) }
 
@@ -178,9 +195,9 @@ private fun Page(
                     shown = it
                     everShown = everShown || it
                 },
-                onGone = {
+                onGone = { crashed ->
                     shown = false
-                    onLost()
+                    onLost(crashed)
                 },
                 modifier = Modifier.fillMaxSize(),
             )

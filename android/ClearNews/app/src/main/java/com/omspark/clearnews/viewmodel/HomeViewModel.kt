@@ -6,6 +6,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.omspark.clearnews.ClearNewsApplication
 import com.omspark.clearnews.feed.FeedLoader
+import com.omspark.clearnews.feed.TopicSections
+import com.omspark.clearnews.feed.Visits
 import com.omspark.clearnews.model.TODAY
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -18,16 +20,45 @@ import kotlinx.coroutines.launch
 class HomeViewModel(application: Application, private val saved: SavedStateHandle) : AndroidViewModel(application) {
     private val app = application as ClearNewsApplication
 
-    val feed = FeedLoader(app.api, viewModelScope, app.now)
+    val feed = FeedLoader(app.api, viewModelScope, app.now, firstList = saved[LIST])
+
+    val topics = app.settings.topics
+    val sections = TopicSections(app.api, viewModelScope, feed, topics)
+    val visits = Visits(app.visits, app.now)
 
     /** What is in the search field. The search itself is sent after a pause (docs/android-spec.md 6.7). */
     private val _searchText = MutableStateFlow(saved[SEARCH] ?: "")
     val searchText: StateFlow<String> = _searchText.asStateFlow()
 
     private var typing: Job? = null
+    private var shownBefore = false
+    private var onScreen: Job? = null
 
     init {
         feed.open(saved[TAB] ?: TODAY, _searchText.value)
+        viewModelScope.launch { feed.state.collect { saved[LIST] = it.list } }
+    }
+
+    /**
+     * The app came to the front. The first time the lists load by themselves; later ones are the reader coming back
+     * (docs/android-spec.md section 6). Kept here and not in the activity, which Android can rebuild in between.
+     */
+    fun onShown() {
+        val newVisit = visits.arrive()
+        if (shownBefore) feed.comeBack(newVisit)
+        shownBefore = true
+        onScreen?.cancel()
+        onScreen = viewModelScope.launch {
+            while (true) {
+                delay(MINUTE)
+                visits.stillHere()
+            }
+        }
+    }
+
+    fun onHidden() {
+        onScreen?.cancel()
+        visits.stillHere()
     }
 
     fun selectTab(tab: String) = show(tab, feed.state.value.search)
@@ -62,7 +93,9 @@ class HomeViewModel(application: Application, private val saved: SavedStateHandl
 
     private companion object {
         const val TYPING_PAUSE = 400L
+        const val MINUTE = 60_000L
         const val TAB = "tab"
         const val SEARCH = "search"
+        const val LIST = "list"
     }
 }

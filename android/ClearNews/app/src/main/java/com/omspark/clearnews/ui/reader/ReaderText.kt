@@ -3,7 +3,6 @@ package com.omspark.clearnews.ui.reader
 import com.omspark.clearnews.model.ReaderContent
 import com.omspark.clearnews.model.ReaderTarget
 import com.omspark.clearnews.util.relativeTime
-import java.net.URI
 import java.time.Instant
 
 /** The headline, the outlet and the line under them. What the server's answer knows wins over what the list knew. */
@@ -24,7 +23,7 @@ data class ReaderHeader(val title: String?, val outlet: String, val line: String
         }
 
         private fun siteName(url: String): String =
-            runCatching { URI(url).host }.getOrNull()?.removePrefix("www.") ?: url
+            url.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#').removePrefix("www.")
     }
 }
 

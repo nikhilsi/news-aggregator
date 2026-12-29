@@ -47,8 +47,10 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
@@ -59,6 +61,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omspark.clearnews.feed.FeedLoader
 import com.omspark.clearnews.feed.FeedState
 import com.omspark.clearnews.feed.More
+import com.omspark.clearnews.feed.TopicSections
+import com.omspark.clearnews.feed.isNew
 import com.omspark.clearnews.model.ReaderTarget
 import com.omspark.clearnews.model.asTarget
 import com.omspark.clearnews.ui.common.EmptyContent
@@ -69,14 +73,17 @@ import com.omspark.clearnews.ui.common.isWide
 import com.omspark.clearnews.ui.common.rememberNow
 import com.omspark.clearnews.ui.today.TodayList
 import com.omspark.clearnews.viewmodel.HomeViewModel
+import java.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     home: HomeViewModel,
     onOpen: (ReaderTarget) -> Unit,
+    onEditTopics: () -> Unit,
     padding: PaddingValues,
 ) {
+    val newSince by home.visits.newSince.collectAsStateWithLifecycle()
     val feed by home.feed.state.collectAsStateWithLifecycle()
     val tabs by home.feed.tabs.collectAsStateWithLifecycle()
     val searchText by home.searchText.collectAsStateWithLifecycle()
@@ -92,6 +99,9 @@ fun HomeScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
+            // Android 8 gives a new screen's focus to the first thing that takes it. Without this that is the
+            // search field, and the keyboard opens by itself.
+            .focusTarget()
             .padding(bottom = padding.calculateBottomPadding())
             .consumeWindowInsets(PaddingValues(bottom = padding.calculateBottomPadding()))
             .imePadding(),
@@ -135,9 +145,14 @@ fun HomeScreen(
                         // Without an edition the first tab shows cards, like the others.
                         val briefAt = feed.briefAt
                         if (briefAt != null) {
-                            TodayList(feed.stories, briefAt, onOpen)
+                            val topics by home.topics.collectAsStateWithLifecycle()
+                            val lists by home.sections.lists.collectAsStateWithLifecycle()
+                            val sections = remember(feed.stories, topics, tabs, lists) {
+                                if (tabs.isEmpty()) null else TopicSections.sections(feed.stories, topics, tabs, lists)
+                            }
+                            TodayList(feed.stories, briefAt, sections, newSince, onOpen, home::selectTab, onEditTopics)
                         } else {
-                            StoryGrid(feed, home.feed, onOpen)
+                            StoryGrid(feed, home.feed, newSince, onOpen)
                         }
                     }
                 }
@@ -185,7 +200,7 @@ private fun SearchField(text: String, onType: (String) -> Unit, onClear: () -> U
 }
 
 @Composable
-private fun StoryGrid(feed: FeedState, loader: FeedLoader, onOpen: (ReaderTarget) -> Unit) {
+private fun StoryGrid(feed: FeedState, loader: FeedLoader, newSince: Instant?, onOpen: (ReaderTarget) -> Unit) {
     val haptics = LocalHapticFeedback.current
     val place = rememberLazyGridState()
     val columns = if (isWide()) 2 else 1
@@ -195,7 +210,13 @@ private fun StoryGrid(feed: FeedState, loader: FeedLoader, onOpen: (ReaderTarget
             (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - NEAR_END * info.maxSpan
         }
     }
-    LaunchedEffect(nearEnd, feed.more, feed.reloading) {
+    // A reload that brings new stories shows them: Compose would hold on to the story that was first before.
+    remember(feed.stories) {
+        Snapshot.withoutReadObservation {
+            if (place.firstVisibleItemIndex == 0 && place.firstVisibleItemScrollOffset == 0) place.requestScrollToItem(0)
+        }
+    }
+    LaunchedEffect(nearEnd, feed.more, feed.reloading, feed.stories.size) {
         if (nearEnd && feed.more == More.READY) loader.loadNextPage()
     }
 
@@ -214,6 +235,7 @@ private fun StoryGrid(feed: FeedState, loader: FeedLoader, onOpen: (ReaderTarget
             ArticleCard(
                 article = article,
                 now = now,
+                isNew = isNew(article.publishedAt, newSince),
                 onClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
                     onOpen(article.asTarget())

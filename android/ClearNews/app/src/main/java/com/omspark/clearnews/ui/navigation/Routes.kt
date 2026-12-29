@@ -16,6 +16,9 @@ data object SettingsRoute
 @Serializable
 data object AboutRoute
 
+@Serializable
+data object TopicsRoute
+
 /** The story's details travel in the route, so the reader survives Android closing the app. */
 @Serializable
 data class ReaderRoute(

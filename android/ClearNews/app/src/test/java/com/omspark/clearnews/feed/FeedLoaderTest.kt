@@ -576,6 +576,38 @@ class FeedLoaderTest {
         assertEquals(1, api.asked.size)
     }
 
+    @Test
+    fun `a Retry that fails during a silent reload leaves coming back able to reload`() = test { feed ->
+        api.answer = { offline() }
+        feed.open("all")
+        runCurrent()
+        val slow = CompletableDeferred<StoryPage>()
+        api.answer = { if (it.refresh) slow.await() else offline() }
+        feed.comeBack(newVisit = true)
+        runCurrent()
+        feed.retry()
+        runCurrent()
+        assertFalse(feed.now.reloading)
+        api.answer = { storyPage(it.tab) }
+        feed.comeBack(newVisit = true)
+        runCurrent()
+        assertEquals(20, feed.now.stories.size)
+    }
+
+    @Test
+    fun `a next page that fails in flight doesn't stop the list after a reload`() = test { feed ->
+        feed.open("latest")
+        runCurrent()
+        val slow = CompletableDeferred<StoryPage>()
+        api.answer = { if (it.page == 2) slow.await() else storyPage(it.tab, it.page) }
+        feed.loadNextPage()
+        runCurrent()
+        slow.completeExceptionally(StoryApiException("x"))
+        feed.pull()
+        runCurrent()
+        assertEquals(More.READY, feed.now.more)
+    }
+
     // The search
 
     @Test

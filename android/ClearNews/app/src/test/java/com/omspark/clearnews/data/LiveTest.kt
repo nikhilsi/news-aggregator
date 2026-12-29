@@ -1,5 +1,7 @@
 package com.omspark.clearnews.data
 
+import com.omspark.clearnews.feed.TopicSections
+import com.omspark.clearnews.feed.TopicStories
 import com.omspark.clearnews.model.TODAY
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -42,6 +44,11 @@ class LiveTest {
         assertTrue(stories > 400)
         val today = api.stories(TODAY, "", 1)
         assertTrue("Today has an edition", today.briefAt != null)
+        // The sections as the app would show them, to compare with the website's own code (android/scripts/compare-topics.mjs).
+        val topics = TopicSections.DEFAULTS
+        val lists = topics.associateWith { TopicStories.Loaded(api.stories(it, "", 1, perPage = TopicSections.ASKED).articles) }
+        val sections = TopicSections.sections(today.articles, topics, tabs, lists)
+        println("sections: " + sections.joinToString("|") { s -> s.id + "=" + s.stories!!.joinToString(",") { it.url } })
         val answer = api.reader(today.articles.first().url)
         assertTrue(answer.isOk || answer.isFailed)
     }

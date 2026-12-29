@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -86,12 +87,30 @@ class HomeTest {
     }
 
     @Test
+    fun aPullShowsTheNewStoriesAtTheTop() {
+        val api = FakeApi()
+        TestApp.open(api)
+        rule.waitForText("Test story all-1-1")
+        api.answer = { storyPage(it.tab).let { page -> page.copy(articles = List(5) { n -> story("new-$n") } + page.articles) } }
+        rule.onNode(hasScrollToIndexAction().and(hasStories)).performTouchInput { swipeDown() }
+        rule.waitForText("Test story new-0")
+        card("new-0").assertIsDisplayed()
+    }
+
+    @Test
     fun searchIsSentOnceAfterAPauseAndClearReturnsToTheTab() {
         val api = FakeApi { storyPage(if (it.search.isEmpty()) it.tab else "found") }
         TestApp.open(api)
         rule.waitForText("Test story all-1-1")
+        val typed = System.currentTimeMillis()
+        var sent = 0L
+        api.answer = {
+            sent = System.currentTimeMillis()
+            storyPage(if (it.search.isEmpty()) it.tab else "found")
+        }
         rule.onNodeWithText("Search articles").performTextInput("mars ")
         rule.waitForText("Test story found-1-1")
+        assertTrue("sent after ${sent - typed} ms", sent - typed >= 400)
         assertEquals(listOf("", "mars"), api.asked.filter { it.page == 1 }.map { it.search })
         rule.onNodeWithContentDescription("Clear search").performClick()
         rule.waitForText("Test story all-1-1")

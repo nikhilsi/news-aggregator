@@ -52,11 +52,10 @@ class ReaderScreenTest {
 
     /** The page's text, as TalkBack finds it. */
     private fun waitForPage(text: String) {
-        if (readable) {
-            rule.waitUntil("on the page: $text", 8_000) { device.hasObject(By.textStartsWith(text)) }
-        } else {
-            rule.waitForReaderPage(opened, "Test story long")
-        }
+        rule.waitForReaderPage(opened, "Test story long")
+        // The loading view over the page is gone.
+        rule.waitUntil("the page uncovered", 5_000) { rule.onAllNodes(hasText("Test story long")).fetchSemanticsNodes().isEmpty() }
+        if (readable) rule.waitUntil("on the page: $text", 8_000) { device.hasObject(By.textStartsWith(text)) }
     }
 
     /**
@@ -207,7 +206,33 @@ class ReaderScreenTest {
         answer(long)
         open()
         waitForPage("Paragraph 1.")
-        assertEquals((TestApp.context.resources.configuration.fontScale * 100).toInt(), onPage { it.settings.textZoom })
+        assertEquals(100, onPage { it.settings.textZoom })
+        opened.close()
+        device.executeShellCommand("settings put system font_scale 1.3")
+        try {
+            open()
+            waitForPage("Paragraph 1.")
+            assertEquals(130, onPage { it.settings.textZoom })
+        } finally {
+            device.executeShellCommand("settings put system font_scale 1.0")
+        }
+    }
+
+    @Test
+    fun closingAStoryWhosePhotoStillLoadsLeavesNothingWaiting() {
+        // An address that accepts and never answers.
+        val silent = java.net.ServerSocket(0)
+        story = story("long").copy(imageUrl = "https://127.0.0.1:${silent.localPort}/photo.jpg")
+        answer(long)
+        open()
+        rule.waitForReaderPage(opened, "Test story long", whole = false)
+        settle(700)
+        device.pressBack()
+        rule.waitForText("Search articles")
+        settle(1_000)
+        val waiting = Thread.getAllStackTraces().filterValues { stack -> stack.any { it.methodName == "photoBytes" } }
+        silent.close()
+        assertEquals(emptySet<Thread>(), waiting.keys)
     }
 
     @Test

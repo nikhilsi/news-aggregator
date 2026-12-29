@@ -24,25 +24,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.omspark.clearnews.feed.TopicSection
+import com.omspark.clearnews.feed.isNew
 import com.omspark.clearnews.model.Article
 import com.omspark.clearnews.model.ReaderTarget
 import com.omspark.clearnews.theme.LocalNewsColors
 import com.omspark.clearnews.ui.common.rememberNow
 import com.omspark.clearnews.ui.story.StoryRow
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Date
 
 /** A readable column on a tablet, as on the website and the iPad. */
@@ -53,7 +51,16 @@ val READING_WIDTH = 700.dp
  * stories; every headline is the publisher's own (docs/android-spec.md section 7).
  */
 @Composable
-fun TodayList(stories: List<Article>, briefAt: Instant, onOpen: (ReaderTarget) -> Unit) {
+fun TodayList(
+    stories: List<Article>,
+    briefAt: Instant,
+    /** Null while the tabs aren't known; the topics then have no names to show. */
+    sections: List<TopicSection>?,
+    newSince: Instant?,
+    onOpen: (ReaderTarget) -> Unit,
+    onSeeAll: (String) -> Unit,
+    onEditTopics: () -> Unit,
+) {
     val now by rememberNow()
     val column = Modifier
         .widthIn(max = READING_WIDTH)
@@ -66,19 +73,21 @@ fun TodayList(stories: List<Article>, briefAt: Instant, onOpen: (ReaderTarget) -
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
     ) {
-        item(key = "header") { Header(stories.size, briefAt, now, column) }
-        itemsIndexed(stories, key = { _, story -> story.url }) { index, story ->
+        item(key = "header") { Header(stories.size, stories.count { isNew(it.publishedAt, newSince) }, briefAt, now, column) }
+        // By position as well: a new edition must not carry the screen along with a story that moved down.
+        itemsIndexed(stories, key = { index, story -> "$index ${story.url}" }) { index, story ->
             Column(column) {
                 HorizontalDivider()
-                StoryRow(story, now, onOpen, number = index + 1)
+                StoryRow(story, now, onOpen, number = index + 1, isNew = isNew(story.publishedAt, newSince))
             }
         }
         item(key = "end") { CaughtUp(briefAt, now, column) }
+        if (sections != null) topicSections(sections, now, newSince, column, onOpen, onSeeAll, onEditTopics)
     }
 }
 
 @Composable
-private fun Header(stories: Int, briefAt: Instant, now: Instant, modifier: Modifier) {
+private fun Header(stories: Int, fresh: Int, briefAt: Instant, now: Instant, modifier: Modifier) {
     Column(
         modifier = modifier
             .padding(bottom = 12.dp)
@@ -93,7 +102,7 @@ private fun Header(stories: Int, briefAt: Instant, now: Instant, modifier: Modif
                 color = MaterialTheme.colorScheme.onBackground,
             )
             Text(
-                longDate(now),
+                TodayText.date(now),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -105,6 +114,10 @@ private fun Header(stories: Int, briefAt: Instant, now: Instant, modifier: Modif
             val colors = MaterialTheme.colorScheme
             Chip(TodayText.count(stories), colors.primaryContainer, colors.onPrimaryContainer, FontWeight.SemiBold)
             Chip(TodayText.updated(briefAt, now), colors.surfaceContainerHighest, colors.onSurface)
+            if (fresh > 0) {
+                val news = LocalNewsColors.current
+                Chip("$fresh new since your last visit", news.newMark, news.onNewMark, FontWeight.SemiBold)
+            }
         }
     }
 }
@@ -123,7 +136,6 @@ private fun Chip(text: String, background: Color, color: Color, weight: FontWeig
 @Composable
 private fun CaughtUp(briefAt: Instant, now: Instant, modifier: Modifier) {
     val context = LocalContext.current
-    val clock = remember(context, LocalConfiguration.current) { DateFormat.getTimeFormat(context) }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -139,21 +151,12 @@ private fun CaughtUp(briefAt: Instant, now: Instant, modifier: Modifier) {
             modifier = Modifier.padding(top = 24.dp),
         )
         Text(
-            TodayText.nextEdition(briefAt, now) { clock.format(Date.from(it)) },
+            // Made each time: the phone's time zone and its 12 or 24 hours can change while the app is open.
+            TodayText.nextEdition(briefAt, now) { DateFormat.getTimeFormat(context).format(Date.from(it)) },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 24.dp),
         )
     }
-}
-
-/** "Monday, December 28", in the phone's language and order. */
-@Composable
-private fun longDate(now: Instant): String {
-    val locale = LocalConfiguration.current.locales[0]
-    val format = remember(locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEMMMMd"), locale)
-    }
-    return format.format(now.atZone(ZoneId.systemDefault()))
 }

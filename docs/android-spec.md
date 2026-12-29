@@ -168,7 +168,7 @@ Content is at most 700 dp wide, centered.
 
 11. **Top bar:** back, share, and "Original" with its icon. About tells people to tap "Original", so the word shows.
 12. **Keeping the place.** Rotation and resizing keep the same page. If the lines rewrap and the paragraph moves off screen, the page returns to the same share of its length. After a theme change or after Android closes the app, the page loads again and goes to that share before it shows, so it doesn't jump. Photos without a known size can shift it a little.
-13. **Safety.** Scripts are off for the whole page. No file access. Headline, outlet and author are escaped. The page sends no referrer. If Android kills the page's process, the reader builds a new page once. If that dies too, it shows the last row of the table.
+13. **Safety.** Scripts are off for the whole page. No file access. Headline, outlet and author are escaped. The page sends no referrer. If the page's process ends, the reader builds a new page. A story that crashes it twice shows the last row of the table.
 
 ## 9. Topic sections and new marks
 
@@ -282,7 +282,7 @@ Each step ends with its tests passing, an independent review with every finding 
 3. **Navigation and layout.** Section 5's screens, back, edge to edge, colors, two columns. *Done when* back from the reader returns to the same place in the list (unless a new visit reloaded it), going to another tab and back keeps Today, and rotation keeps every screen.
 4. **Today.** Section 7, items 1 to 5. *Done when* it matches the iPhone's Today side by side on the same stories.
 5. **The reader.** Section 8. *Done when* one story from every source gives the same result and reason as the server, the same paragraph is on screen after rotation, a closed app returns to within one screen of it, a failed photo leaves no gap (Android 8 too), a killed page recovers, a test page with scripts runs none, and TalkBack reads a story from headline to end.
-6. **Topics and new marks.** Section 9, added to Today and the cards. *Done when* the sections match the website's for the same stories and picks.
+6. **Topics and new marks.** Section 9, added to Today and the cards. *Done when* the sections match the website's for the same stories and picks (`android/scripts/compare-topics.mjs`).
 7. **Settings, About and access.** Sections 10 and 12. *Done when* the accessibility checks pass and every screen has been looked at in both themes, at normal and largest text, on a phone, a tablet and Android 8.
 8. **Alerts in the app.** Section 11.1, with a fake Firebase. *Done when* every rule has a test, failures midway included, the app runs without Firebase's file, and the new settings and the offer pass step 7's checks.
 9. **The server's Android side.** Section 11.2, with Google's answers faked. The exact request the iPhone's sender makes to Apple is recorded before the change and checked after it. *Done when* the iPhone's tests pass unedited, but for the one that uses "android" as its example of a wrong platform. The live checks (`verify.mjs`) and the runbook cover Android too. Pushed, not deployed.

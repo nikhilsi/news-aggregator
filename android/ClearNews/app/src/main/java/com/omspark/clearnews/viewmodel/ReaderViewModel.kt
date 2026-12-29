@@ -2,6 +2,7 @@ package com.omspark.clearnews.viewmodel
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -10,6 +11,7 @@ import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
+import coil3.size.Precision
 import coil3.toBitmap
 import com.omspark.clearnews.ClearNewsApplication
 import com.omspark.clearnews.data.StoryApiException
@@ -76,6 +78,11 @@ class ReaderViewModel(application: Application, saved: SavedStateHandle) : Andro
         }
     }
 
+    /** The reader closed. A page still waiting for the photo is told there is none, or its thread would wait for ever. */
+    override fun onCleared() {
+        _photo.compareAndSet(ReaderPhoto.Loading, ReaderPhoto.None)
+    }
+
     /** The list's address first, then the server's resized copy. */
     private fun loadPhoto(address: String) {
         viewModelScope.launch {
@@ -88,7 +95,12 @@ class ReaderViewModel(application: Application, saved: SavedStateHandle) : Andro
 
     private suspend fun photoAt(address: String): ReaderPhoto? {
         // Large enough for a tablet, and never the 8,000 pixels some publishers send.
-        val request = ImageRequest.Builder(app).data(address).size(PHOTO_SIZE).allowHardware(false).build()
+        val request = ImageRequest.Builder(app)
+            .data(address)
+            .size(PHOTO_SIZE)
+            .precision(Precision.INEXACT) // Never larger than it is.
+            .allowHardware(false)
+            .build()
         return (images.execute(request) as? SuccessResult)?.let { ReaderPhoto.Ready(it.image.toBitmap()) }
     }
 
@@ -99,7 +111,11 @@ class ReaderViewModel(application: Application, saved: SavedStateHandle) : Andro
      */
     fun photoBytes(): ByteArray? {
         val ready = runBlocking { photo.first { it != ReaderPhoto.Loading } } as? ReaderPhoto.Ready ?: return null
-        val format = if (ready.bitmap.hasAlpha()) Bitmap.CompressFormat.PNG else Bitmap.CompressFormat.JPEG
+        val format = when {
+            !ready.bitmap.hasAlpha() -> Bitmap.CompressFormat.JPEG
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> Bitmap.CompressFormat.WEBP_LOSSY
+            else -> @Suppress("DEPRECATION") Bitmap.CompressFormat.WEBP
+        }
         return ByteArrayOutputStream().also { ready.bitmap.compress(format, 90, it) }.toByteArray()
     }
 

@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
@@ -14,10 +15,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -27,6 +32,7 @@ import com.omspark.clearnews.ui.home.HomeScreen
 import com.omspark.clearnews.ui.reader.ReaderScreen
 import com.omspark.clearnews.ui.settings.AboutScreen
 import com.omspark.clearnews.ui.settings.SettingsScreen
+import com.omspark.clearnews.ui.topics.TopicsScreen
 import com.omspark.clearnews.viewmodel.HomeViewModel
 
 /** The two screens with the bar at the bottom. */
@@ -45,6 +51,8 @@ fun ClearNewsNavGraph(nav: NavHostController, home: HomeViewModel, settings: App
     NavHost(
         navController = nav,
         startDestination = HomeRoute,
+        // Shows behind a screen that shrinks under a back swipe; the window itself is white.
+        modifier = Modifier.background(MaterialTheme.colorScheme.background),
         enterTransition = { EnterTransition.None },
         exitTransition = { ExitTransition.None },
         popEnterTransition = { EnterTransition.None },
@@ -55,9 +63,17 @@ fun ClearNewsNavGraph(nav: NavHostController, home: HomeViewModel, settings: App
                 HomeScreen(
                     home = home,
                     onOpen = { target: ReaderTarget -> nav.openFrom(entry, ReaderRoute(target)) },
+                    onEditTopics = { nav.openFrom(entry, TopicsRoute) },
                     padding = padding,
                 )
             }
+        }
+        composable<TopicsRoute>(
+            enterTransition = { slideInHorizontally { it / 4 } + fadeIn() },
+            popExitTransition = { slideOutHorizontally { it / 4 } + fadeOut() },
+        ) { entry ->
+            val tabs by home.feed.tabs.collectAsStateWithLifecycle()
+            TopicsScreen(settings, tabs, onBack = { nav.closeFrom(entry) })
         }
         composable<SettingsRoute> { entry ->
             MainScaffold(MainScreen.SETTINGS, ::goTo) { padding ->
@@ -100,6 +116,9 @@ private fun MainScaffold(
                         onClick = { if (item != screen) onSelect(item) },
                         icon = { Icon(item.icon, contentDescription = null) },
                         label = { Text(item.label) },
+                        colors = NavigationBarItemDefaults.colors(
+                            selectedTextColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        ),
                     )
                 }
             }

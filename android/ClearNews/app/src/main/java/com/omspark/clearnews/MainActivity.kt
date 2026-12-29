@@ -16,7 +16,6 @@ import com.omspark.clearnews.viewmodel.HomeViewModel
 
 class MainActivity : ComponentActivity() {
     private val home: HomeViewModel by viewModels()
-    private var shownBefore = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,8 +34,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // The first start loads by itself; later ones are the reader coming back (docs/android-spec.md section 6).
-        if (shownBefore) home.feed.comeBack(newVisit = false)
-        shownBefore = true
+        home.onShown()
+    }
+
+    override fun onStop() {
+        home.onHidden()
+        super.onStop()
     }
 }

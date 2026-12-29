@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. Theme, text size and topics are backed up; what belongs to one phone is not. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="clearnews_visits.xml" />
+    <exclude domain="sharedpref" path="clearnews_notifications.xml" />
+</full-backup-content>

@@ -1,5 +1,6 @@
 package com.omspark.clearnews.ui.reader
 
+import android.view.accessibility.AccessibilityEvent
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -21,7 +22,8 @@ import java.io.ByteArrayInputStream
  *
  * @param place how far down the page the reader is, as a share of its length. Restored after a reload.
  * @param onShown the page has drawn, at its place.
- * @param onGone Android ended the page's process; this view can't be used again.
+ * @param onGone the page's process ended, by a crash or because Android needed the memory; this view can't be used
+ * again.
  */
 @Composable
 fun ReaderWebView(
@@ -31,7 +33,7 @@ fun ReaderWebView(
     place: () -> Float,
     onPlace: (Float) -> Unit,
     onShown: (Boolean) -> Unit,
-    onGone: () -> Unit,
+    onGone: (crashed: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val currentPhoto by rememberUpdatedState(photo)
@@ -54,7 +56,7 @@ fun ReaderWebView(
                     photo = { currentPhoto() },
                     place = { currentPlace() },
                     onShown = { currentOnShown(true) },
-                    onGone = { currentOnGone() },
+                    onGone = { currentOnGone(it) },
                 )
                 webViewClient = client
                 setOnScrollChangeListener { _, _, y, _, _ ->
@@ -68,7 +70,7 @@ fun ReaderWebView(
             view.setBackgroundColor(background.toArgb())
             if (view.tag != html) {
                 view.tag = html
-                (view.webViewClient as PageClient).showing = false
+                (view.webViewClient as PageClient).newPage()
                 currentOnShown(false)
                 view.loadDataWithBaseURL(ReaderHtml.BASE, html, "text/html", "utf-8", null)
             }
@@ -84,20 +86,31 @@ private class PageClient(
     private val photo: () -> ByteArray?,
     private val place: () -> Float,
     private val onShown: () -> Unit,
-    private val onGone: () -> Unit,
+    private val onGone: (crashed: Boolean) -> Unit,
 ) : WebViewClient() {
     /** Whether the page has drawn at its place. */
     var showing = false
+        private set
+    private var pages = 0L
+
+    fun newPage() {
+        showing = false
+        pages++
+    }
 
     override fun onPageCommitVisible(view: WebView, url: String?) {
         // The page is laid out: go to the reader's place, and show it once that has drawn.
-        view.postVisualStateCallback(0, object : WebView.VisualStateCallback() {
+        view.postVisualStateCallback(pages, object : WebView.VisualStateCallback() {
             override fun onComplete(requestId: Long) {
+                // An answer for a page that has been replaced since.
+                if (requestId != pages) return
                 val goal = (place() * view.pageLength()).toInt()
                 if (goal > 0) view.scrollTo(0, goal)
                 view.postOnAnimation {
                     showing = true
                     onShown()
+                    // Tells TalkBack that the text is there.
+                    view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
                 }
             }
         })
@@ -120,7 +133,7 @@ private class PageClient(
     }
 
     override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
-        onGone()
+        onGone(detail.didCrash())
         return true
     }
 }

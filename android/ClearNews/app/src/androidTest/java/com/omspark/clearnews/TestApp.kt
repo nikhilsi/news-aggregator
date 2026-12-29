@@ -24,12 +24,15 @@ object TestApp {
     /** The app's time. A test can move it while the app is open. */
     var time: Instant = NOON
 
-    fun open(api: StoryApi = FakeApi()): ActivityScenario<MainActivity> {
+    fun open(api: StoryApi = FakeApi(), topics: List<String> = emptyList()): ActivityScenario<MainActivity> {
         app.api = api
         time = NOON
         app.now = { time }
         app.settings.setAppearance("light")
         app.settings.setReaderFontScale(1f)
+        app.settings.setTopics(topics)
+        app.visits.lastSeen = null
+        app.visits.base = null
         return ActivityScenario.launch(Intent(context, MainActivity::class.java))
     }
 }
@@ -44,10 +47,10 @@ private fun View.findPage(): WebView? = when (this) {
 }
 
 /** Waits until the reader's page for this headline has loaded. Its title works on every Android version. */
-fun ComposeTestRule.waitForReaderPage(opened: ActivityScenario<MainActivity>, headline: String) =
+fun ComposeTestRule.waitForReaderPage(opened: ActivityScenario<MainActivity>, headline: String, whole: Boolean = true) =
     waitUntil("the page of $headline", 10_000) {
         var loaded = false
-        opened.onActivity { a -> loaded = a.readerPage()?.let { it.title == headline && it.progress == 100 && it.contentHeight > 0 } ?: false }
+        opened.onActivity { a -> loaded = a.readerPage()?.let { it.title == headline && (it.progress == 100 || !whole) && it.contentHeight > 0 } ?: false }
         loaded
     }
 

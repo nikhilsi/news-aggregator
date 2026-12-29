@@ -175,11 +175,13 @@ class FeedLoader(
         loadNextPage()
     }
 
-    /** A new load turns "loading more" off itself: the request it cancels changes nothing (rule 1). */
+    /** A new load turns "loading more" and "reloading" off itself: the request it cancels changes nothing (rule 1). */
     private fun cancelLoads() {
         load?.cancel()
         nextPage?.cancel()
-        _state.update { if (it.more == More.LOADING) it.copy(more = More.READY) else it }
+        _state.update {
+            it.copy(more = if (it.more == More.LOADING) More.READY else it.more, reloading = false, pulled = false)
+        }
     }
 
     private fun firstLoad() {

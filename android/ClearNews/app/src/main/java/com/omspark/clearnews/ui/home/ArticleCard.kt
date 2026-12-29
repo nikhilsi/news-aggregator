@@ -1,6 +1,7 @@
 package com.omspark.clearnews.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,6 +37,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.omspark.clearnews.model.Article
 import com.omspark.clearnews.model.asTarget
+import com.omspark.clearnews.ui.story.NewMark
 import com.omspark.clearnews.util.relativeTime
 import com.omspark.clearnews.util.shareArticle
 import java.time.Instant
@@ -44,6 +46,7 @@ import java.time.Instant
 fun ArticleCard(
     article: Article,
     now: Instant,
+    isNew: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -122,14 +125,20 @@ fun ArticleCard(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = article.sourceName,
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
-                    Spacer(modifier = Modifier.weight(1f))
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = article.sourceName,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (isNew) NewMark()
+                    }
 
                     val timeText = article.publishedAt?.let { relativeTime(it, now) }.orEmpty()
                     if (timeText.isNotEmpty()) {

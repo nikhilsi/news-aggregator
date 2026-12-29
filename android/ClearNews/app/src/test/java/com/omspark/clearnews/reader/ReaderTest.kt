@@ -50,6 +50,7 @@ class ReaderTest {
         assertNull(ReaderHeader.of(alert, null, NOON).title)
         assertEquals("example.com", ReaderHeader.of(alert, null, NOON).outlet)
         assertEquals("example.com", ReaderHeader.of(alert, bare, NOON).title)
+        assertEquals("my_site.example.com", ReaderHeader.of(ReaderTarget("https://my_site.example.com/a|b?q=100%"), null, NOON).outlet)
     }
 
     @Test

@@ -16,18 +16,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.omspark.clearnews.model.Article
 import com.omspark.clearnews.model.ReaderTarget
@@ -43,6 +46,7 @@ fun StoryRow(
     onOpen: (ReaderTarget) -> Unit,
     modifier: Modifier = Modifier,
     number: Int? = null,
+    isNew: Boolean = false,
     photo: Boolean = true,
 ) {
     val haptics = LocalHapticFeedback.current
@@ -63,7 +67,7 @@ fun StoryRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .padding(top = 4.dp)
-                    .widthIn(min = 20.dp)
+                    .widthIn(min = with(LocalDensity.current) { 20.sp.toDp() })
                     // The list already reads in order.
                     .clearAndSetSemantics {},
             )
@@ -72,7 +76,7 @@ fun StoryRow(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClickLabel = "Open in reader view", onClick = ::open)
+                    .clickable(role = Role.Button, onClickLabel = "Open in reader view", onClick = ::open)
                     .padding(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
@@ -91,6 +95,7 @@ fun StoryRow(
                 ) {
                     SmallText(article.sourceName, weight = FontWeight.Medium)
                     article.publishedAt?.let { SmallText(relativeTime(it, now)) }
+                    if (isNew) NewMark()
                 }
                 BalanceMarks(article)
             }
@@ -112,7 +117,8 @@ fun SmallText(text: String, modifier: Modifier = Modifier, weight: FontWeight = 
 /** A small square photo. It disappears if it can't load. TalkBack skips it: the headline opens the same story. */
 @Composable
 private fun Thumb(url: String, onClick: () -> Unit) {
-    var failed by rememberSaveable(url) { mutableStateOf(false) }
+    // Not kept: after a weak connection the photo is tried again the next time the row shows.
+    var failed by remember(url) { mutableStateOf(false) }
     if (failed) return
     AsyncImage(
         model = url,
@@ -124,7 +130,9 @@ private fun Thumb(url: String, onClick: () -> Unit) {
             .size(64.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .clickable(onClick = onClick)
-            .clearAndSetSemantics {},
+            // Before clickable, or the photo stays a button without a name.
+            .clearAndSetSemantics {}
+            .focusProperties { canFocus = false }
+            .clickable(onClick = onClick),
     )
 }
