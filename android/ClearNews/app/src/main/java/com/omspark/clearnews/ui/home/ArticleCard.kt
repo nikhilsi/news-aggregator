@@ -35,6 +35,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.omspark.clearnews.model.Article
+import com.omspark.clearnews.model.asTarget
 import com.omspark.clearnews.util.relativeTime
 import com.omspark.clearnews.util.shareArticle
 import java.time.Instant
@@ -140,7 +141,7 @@ fun ArticleCard(
                     }
 
                     IconButton(
-                        onClick = { shareArticle(context, article) },
+                        onClick = { shareArticle(context, article.asTarget()) },
                         modifier = Modifier.size(32.dp),
                     ) {
                         Icon(

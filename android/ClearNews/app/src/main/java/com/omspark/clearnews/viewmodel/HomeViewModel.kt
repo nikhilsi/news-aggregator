@@ -2,6 +2,7 @@ package com.omspark.clearnews.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.omspark.clearnews.ClearNewsApplication
 import com.omspark.clearnews.feed.FeedLoader
@@ -13,40 +14,55 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-/** The Home screen: the lists and the search field. */
-class HomeViewModel(application: Application) : AndroidViewModel(application) {
+/** The Home screen: the lists and the search field. The tab and the search survive Android closing the app. */
+class HomeViewModel(application: Application, private val saved: SavedStateHandle) : AndroidViewModel(application) {
     private val app = application as ClearNewsApplication
 
     val feed = FeedLoader(app.api, viewModelScope, app.now)
 
     /** What is in the search field. The search itself is sent after a pause (docs/android-spec.md 6.7). */
-    private val _searchText = MutableStateFlow("")
+    private val _searchText = MutableStateFlow(saved[SEARCH] ?: "")
     val searchText: StateFlow<String> = _searchText.asStateFlow()
 
     private var typing: Job? = null
 
     init {
-        feed.open(TODAY)
+        feed.open(saved[TAB] ?: TODAY, _searchText.value)
     }
 
-    fun selectTab(tab: String) = feed.open(tab, feed.state.value.search)
+    fun selectTab(tab: String) = show(tab, feed.state.value.search)
 
     fun typeSearch(text: String) {
         _searchText.value = text
         typing?.cancel()
         if (text.isBlank()) {
-            feed.open(feed.state.value.tab)
+            show(feed.state.value.tab, "")
         } else {
             typing = viewModelScope.launch {
                 delay(TYPING_PAUSE)
-                feed.open(feed.state.value.tab, text.trim())
+                show(feed.state.value.tab, text.trim())
             }
         }
     }
 
     fun clearSearch() = typeSearch("")
 
+    /** Back from another tab or a search. */
+    fun goToToday() {
+        typing?.cancel()
+        _searchText.value = ""
+        show(TODAY, "")
+    }
+
+    private fun show(tab: String, search: String) {
+        saved[TAB] = tab
+        saved[SEARCH] = search
+        feed.open(tab, search)
+    }
+
     private companion object {
         const val TYPING_PAUSE = 400L
+        const val TAB = "tab"
+        const val SEARCH = "search"
     }
 }

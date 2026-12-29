@@ -1,14 +1,12 @@
 package com.omspark.clearnews.ui.navigation
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
@@ -19,108 +17,93 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.omspark.clearnews.model.ReaderTarget
+import com.omspark.clearnews.state.AppSettings
 import com.omspark.clearnews.ui.home.HomeScreen
 import com.omspark.clearnews.ui.reader.ReaderScreen
 import com.omspark.clearnews.ui.settings.AboutScreen
 import com.omspark.clearnews.ui.settings.SettingsScreen
-import com.omspark.clearnews.viewmodel.ClearNewsViewModel
 import com.omspark.clearnews.viewmodel.HomeViewModel
 
-private data class TabItem(
-    val label: String,
-    val icon: ImageVector,
-    val route: String,
-)
-
-private val tabs = listOf(
-    TabItem("Home", Icons.Default.Home, "home"),
-    TabItem("Settings", Icons.Default.Settings, "settings"),
-)
+/** The two screens with the bar at the bottom. */
+enum class MainScreen(val label: String, val icon: ImageVector) {
+    HOME("Home", Icons.Default.Home),
+    SETTINGS("Settings", Icons.Default.Settings),
+}
 
 @Composable
-fun ClearNewsNavGraph(
-    navController: NavHostController,
-    viewModel: ClearNewsViewModel,
-    home: HomeViewModel,
-) {
-    var selectedTab by remember { mutableIntStateOf(0) }
-    val selectedArticle by viewModel.selectedArticle.collectAsState()
+fun ClearNewsNavGraph(nav: NavHostController, home: HomeViewModel, settings: AppSettings) {
+    fun goTo(screen: MainScreen) = when (screen) {
+        MainScreen.HOME -> nav.popBackStack(HomeRoute, inclusive = false)
+        MainScreen.SETTINGS -> nav.navigate(SettingsRoute) { launchSingleTop = true }
+    }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Scaffold(
-            bottomBar = {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ) {
-                    tabs.forEachIndexed { index, tab ->
-                        NavigationBarItem(
-                            selected = selectedTab == index,
-                            onClick = {
-                                if (selectedTab != index) {
-                                    selectedTab = index
-                                    navController.navigate(tab.route) {
-                                        popUpTo(navController.graph.startDestinationId) {
-                                            saveState = false
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = false
-                                    }
-                                }
-                            },
-                            icon = {
-                                Icon(tab.icon, contentDescription = tab.label)
-                            },
-                            label = { Text(tab.label, fontSize = 11.sp) },
-                        )
-                    }
-                }
-            },
-            containerColor = MaterialTheme.colorScheme.background,
-        ) { padding ->
-            NavHost(
-                navController = navController,
-                startDestination = "home",
-                modifier = Modifier.padding(padding),
-            ) {
-                composable("home") {
-                    HomeScreen(home = home, onOpen = viewModel::openReader)
-                }
-                composable("settings") {
-                    SettingsScreen(
-                        viewModel = viewModel,
-                        onAboutClick = { navController.navigate("about") },
-                    )
-                }
-                composable("about") {
-                    AboutScreen(onBack = { navController.popBackStack() })
-                }
+    NavHost(
+        navController = nav,
+        startDestination = HomeRoute,
+        enterTransition = { EnterTransition.None },
+        exitTransition = { ExitTransition.None },
+        popEnterTransition = { EnterTransition.None },
+        popExitTransition = { ExitTransition.None },
+    ) {
+        composable<HomeRoute> { entry ->
+            MainScaffold(MainScreen.HOME, ::goTo) { padding ->
+                HomeScreen(
+                    home = home,
+                    onOpen = { target: ReaderTarget -> nav.openFrom(entry, ReaderRoute(target)) },
+                    padding = padding,
+                )
             }
         }
-
-        // Reader overlay
-        AnimatedVisibility(
-            visible = selectedArticle != null,
-            enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-            exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.background),
-            ) {
-                ReaderScreen(viewModel = viewModel)
+        composable<SettingsRoute> { entry ->
+            MainScaffold(MainScreen.SETTINGS, ::goTo) { padding ->
+                SettingsScreen(
+                    settings = settings,
+                    onAbout = { nav.openFrom(entry, AboutRoute) },
+                    padding = padding,
+                )
             }
+        }
+        composable<AboutRoute>(
+            enterTransition = { slideInHorizontally { it / 4 } + fadeIn() },
+            popExitTransition = { slideOutHorizontally { it / 4 } + fadeOut() },
+        ) { entry ->
+            AboutScreen(onBack = { nav.closeFrom(entry) })
+        }
+        composable<ReaderRoute>(
+            enterTransition = { slideInHorizontally { it / 4 } + fadeIn() },
+            popExitTransition = { slideOutHorizontally { it / 4 } + fadeOut() },
+        ) { entry ->
+            ReaderScreen(settings = settings, onBack = { nav.closeFrom(entry) })
         }
     }
+}
+
+/** A main screen with the bar. The highlighted item is the screen itself, so the two can never disagree. */
+@Composable
+private fun MainScaffold(
+    screen: MainScreen,
+    onSelect: (MainScreen) -> Unit,
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                for (item in MainScreen.entries) {
+                    NavigationBarItem(
+                        selected = item == screen,
+                        onClick = { if (item != screen) onSelect(item) },
+                        icon = { Icon(item.icon, contentDescription = null) },
+                        label = { Text(item.label) },
+                    )
+                }
+            }
+        },
+        content = content,
+    )
 }

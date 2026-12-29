@@ -75,6 +75,22 @@ class FeedLoaderTest {
     }
 
     @Test
+    fun `a pull that fails while more stories load leaves the list able to grow`() = test { feed ->
+        feed.open("latest")
+        runCurrent()
+        val slow = CompletableDeferred<StoryPage>()
+        api.answer = { if (it.refresh) offline() else slow.await() }
+        feed.loadNextPage()
+        runCurrent()
+        feed.pull()
+        runCurrent()
+        api.answer = { storyPage(it.tab, it.page) }
+        feed.loadNextPage()
+        runCurrent()
+        assertEquals(40, feed.now.stories.size)
+    }
+
+    @Test
     fun `a late answer for the tab left behind is dropped`() = test { feed ->
         val slow = CompletableDeferred<StoryPage>()
         api.answer = { if (it.tab == "latest") slow.await() else storyPage(it.tab) }
@@ -131,7 +147,7 @@ class FeedLoaderTest {
         feed.open("all")
         feed.loadNextPage()
         runCurrent()
-        assertEquals(Asked("all", "", 3, false), api.asked.last())
+        assertEquals(listOf(1, 2, 3), api.asked.filter { it.tab == "all" }.map { it.page })
         assertEquals(60, feed.now.stories.size)
     }
 
@@ -352,7 +368,10 @@ class FeedLoaderTest {
 
     @Test
     fun `coming back during the first load doesn't load twice`() = test { feed ->
+        val slow = CompletableDeferred<StoryPage>()
+        api.answer = { slow.await() }
         feed.open("all")
+        runCurrent()
         feed.comeBack(newVisit = true)
         runCurrent()
         assertEquals(1, api.asked.size)

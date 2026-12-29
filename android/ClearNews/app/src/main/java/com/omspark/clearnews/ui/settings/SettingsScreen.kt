@@ -7,7 +7,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -26,12 +32,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.omspark.clearnews.viewmodel.ClearNewsViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omspark.clearnews.state.AppSettings
 
 private val themeOptions = listOf("system" to "System", "light" to "Light", "dark" to "Dark")
 private val fontScaleOptions = listOf(0.85f to "S", 1.0f to "M", 1.15f to "L", 1.3f to "XL")
@@ -39,17 +45,19 @@ private val fontScaleOptions = listOf(0.85f to "S", 1.0f to "M", 1.15f to "L", 1
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    viewModel: ClearNewsViewModel,
-    onAboutClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    settings: AppSettings,
+    onAbout: () -> Unit,
+    padding: PaddingValues,
 ) {
-    val appearance by viewModel.settings.appearance.collectAsState()
-    val fontScale by viewModel.settings.readerFontScale.collectAsState()
+    val appearance by settings.appearance.collectAsStateWithLifecycle()
+    val fontScale by settings.readerFontScale.collectAsStateWithLifecycle()
 
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = padding.calculateBottomPadding())
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
     ) {
         TopAppBar(
             title = { Text("Settings") },
@@ -72,7 +80,7 @@ fun SettingsScreen(
                 themeOptions.forEachIndexed { index, (value, label) ->
                     SegmentedButton(
                         selected = appearance == value,
-                        onClick = { viewModel.settings.setAppearance(value) },
+                        onClick = { settings.setAppearance(value) },
                         shape = SegmentedButtonDefaults.itemShape(
                             index = index,
                             count = themeOptions.size,
@@ -102,7 +110,7 @@ fun SettingsScreen(
                 fontScaleOptions.forEachIndexed { index, (value, label) ->
                     SegmentedButton(
                         selected = fontScale == value,
-                        onClick = { viewModel.settings.setReaderFontScale(value) },
+                        onClick = { settings.setReaderFontScale(value) },
                         shape = SegmentedButtonDefaults.itemShape(
                             index = index,
                             count = fontScaleOptions.size,
@@ -122,7 +130,7 @@ fun SettingsScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onAboutClick)
+                .clickable(onClick = onAbout)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

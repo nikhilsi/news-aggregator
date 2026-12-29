@@ -65,7 +65,7 @@ Test-only, none ships in the app: JUnit, `kotlinx-coroutines-test`, the AndroidX
 3. AGP 9 has Kotlin built in, so the separate Kotlin plugin goes. Bytecode target 17. Gradle runs on Homebrew's `openjdk@17`.
 4. The hand-written ProGuard rules go if the release build decodes every response without them. The libraries ship their own.
 5. **Firebase's values without its Gradle plugin.** The build reads `google-services.json` if it is there and writes four string resources: `google_app_id`, `project_id`, `google_api_key`, `gcm_defaultSenderId`. The entry is picked by package name, since the debug app has its own. The file stays out of the public repo: step 1 adds it to `.gitignore`. Without it the app builds and runs, and alerts are hidden. Building the store bundle (`bundleRelease`) fails without it, so a store build can't ship without alerts. Other release builds work.
-6. Every request to getclearnews.com sends the user agent `ClearNewsAndroid/2.2.0`, so the server's logs can tell Android apart.
+6. Every call to the API sends the user agent `ClearNewsAndroid/2.2.0`, so the server's logs can tell Android apart.
 7. Remove `fdroid/` and `fastlane/` (the F-Droid listing, no longer used).
 
 ### 4.3 Checks on GitHub

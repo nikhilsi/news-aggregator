@@ -76,8 +76,6 @@ android {
     }
 
     testOptions {
-        // JVM tests run plain Kotlin classes; an Android call they reach by accident returns a default.
-        unitTests.isReturnDefaultValues = true
         // ./gradlew testDebugUnitTest -Plive=true also reads every tab from production (LiveTest).
         unitTests.all { it.systemProperty("live", providers.gradleProperty("live").getOrElse("")) }
     }
@@ -115,13 +113,15 @@ dependencies {
     // The UI test libraries need a newer copy than AndroidX alone would settle on, and the two must match.
     constraints {
         implementation(libs.androidx.concurrent.futures)
+        // One version of coroutines in the app and in the tests of its loading rules.
+        implementation(libs.kotlinx.coroutines.android)
     }
 
     // Tests on the Mac (app/src/test).
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 
-    // UI tests on ClearNews's own emulators only: scripts/android-ui-tests.sh.
+    // UI tests on ClearNews's own emulators only: android/scripts/ui-tests.sh.
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4.accessibility)

@@ -36,8 +36,6 @@ class HttpStoryApi(
         .callTimeout(60, TimeUnit.SECONDS)
         .build(),
 ) : StoryApi {
-    private val json = Json { ignoreUnknownKeys = true }
-
     override suspend fun stories(tab: String, search: String, page: Int, refresh: Boolean, perPage: Int): StoryPage =
         get(
             url("articles") {
@@ -108,10 +106,13 @@ class HttpStoryApi(
     @Serializable
     private data class ErrorDetail(val detail: String)
 
-    private companion object {
-        const val BASE_URL = "https://getclearnews.com"
+    internal companion object {
+        /** The server adds fields over time; the app skips the ones it doesn't know. */
+        val json = Json { ignoreUnknownKeys = true }
+
+        private const val BASE_URL = "https://getclearnews.com"
 
         /** Tells the Android app apart in the server's logs. */
-        const val USER_AGENT = "ClearNewsAndroid/${BuildConfig.VERSION_NAME}"
+        private const val USER_AGENT = "ClearNewsAndroid/${BuildConfig.VERSION_NAME}"
     }
 }

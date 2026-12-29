@@ -8,7 +8,6 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,7 +38,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -58,36 +56,41 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.omspark.clearnews.util.relativeTime
 import com.omspark.clearnews.util.shareArticle
-import com.omspark.clearnews.viewmodel.ClearNewsViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.omspark.clearnews.state.AppSettings
+import com.omspark.clearnews.theme.isAppDark
+import com.omspark.clearnews.viewmodel.ReaderState
+import com.omspark.clearnews.viewmodel.ReaderViewModel
 import java.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReaderScreen(
-    viewModel: ClearNewsViewModel,
-    modifier: Modifier = Modifier,
+    settings: AppSettings,
+    onBack: () -> Unit,
+    reader: ReaderViewModel = viewModel(),
 ) {
-    val article by viewModel.selectedArticle.collectAsState()
-    val readerContent by viewModel.readerContent.collectAsState()
-    val isLoading by viewModel.isReaderLoading.collectAsState()
-    val error by viewModel.readerError.collectAsState()
-    val fontScale by viewModel.settings.readerFontScale.collectAsState()
-    val appearance by viewModel.settings.appearance.collectAsState()
-
-    val currentArticle = article ?: return
+    val state by reader.state.collectAsStateWithLifecycle()
+    val fontScale by settings.readerFontScale.collectAsStateWithLifecycle()
+    val appearance by settings.appearance.collectAsStateWithLifecycle()
+    val readerContent = (state as? ReaderState.Answer)?.content
+    val isLoading = state == ReaderState.Loading
+    val error = (state as? ReaderState.NoAnswer)?.message
+    val target = reader.target
     val context = LocalContext.current
-    val isDark = when (appearance) {
-        "dark" -> true
-        "light" -> false
-        else -> isSystemInDarkTheme()
-    }
+    val isDark = isAppDark(appearance)
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background),
+    ) {
         // Top bar
         TopAppBar(
             title = { },
             navigationIcon = {
-                IconButton(onClick = { viewModel.closeReader() }) {
+                IconButton(onClick = { onBack() }) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Close reader",
@@ -95,11 +98,11 @@ fun ReaderScreen(
                 }
             },
             actions = {
-                IconButton(onClick = { shareArticle(context, currentArticle) }) {
+                IconButton(onClick = { shareArticle(context, target) }) {
                     Icon(Icons.Default.Share, contentDescription = "Share article")
                 }
                 IconButton(onClick = {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(currentArticle.url)))
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(target.url)))
                 }) {
                     Icon(Icons.Default.OpenInBrowser, contentDescription = "Open original")
                 }
@@ -115,7 +118,7 @@ fun ReaderScreen(
                 .verticalScroll(rememberScrollState()),
         ) {
             // Hero image
-            val imageUrl = readerContent?.imageUrl ?: currentArticle.imageUrl
+            val imageUrl = readerContent?.imageUrl ?: target.imageUrl
             if (imageUrl != null) {
                 AsyncImage(
                     model = ImageRequest.Builder(context)
@@ -133,7 +136,7 @@ fun ReaderScreen(
             Column(modifier = Modifier.padding(16.dp)) {
                 // Title
                 Text(
-                    text = readerContent?.title ?: currentArticle.title,
+                    text = readerContent?.title ?: target.title.orEmpty(),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
@@ -147,7 +150,7 @@ fun ReaderScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = readerContent?.sourceName ?: currentArticle.sourceName,
+                        text = readerContent?.sourceName ?: target.outlet.orEmpty(),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -159,7 +162,7 @@ fun ReaderScreen(
                         Text(author, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
-                    val timeStr = currentArticle.publishedAt?.let { relativeTime(it, Instant.now()) }.orEmpty()
+                    val timeStr = target.publishedAt?.let { relativeTime(it, Instant.now()) }.orEmpty()
                     if (timeStr.isNotEmpty()) {
                         Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         Text(timeStr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -184,11 +187,11 @@ fun ReaderScreen(
                     isLoading -> ReaderSkeleton()
                     error != null -> ReaderError(
                         message = error!!,
-                        onRetry = { viewModel.retryReader() },
+                        onRetry = { reader.load() },
                     )
                     readerContent?.isFailed == true -> ReaderFailed(
-                        sourceName = currentArticle.sourceName,
-                        articleUrl = currentArticle.url,
+                        sourceName = target.outlet.orEmpty(),
+                        articleUrl = target.url,
                     )
                     readerContent?.isOk == true && readerContent?.contentHtml != null -> {
                         ReaderWebContent(

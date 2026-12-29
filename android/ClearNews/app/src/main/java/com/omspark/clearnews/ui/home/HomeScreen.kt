@@ -1,15 +1,28 @@
 package com.omspark.clearnews.ui.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -37,26 +50,30 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.omspark.clearnews.feed.FeedLoader
 import com.omspark.clearnews.feed.FeedState
 import com.omspark.clearnews.feed.More
-import com.omspark.clearnews.model.Article
+import com.omspark.clearnews.model.ReaderTarget
+import com.omspark.clearnews.model.asTarget
 import com.omspark.clearnews.ui.common.EmptyContent
 import com.omspark.clearnews.ui.common.ErrorContent
 import com.omspark.clearnews.ui.common.SkeletonList
-import com.omspark.clearnews.util.HapticManager
+import com.omspark.clearnews.ui.common.isShort
+import com.omspark.clearnews.ui.common.isWide
 import com.omspark.clearnews.viewmodel.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     home: HomeViewModel,
-    onOpen: (Article) -> Unit,
-    modifier: Modifier = Modifier,
+    onOpen: (ReaderTarget) -> Unit,
+    padding: PaddingValues,
 ) {
     val feed by home.feed.state.collectAsStateWithLifecycle()
     val tabs by home.feed.tabs.collectAsStateWithLifecycle()
@@ -67,14 +84,27 @@ fun HomeScreen(
         home.feed.messages.collect { messages.showSnackbar(it) }
     }
 
-    Box(modifier = modifier.fillMaxSize()) {
+    // Back goes to Today first; from Today it leaves the app.
+    BackHandler(enabled = !feed.isToday || searchText.isNotEmpty(), onBack = home::goToToday)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(bottom = padding.calculateBottomPadding())
+            .consumeWindowInsets(PaddingValues(bottom = padding.calculateBottomPadding()))
+            .imePadding(),
+    ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            TopAppBar(
-                title = { Text("ClearNews") },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                ),
-            )
+            if (isShort()) {
+                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.safeDrawing))
+            } else {
+                TopAppBar(
+                    title = { Text("ClearNews") },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                    ),
+                )
+            }
             SearchField(
                 text = searchText,
                 onType = home::typeSearch,
@@ -83,13 +113,14 @@ fun HomeScreen(
             if (tabs.isNotEmpty()) {
                 CategoryTabs(
                     categories = tabs,
-                    selectedCategory = feed.tab,
-                    onCategorySelected = home::selectTab,
+                    selected = feed.tab,
+                    onSelect = home::selectTab,
+                    modifier = Modifier.windowInsetsPadding(sideInsets),
                 )
             }
             val error = feed.error
             when {
-                feed.loading -> SkeletonList(modifier = Modifier.fillMaxSize())
+                feed.loading -> SkeletonList(modifier = Modifier.windowInsetsPadding(sideInsets))
                 error != null -> ErrorContent(message = error, onRetry = home.feed::retry)
                 feed.stories.isEmpty() -> EmptyContent()
                 // One place per list: a new list starts at the top, and Today comes back where it was left.
@@ -104,6 +135,7 @@ fun HomeScreen(
 
 @Composable
 private fun SearchField(text: String, onType: (String) -> Unit, onClear: () -> Unit) {
+    val focus = LocalFocusManager.current
     TextField(
         value = text,
         onValueChange = onType,
@@ -124,6 +156,7 @@ private fun SearchField(text: String, onType: (String) -> Unit, onClear: () -> U
         },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
         colors = TextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
@@ -132,19 +165,21 @@ private fun SearchField(text: String, onType: (String) -> Unit, onClear: () -> U
         ),
         modifier = Modifier
             .fillMaxWidth()
+            .windowInsetsPadding(sideInsets)
             .padding(horizontal = 16.dp, vertical = 4.dp),
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun StoryList(feed: FeedState, loader: FeedLoader, onOpen: (Article) -> Unit) {
-    val context = LocalContext.current
-    val place = rememberLazyListState()
+private fun StoryList(feed: FeedState, loader: FeedLoader, onOpen: (ReaderTarget) -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    val place = rememberLazyGridState()
+    val columns = if (isWide()) 2 else 1
     val nearEnd by remember(place) {
         derivedStateOf {
             val info = place.layoutInfo
-            (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - NEAR_END
+            (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - NEAR_END * info.maxSpan
         }
     }
     LaunchedEffect(nearEnd, feed.more, feed.reloading) {
@@ -156,21 +191,26 @@ private fun StoryList(feed: FeedState, loader: FeedLoader, onOpen: (Article) -> 
         onRefresh = loader::pull,
         modifier = Modifier.fillMaxSize(),
     ) {
-        LazyColumn(
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
             state = place,
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(sideInsets),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             items(feed.stories, key = { it.url }) { article ->
                 ArticleCard(
                     article = article,
                     onClick = {
-                        HapticManager.lightTap(context)
-                        onOpen(article)
+                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                        onOpen(article.asTarget())
                     },
                 )
             }
-            item(key = "end") { ListEnd(feed.more, onRetry = loader::retryNextPage) }
+            item(key = "end", span = { GridItemSpan(maxLineSpan) }) { ListEnd(feed.more, onRetry = loader::retryNextPage) }
         }
     }
 }
@@ -197,3 +237,7 @@ private fun ListEnd(more: More, onRetry: () -> Unit) {
 
 /** The next page is asked for when this many rows from the end are left. */
 private const val NEAR_END = 3
+
+/** Room for the system bars and a camera cutout at the sides, in landscape. */
+private val sideInsets: WindowInsets
+    @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)

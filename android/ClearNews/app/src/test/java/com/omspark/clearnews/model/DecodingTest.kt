@@ -1,6 +1,6 @@
 package com.omspark.clearnews.model
 
-import kotlinx.serialization.json.Json
+import com.omspark.clearnews.data.HttpStoryApi
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -10,7 +10,8 @@ import java.time.Instant
 
 /** The server's answers in their real shape (worker/src/api.ts), with made-up stories. */
 class DecodingTest {
-    private val json = Json { ignoreUnknownKeys = true }
+    /** The app's own decoder. */
+    private val json = HttpStoryApi.json
 
     private fun list(extra: String, brief: String = "null") = json.decodeFromString<StoryPage>(
         """{"articles":[{"title":"Test story","summary":null,"url":"https://example.com/a","image_url":null,
