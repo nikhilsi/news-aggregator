@@ -52,7 +52,7 @@ news-aggregator/
 ├── ios/                  # SwiftUI iOS app
 ├── android/ClearNews/    # Kotlin + Jetpack Compose Android app
 ├── docs/                 # Architecture, runbook, reviews, plans
-├── fastlane/, fdroid/    # Old F-Droid metadata, not used
+├── playstore/            # Google Play listing files
 ├── CLAUDE.md             # Claude Code development guide
 ├── CURRENT_STATE.md      # Current build status
 ├── NOW.md                # Current priorities

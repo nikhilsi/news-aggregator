@@ -1,7 +1,7 @@
 # ClearNews Android — Implementation Plan
 
 **Created**: March 7, 2026
-**Status**: Complete
+**Status**: Built in March 2026. Kept as history: the current plan is docs/android-spec.md
 
 ---
 

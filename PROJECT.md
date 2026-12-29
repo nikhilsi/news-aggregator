@@ -18,9 +18,9 @@ The core idea: a single place to consume news without clickbait, ad overload, an
 | **Storage** | Workers KV | Two values: per-source state and the merged lists; written only by the cron |
 | **Web Frontend** | Next.js 16 (React 19) / Tailwind CSS v4 | Static export served by the Worker |
 | **iOS App** | Swift / SwiftUI | Native iOS app, zero packages, @Observable + .environment() |
-| **Android App** | Kotlin 2.1 / Jetpack Compose / Material 3 | OkHttp + kotlinx.serialization + Coil 3 |
+| **Android App** | Kotlin 2.5 / Jetpack Compose / Material 3 | OkHttp + kotlinx.serialization + Coil 3 |
 | **Hosting** | Cloudflare Workers (OmSpark account) | Until Nov 1, 2026: a DigitalOcean droplet with Docker Compose, FastAPI and nginx |
-| **CI/CD** | None | Worker deploys and Android bundles are built on the Mac |
+| **CI/CD** | GitHub Actions | Checks the Android app on every push. Worker deploys and store builds run on the Mac |
 
 ---
 
@@ -268,7 +268,8 @@ news-aggregator/
 ├── ios/ClearNews/                  # SwiftUI iOS app
 ├── android/ClearNews/              # Kotlin + Jetpack Compose Android app
 ├── docs/                           # Architecture, runbook, reviews, plans
-└── fastlane/, fdroid/              # Old F-Droid metadata, not used
+├── playstore/                      # Google Play listing files
+└── .github/workflows/              # Android checks on every push
 ```
 
 ---
