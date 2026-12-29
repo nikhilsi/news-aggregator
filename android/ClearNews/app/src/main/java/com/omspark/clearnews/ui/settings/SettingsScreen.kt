@@ -52,6 +52,25 @@ fun SettingsScreen(
     val appearance by settings.appearance.collectAsStateWithLifecycle()
     val fontScale by settings.readerFontScale.collectAsStateWithLifecycle()
 
+    Column(Modifier.fillMaxSize()) {
+        TopAppBar(
+            title = { Text("Settings") },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background,
+            ),
+        )
+        SettingsList(settings, appearance, fontScale, onAbout, padding)
+    }
+}
+
+@Composable
+private fun SettingsList(
+    settings: AppSettings,
+    appearance: String,
+    fontScale: Float,
+    onAbout: () -> Unit,
+    padding: PaddingValues,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -59,12 +78,6 @@ fun SettingsScreen(
             .padding(bottom = padding.calculateBottomPadding())
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
     ) {
-        TopAppBar(
-            title = { Text("Settings") },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.background,
-            ),
-        )
 
         // Appearance section
         SectionHeader("Appearance")

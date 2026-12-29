@@ -136,7 +136,7 @@ Rules for `FeedLoader`:
 **Today** shows on the first tab when the server sends `brief_at` and there is no search. Otherwise the tab shows cards. From `TodayView.swift`:
 
 1. Header: "Today", the date ("Monday, December 28"), the chips "10 stories" ("1 story" for one) and "updated 5m ago", and, when there are any, "3 new since your last visit". Times update every minute.
-2. Rows in the server's order: number, headline (3 lines), outlet and time, the "New" mark, the Fox and NPR marks, "Covered by N outlets", and a 64 dp photo that disappears if it fails.
+2. Rows in the server's order: number, headline (3 lines, more at the largest text sizes), outlet and time, the "New" mark, the Fox and NPR marks, "Covered by N outlets", and a 64 dp photo that disappears if it fails.
 3. **Fox and NPR marks** when the story's first topic is `us_politics`: a filled dot and "Fox" when Fox News covered it, an empty dot and "Fox: not yet" when it hasn't. The same for NPR News.
 4. **"Covered by N outlets"** when other outlets have the story. N counts this one too. Closed, it lists the outlet names on one line. Open, each headline opens in the reader.
 5. The finish line: "You're all caught up." in green, then "The next edition is due around 7:02 PM." or "The next edition is due shortly." Times follow the phone's 12 or 24 hour setting.
@@ -249,7 +249,8 @@ The Firebase project (Analytics off), two Android apps in it (`com.omspark.clear
 - Every tap area is at least 48 dp. Every icon button has a label. Switches, tabs and "Covered by" say their state to TalkBack.
 - Text works at Android's largest font size. Rows stack instead of cutting words.
 - Text contrast is at least 4.5:1 in both themes. Three pairs in today's look miss it: the selected tab (4.0), the search hint (4.4) and the web's "New" mark in dark (3.7). They become #1D4ED8 on #DBEAFE, a darker gray, and white on #2563EB. A script checks the colors as they appear, mixed ones and the reader's page included.
-- The reader's headline is a heading. The page stays hidden from TalkBack until it shows.
+- The reader's headline is a heading, and TalkBack reads the page like any web page.
+- The app is in English, so dates are too, whatever the phone's language. Times follow the phone's 12 or 24 hours.
 - An app icon layer for Android's themed icons, from the same artwork.
 - The start screen follows the app's theme on Android 12 and up, and the system's before that.
 

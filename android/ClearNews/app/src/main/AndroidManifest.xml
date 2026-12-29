@@ -6,14 +6,16 @@
     <application
         android:name=".ClearNewsApplication"
         android:allowBackup="true"
+        android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="${appLabel}"
-        android:supportsRtl="true"
+        android:supportsRtl="false"
         android:theme="@style/Theme.ClearNews">
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation"
             android:exported="true"
+            android:windowSoftInputMode="stateHidden|adjustResize"
             android:theme="@style/Theme.ClearNews">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

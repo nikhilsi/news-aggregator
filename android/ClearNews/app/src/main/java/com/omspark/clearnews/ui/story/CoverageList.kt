@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
@@ -50,6 +51,7 @@ fun CoverageList(article: Article, onOpen: (ReaderTarget) -> Unit) {
     var open by rememberSaveable(article.url) { mutableStateOf(false) }
     val turn by animateFloatAsState(if (open) 180f else 0f, label = "arrow")
     val link = LocalNewsColors.current.link
+    val large = LocalDensity.current.fontScale > 1.3f
 
     Column {
         Row(
@@ -70,6 +72,8 @@ fun CoverageList(article: Article, onOpen: (ReaderTarget) -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
                 color = link,
+                // At the largest text sizes the words wrap instead of pushing the arrow out.
+                modifier = if (large) Modifier.weight(1f, fill = false) else Modifier,
             )
             Icon(
                 Icons.Default.KeyboardArrowDown,
@@ -79,7 +83,7 @@ fun CoverageList(article: Article, onOpen: (ReaderTarget) -> Unit) {
                     .size(16.dp)
                     .rotate(turn),
             )
-            if (!open) {
+            if (!open && !large) {
                 Text(
                     text = others.joinToString { it.sourceName },
                     style = MaterialTheme.typography.bodySmall,
@@ -105,7 +109,7 @@ fun CoverageList(article: Article, onOpen: (ReaderTarget) -> Unit) {
                         contentAlignment = Alignment.CenterStart,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(onClickLabel = "Open in reader view") { onOpen(other.asTarget()) }
+                            .clickable(role = Role.Button, onClickLabel = "Open in reader view") { onOpen(other.asTarget()) }
                             .heightIn(min = 48.dp)
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                     ) {

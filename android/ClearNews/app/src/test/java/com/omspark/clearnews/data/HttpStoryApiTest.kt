@@ -18,7 +18,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.io.IOException
+import java.io.InterruptedIOException
 import java.net.ConnectException
+import java.net.NoRouteToHostException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.concurrent.CountDownLatch
@@ -79,7 +81,10 @@ class HttpStoryApiTest {
             "No internet connection",
             failure(api { throw ConnectException("failed to connect: connect failed: ENETUNREACH (Network is unreachable)") }),
         )
+        assertEquals("No internet connection", failure(api { throw NoRouteToHostException("No route to host") }))
         assertEquals("Request timed out", failure(api { throw SocketTimeoutException("timeout") }))
+        // The limit on a whole request, as OkHttp reports it.
+        assertEquals("Request timed out", failure(api { throw InterruptedIOException("timeout") }))
         assertEquals("Network error: reset", failure(api { throw IOException("reset") }))
         assertEquals("Too Many Requests", failure(answer(429, """{"detail":"Too Many Requests"}""")))
         assertEquals("Server error (422)", failure(answer(422, """{"detail":[{"type":"missing"}]}""")))

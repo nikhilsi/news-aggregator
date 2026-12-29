@@ -4,8 +4,9 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
-private val shortDate: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d")
+private val shortDate: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d", Locale.US)
 
 /** "just now", "5m ago", "2h ago", "3d ago", then "Feb 8", as the iPhone app writes it. */
 fun relativeTime(at: Instant, now: Instant): String {

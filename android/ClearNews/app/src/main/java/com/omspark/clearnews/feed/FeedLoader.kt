@@ -8,17 +8,20 @@ import com.omspark.clearnews.model.StoryPage
 import com.omspark.clearnews.model.TODAY
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.Instant
+import kotlin.random.Random
 
 /** What the end of the list can do. */
 enum class More { READY, LOADING, FAILED, END }
@@ -55,6 +58,8 @@ class FeedLoader(
     private val api: StoryApi,
     private val scope: CoroutineScope,
     private val now: () -> Instant = Instant::now,
+    /** The first list's number: the one it had before Android closed the app, so its scroll place comes back. */
+    private val firstList: Int? = null,
 ) {
     private val _state = MutableStateFlow(FeedState())
     val state: StateFlow<FeedState> = _state.asStateFlow()
@@ -66,16 +71,18 @@ class FeedLoader(
     private val _todayLoads = MutableStateFlow(0)
     val todayLoads: StateFlow<Int> = _todayLoads.asStateFlow()
 
-    private val _messages = Channel<String>(Channel.CONFLATED)
+    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
-    /** Short messages about a pull that failed; the list stays. */
-    val messages: Flow<String> = _messages.receiveAsFlow()
+    /** Short messages about a pull that failed; the list stays. One that no screen is watching for is dropped. */
+    val messages: Flow<String> = _messages.asSharedFlow()
 
     private var load: Job? = null
     private var nextPage: Job? = null
     private var tabsLoad: Job? = null
     private var page = 1
-    private var lists = 0
+
+    /** Numbers never repeat after Android closes the app, or a new list would open at an old one's place. */
+    private var lists = Random.nextInt(1 shl 30)
 
     /** Today as it was left, with its page, while another tab or a search shows (rule 2). */
     private var keptToday: Pair<FeedState, Int>? = null
@@ -86,7 +93,7 @@ class FeedLoader(
         val shown = _state.value
         if (shown.tab == tab && shown.search == search && load != null) return
         cancelLoads()
-        if (shown.isToday && !shown.loading && shown.error == null) {
+        if (shown.isToday && !shown.loading && shown.error == null && shown.stories.isNotEmpty()) {
             keptToday = shown.copy(
                 reloading = false,
                 pulled = false,
@@ -98,9 +105,10 @@ class FeedLoader(
             _state.value = kept.first
             page = kept.second
             loadTabs()
-            if (todayIsOld()) reload()
+            if (todayIsOld()) reload(newVisit = visitSinceToday)
         } else {
-            _state.value = FeedState(tab = tab, search = search, list = ++lists)
+            val list = firstList.takeIf { load == null } ?: ++lists
+            _state.value = FeedState(tab = tab, search = search, list = list)
             firstLoad()
         }
     }
@@ -108,12 +116,16 @@ class FeedLoader(
     /** After an error on a first load. */
     fun retry() {
         cancelLoads()
+        tabsLoad?.cancel()
         _state.update { it.copy(loading = true, error = null) }
         firstLoad()
     }
 
     /** A pull to refresh: the list stays, and a failure is a short message (rule 3). */
-    fun pull() = reload(pulled = true)
+    fun pull() {
+        tabsLoad?.cancel()
+        reload(pulled = true)
+    }
 
     /**
      * The app came back to the front while still running. A new visit reloads what is on screen; Today also reloads
@@ -122,11 +134,11 @@ class FeedLoader(
     fun comeBack(newVisit: Boolean) {
         val shown = _state.value
         if (newVisit) visitSinceToday = true
-        if (shown.loading) return
+        if (shown.loading || shown.reloading) return
         if (shown.isToday) {
-            if (todayIsOld()) reload()
+            if (todayIsOld()) reload(newVisit = visitSinceToday)
         } else if (newVisit) {
-            reload()
+            reload(newVisit = true)
         }
     }
 
@@ -151,6 +163,7 @@ class FeedLoader(
                     break
                 } while (true)
             } catch (_: StoryApiException) {
+                ensureActive()
                 _state.update { it.copy(more = More.FAILED) }
             }
         }
@@ -181,12 +194,15 @@ class FeedLoader(
                 }
                 show(answer)
             } catch (e: StoryApiException) {
+                // A failure already on its way when the load was canceled belongs to the tab left behind.
+                ensureActive()
                 _state.update { it.copy(loading = false, error = e.message) }
             }
         }
     }
 
-    private fun reload(pulled: Boolean = false) {
+    /** Cards start at the top again after a new visit. Today with an edition, and a pull, keep their place. */
+    private fun reload(pulled: Boolean = false, newVisit: Boolean = false) {
         cancelLoads()
         val asked = _state.value
         if (asked.loading) {
@@ -200,10 +216,11 @@ class FeedLoader(
                 val answer = api.stories(asked.tab, asked.search, page = 1, refresh = true)
                 // Sent only with an empty list, so it must not replace a full one (rule 6).
                 if (answer.complete == false) throw StoryApiException("Failed to process server response")
-                show(answer, fromTheTop = !pulled && answer.briefAt == null)
+                show(answer, fromTheTop = newVisit && answer.briefAt == null)
             } catch (e: StoryApiException) {
+                ensureActive()
                 _state.update { it.copy(reloading = false, pulled = false) }
-                if (pulled) _messages.trySend(e.message)
+                if (pulled) _messages.tryEmit(e.message)
             }
         }
     }

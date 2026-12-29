@@ -4,6 +4,8 @@ import com.omspark.clearnews.Asked
 import com.omspark.clearnews.FakeApi
 import com.omspark.clearnews.NOON
 import com.omspark.clearnews.TABS
+import com.omspark.clearnews.data.StoryApiException
+import com.omspark.clearnews.model.Category
 import com.omspark.clearnews.model.Pagination
 import com.omspark.clearnews.model.StoryPage
 import com.omspark.clearnews.offline
@@ -32,7 +34,7 @@ class FeedLoaderTest {
     private val brief = NOON.minusSeconds(600)
 
     private fun test(body: suspend TestScope.(FeedLoader) -> Unit) =
-        runTest { body(FeedLoader(api, backgroundScope) { now }) }
+        runTest { body(FeedLoader(api, backgroundScope, { now })) }
 
     private val FeedLoader.now get() = state.value
 
@@ -104,7 +106,128 @@ class FeedLoaderTest {
         assertNull(feed.now.error)
     }
 
+    /** The answer failed a moment before the tap: it is on its way to the main thread when the load is canceled. */
+    @Test
+    fun `a failure in flight doesn't land on the next tab`() = test { feed ->
+        val slow = CompletableDeferred<StoryPage>()
+        val never = CompletableDeferred<StoryPage>()
+        api.answer = { if (it.tab == "latest") slow.await() else never.await() }
+        feed.open("latest")
+        runCurrent()
+        slow.completeExceptionally(StoryApiException("Request timed out"))
+        feed.open("ai")
+        runCurrent()
+        assertNull(feed.now.error)
+        assertTrue(feed.now.loading)
+    }
+
+    @Test
+    fun `a failure in flight doesn't replace Today`() = test { feed ->
+        val slow = CompletableDeferred<StoryPage>()
+        api.answer = { if (it.tab == "latest") slow.await() else storyPage(it.tab, pages = 1, briefAt = brief) }
+        feed.open("all")
+        runCurrent()
+        feed.open("latest")
+        runCurrent()
+        slow.completeExceptionally(StoryApiException("Request timed out"))
+        feed.open("all")
+        runCurrent()
+        assertNull(feed.now.error)
+        assertEquals(20, feed.now.stories.size)
+    }
+
+    @Test
+    fun `a next page that fails in flight doesn't mark the next tab`() = test { feed ->
+        feed.open("latest")
+        runCurrent()
+        val slow = CompletableDeferred<StoryPage>()
+        api.answer = { if (it.page == 2) slow.await() else storyPage(it.tab, it.page) }
+        feed.loadNextPage()
+        runCurrent()
+        slow.completeExceptionally(StoryApiException("x"))
+        feed.open("ai")
+        runCurrent()
+        assertEquals(More.READY, feed.now.more)
+    }
+
+    @Test
+    fun `a pull that fails in flight doesn't speak on the next tab`() = test { feed ->
+        feed.open("latest")
+        runCurrent()
+        val slow = CompletableDeferred<StoryPage>()
+        api.answer = { if (it.refresh) slow.await() else storyPage(it.tab, it.page) }
+        val message = async { feed.messages.first() }
+        feed.pull()
+        runCurrent()
+        slow.completeExceptionally(StoryApiException("x"))
+        feed.open("ai")
+        runCurrent()
+        assertFalse(message.isCompleted)
+        message.cancel()
+    }
+
+    @Test
+    fun `no next page is asked for during a reload`() = test { feed ->
+        feed.open("latest")
+        runCurrent()
+        val slow = CompletableDeferred<StoryPage>()
+        api.answer = { slow.await() }
+        feed.pull()
+        runCurrent()
+        feed.loadNextPage()
+        runCurrent()
+        assertEquals(2, api.asked.size)
+    }
+
     // Rule 2
+
+    @Test
+    fun `Today left while it loads more, or reloads, comes back able to do both`() = test { feed ->
+        feed.open("all")
+        runCurrent()
+        val slow = CompletableDeferred<StoryPage>()
+        api.answer = { if (it.tab == "all") slow.await() else storyPage(it.tab, it.page) }
+        feed.loadNextPage()
+        runCurrent()
+        feed.open("ai")
+        runCurrent()
+        feed.open("all")
+        runCurrent()
+        assertEquals(More.READY, feed.now.more)
+        feed.pull()
+        runCurrent()
+        feed.open("ai")
+        runCurrent()
+        feed.open("all")
+        runCurrent()
+        assertFalse(feed.now.pulled)
+        assertFalse(feed.now.reloading)
+    }
+
+    @Test
+    fun `an empty Today is asked for again`() = test { feed ->
+        api.answer = { StoryPage(emptyList(), Pagination(1, 1), complete = it.tab != "all") }
+        feed.open("all")
+        advanceTimeBy(3_100)
+        feed.open("ai")
+        runCurrent()
+        api.answer = { storyPage(it.tab) }
+        feed.open("all")
+        runCurrent()
+        assertEquals(20, feed.now.stories.size)
+    }
+
+    @Test
+    fun `lists are numbered afresh, and the first can take its old number`() = runTest {
+        val before = FeedLoader(api, backgroundScope).also { it.open("ai") }.now.list
+        assertNotEquals(before, FeedLoader(api, backgroundScope).also { it.open("latest") }.now.list)
+        val back = FeedLoader(api, backgroundScope, firstList = before)
+        back.open("ai")
+        assertEquals(before, back.now.list)
+        runCurrent()
+        back.open("latest")
+        assertNotEquals(before, back.now.list)
+    }
 
     @Test
     fun `a new tab shows placeholders and is a new list`() = test { feed ->
@@ -128,12 +251,27 @@ class FeedLoaderTest {
         runCurrent()
         assertEquals("No internet connection", feed.now.error)
         val before = api.asked.size
+        val tabsBefore = api.tabsAsked
         feed.open("all")
         assertEquals(today.stories, feed.now.stories)
         assertEquals(today.list, feed.now.list)
         assertNull(feed.now.error)
         runCurrent()
         assertEquals(before, api.asked.size)
+        assertEquals(tabsBefore, api.tabsAsked)
+    }
+
+    @Test
+    fun `tabs still missing are asked for on the way back to Today`() = test { feed ->
+        api.tabs = { offline() }
+        feed.open("all")
+        runCurrent()
+        feed.open("ai")
+        runCurrent()
+        api.tabs = { TABS }
+        feed.open("all")
+        runCurrent()
+        assertEquals(TABS, feed.tabs.value)
     }
 
     @Test
@@ -259,9 +397,11 @@ class FeedLoaderTest {
         feed.open("all")
         runCurrent()
         api.answer = { StoryPage(emptyList(), Pagination(1, 1), complete = false) }
+        val message = async { feed.messages.first() }
         feed.pull()
         runCurrent()
         assertEquals(20, feed.now.stories.size)
+        assertEquals("Failed to process server response", message.await())
     }
 
     // Rule 8
@@ -300,7 +440,66 @@ class FeedLoaderTest {
         assertEquals(3, api.tabsAsked)
     }
 
+    @Test
+    fun `tabs that hang don't stop Retry from asking again`() = test { feed ->
+        api.answer = { offline() }
+        api.tabs = { CompletableDeferred<List<Category>>().await() }
+        feed.open("all")
+        runCurrent()
+        api.answer = { storyPage(it.tab) }
+        api.tabs = { TABS }
+        feed.retry()
+        runCurrent()
+        assertEquals(TABS, feed.tabs.value)
+    }
+
     // Coming back to the app
+
+    @Test
+    fun `coming back during a pull leaves the pull alone`() = test { feed ->
+        api.answer = { storyPage(it.tab, pages = 1, briefAt = brief) }
+        feed.open("all")
+        runCurrent()
+        val slow = CompletableDeferred<StoryPage>()
+        api.answer = { slow.await() }
+        feed.pull()
+        runCurrent()
+        now = brief.plusSeconds(4000)
+        feed.comeBack(newVisit = true)
+        runCurrent()
+        assertTrue(feed.now.pulled)
+        assertEquals(2, api.asked.size)
+    }
+
+    @Test
+    fun `only a new visit moves cards to the top`() = test { feed ->
+        feed.open("all")
+        runCurrent()
+        val list = feed.now.list
+        feed.pull()
+        runCurrent()
+        assertEquals(list, feed.now.list)
+        now = NOON.plusSeconds(3700)
+        feed.comeBack(newVisit = false)
+        runCurrent()
+        assertEquals(3, api.asked.size)
+        assertEquals(list, feed.now.list)
+        feed.comeBack(newVisit = true)
+        runCurrent()
+        assertNotEquals(list, feed.now.list)
+    }
+
+    @Test
+    fun `Today with an edition keeps its place on a new visit`() = test { feed ->
+        api.answer = { storyPage(it.tab, pages = 1, briefAt = brief) }
+        feed.open("all")
+        runCurrent()
+        val list = feed.now.list
+        feed.comeBack(newVisit = true)
+        runCurrent()
+        assertEquals(2, api.asked.size)
+        assertEquals(list, feed.now.list)
+    }
 
     @Test
     fun `Today reloads when its edition is over an hour old`() = test { feed ->

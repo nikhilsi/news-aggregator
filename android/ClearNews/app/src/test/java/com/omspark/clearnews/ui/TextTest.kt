@@ -19,7 +19,8 @@ class TextTest {
     @Before
     fun fixed() {
         TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"))
-        Locale.setDefault(Locale.US)
+        // English words whatever the phone speaks.
+        Locale.setDefault(Locale.GERMANY)
     }
 
     @After
@@ -41,6 +42,11 @@ class TextTest {
         assertEquals("1d ago", ago(Duration.ofDays(1)))
         assertEquals("6d ago", ago(Duration.ofHours(7 * 24 - 1)))
         assertEquals("Dec 21", ago(Duration.ofDays(7)))
+    }
+
+    @Test
+    fun `the date is written in English`() {
+        assertEquals("Monday, December 28", TodayText.date(NOON))
     }
 
     @Test

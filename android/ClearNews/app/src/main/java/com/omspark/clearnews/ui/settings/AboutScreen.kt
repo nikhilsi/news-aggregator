@@ -1,7 +1,5 @@
 package com.omspark.clearnews.ui.settings
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -36,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.omspark.clearnews.BuildConfig
+import com.omspark.clearnews.util.openLink
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,14 +42,11 @@ fun AboutScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
+            .background(MaterialTheme.colorScheme.background),
     ) {
         TopAppBar(
             title = { Text("About ClearNews") },
@@ -63,7 +59,19 @@ fun AboutScreen(
                 containerColor = MaterialTheme.colorScheme.background,
             ),
         )
+        AboutText()
+    }
+}
 
+@Composable
+private fun AboutText() {
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
+    ) {
         // Version info
         SectionContent {
             InfoRow(label = "Version", value = BuildConfig.VERSION_NAME)
@@ -102,18 +110,14 @@ fun AboutScreen(
             LinkRow(
                 label = "Privacy Policy",
                 onClick = {
-                    context.startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse("https://getclearnews.com/privacy")),
-                    )
+                    openLink(context, "https://getclearnews.com/privacy")
                 },
             )
             Spacer(modifier = Modifier.height(4.dp))
             LinkRow(
                 label = "Support",
                 onClick = {
-                    context.startActivity(
-                        Intent(Intent.ACTION_VIEW, Uri.parse("https://getclearnews.com/support")),
-                    )
+                    openLink(context, "https://getclearnews.com/support")
                 },
             )
         }

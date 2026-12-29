@@ -20,9 +20,12 @@ class ThemeTest {
 
     @Test
     fun `no role is left at Android's own color`() {
-        // Black, white and the few reds and grays that match on purpose are not lavender.
-        val same = setOf("Scrim", "OnPrimary", "OnSecondary", "OnTertiary", "OnError", "SurfaceContainerLowest")
-        for ((ours, theirs) in listOf(LightColors to lightColorScheme(), DarkColors to darkColorScheme())) {
+        // Black and white are the same in both on purpose.
+        val white = setOf("Scrim", "OnPrimary", "OnSecondary", "OnTertiary", "OnError", "SurfaceContainerLowest")
+        for ((ours, theirs, same) in listOf(
+            Triple(LightColors, lightColorScheme(), white),
+            Triple(DarkColors, darkColorScheme(), setOf("Scrim")),
+        )) {
             val android = roles(theirs)
             val left = roles(ours).filter { (name, color) -> android[name] == color }.keys - same
             assertTrue("roles: ${roles(ours).size}", roles(ours).size > 40)
