@@ -1,6 +1,6 @@
 # Current State
 
-**Last Updated**: November 10, 2026
+**Last Updated**: December 28, 2026
 
 ## Status: Live on Cloudflare at getclearnews.com | iOS v2.1 on App Store | Android v1.0.0 (APK) | 51 sources across 15 categories
 
@@ -36,8 +36,9 @@ Decisions made with the move (Nikhil): Google Analytics removed (it never worked
 - Phones still on 2.0 (user agent `ClearNews/2`) keep working against the same API.
 
 ### Android App (Kotlin + Jetpack Compose): v1.0.0
-- Unchanged by the move. Ships as a signed APK on GitHub Releases (GitHub Actions on tag push). The F-Droid merge request (#34426) was closed on May 8, 2026 for inactivity, not rejected (it can be reopened; F-Droid forbids Firebase, so it would need a build without push). ClearNews is not on F-Droid or Google Play.
-- Next (agreed Nov 10): #426 brings it to iOS 2.1 (Android 16 target, Today, "Covered by", the marks, the reader fixes, Firebase push), shipped as the GitHub APK first; #503 puts the same build on Google Play under a new OmSpark LLC organization account, signed with the existing key. The signing key (alias `clearnews`, RSA 2048, valid to 2053) is backed up in `~/.secrets/android/` since Nov 10.
+- The March 2026 code, unchanged by the move. An old signed APK sits on GitHub Releases. It was never publicized and isn't a channel. ClearNews is not on Google Play or F-Droid yet.
+- In progress since Dec 28, 2026: #426 brings the app level with iPhone 2.1, and #503 puts it on Google Play as a new app, `com.omspark.clearnews`, in the OmSpark LLC organization account. Google Play is the only channel. Comparison: [docs/reviews/2026-12-28-android-vs-iphone-2.1.md](docs/reviews/2026-12-28-android-vs-iphone-2.1.md).
+- The `clearnews` key (RSA 2048, valid to 2053) becomes the Google Play upload key. It is backed up in `~/.secrets/android/` since Nov 10.
 
 ### API Endpoints
 | Method | Endpoint | Description |

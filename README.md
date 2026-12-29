@@ -39,7 +39,6 @@ Every major news source is drowning in ads, clickbait, and political rage. Clear
 | iOS | SwiftUI (zero external packages) |
 | Android | Kotlin / Jetpack Compose / Material 3 |
 | Hosting | Cloudflare Workers |
-| CI/CD | GitHub Actions (Android release on tag push) |
 
 ## Project Structure
 
@@ -53,8 +52,7 @@ news-aggregator/
 ├── ios/                  # SwiftUI iOS app
 ├── android/ClearNews/    # Kotlin + Jetpack Compose Android app
 ├── docs/                 # Architecture, runbook, reviews, plans
-├── .github/workflows/    # Android release
-├── fastlane/, fdroid/    # Android store metadata
+├── fastlane/, fdroid/    # Old F-Droid metadata, not used
 ├── CLAUDE.md             # Claude Code development guide
 ├── CURRENT_STATE.md      # Current build status
 ├── NOW.md                # Current priorities

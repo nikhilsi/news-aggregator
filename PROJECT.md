@@ -20,7 +20,7 @@ The core idea: a single place to consume news without clickbait, ad overload, an
 | **iOS App** | Swift / SwiftUI | Native iOS app, zero packages, @Observable + .environment() |
 | **Android App** | Kotlin 2.1 / Jetpack Compose / Material 3 | OkHttp + kotlinx.serialization + Coil 3 |
 | **Hosting** | Cloudflare Workers (OmSpark account) | Until Nov 1, 2026: a DigitalOcean droplet with Docker Compose, FastAPI and nginx |
-| **CI/CD** | GitHub Actions | Tag-triggered Android APK + AAB release |
+| **CI/CD** | None | Worker deploys and Android bundles are built on the Mac |
 
 ---
 
@@ -268,8 +268,7 @@ news-aggregator/
 ├── ios/ClearNews/                  # SwiftUI iOS app
 ├── android/ClearNews/              # Kotlin + Jetpack Compose Android app
 ├── docs/                           # Architecture, runbook, reviews, plans
-├── .github/workflows/              # Android release
-└── fastlane/, fdroid/              # Android store metadata
+└── fastlane/, fdroid/              # Old F-Droid metadata, not used
 ```
 
 ---
