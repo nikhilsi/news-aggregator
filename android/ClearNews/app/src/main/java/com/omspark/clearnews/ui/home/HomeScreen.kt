@@ -66,6 +66,8 @@ import com.omspark.clearnews.ui.common.ErrorContent
 import com.omspark.clearnews.ui.common.SkeletonList
 import com.omspark.clearnews.ui.common.isShort
 import com.omspark.clearnews.ui.common.isWide
+import com.omspark.clearnews.ui.common.rememberNow
+import com.omspark.clearnews.ui.today.TodayList
 import com.omspark.clearnews.viewmodel.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -125,7 +127,19 @@ fun HomeScreen(
                 feed.stories.isEmpty() -> EmptyContent()
                 // One place per list: a new list starts at the top, and Today comes back where it was left.
                 else -> places.SaveableStateProvider(feed.list) {
-                    StoryList(feed = feed, loader = home.feed, onOpen = onOpen)
+                    PullToRefreshBox(
+                        isRefreshing = feed.pulled,
+                        onRefresh = home.feed::pull,
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
+                        // Without an edition the first tab shows cards, like the others.
+                        val briefAt = feed.briefAt
+                        if (briefAt != null) {
+                            TodayList(feed.stories, briefAt, onOpen)
+                        } else {
+                            StoryGrid(feed, home.feed, onOpen)
+                        }
+                    }
                 }
             }
         }
@@ -170,9 +184,8 @@ private fun SearchField(text: String, onType: (String) -> Unit, onClear: () -> U
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun StoryList(feed: FeedState, loader: FeedLoader, onOpen: (ReaderTarget) -> Unit) {
+private fun StoryGrid(feed: FeedState, loader: FeedLoader, onOpen: (ReaderTarget) -> Unit) {
     val haptics = LocalHapticFeedback.current
     val place = rememberLazyGridState()
     val columns = if (isWide()) 2 else 1
@@ -186,32 +199,28 @@ private fun StoryList(feed: FeedState, loader: FeedLoader, onOpen: (ReaderTarget
         if (nearEnd && feed.more == More.READY) loader.loadNextPage()
     }
 
-    PullToRefreshBox(
-        isRefreshing = feed.pulled,
-        onRefresh = loader::pull,
-        modifier = Modifier.fillMaxSize(),
+    val now by rememberNow()
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(columns),
+        state = place,
+        modifier = Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(sideInsets),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(columns),
-            state = place,
-            modifier = Modifier
-                .fillMaxSize()
-                .windowInsetsPadding(sideInsets),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            items(feed.stories, key = { it.url }) { article ->
-                ArticleCard(
-                    article = article,
-                    onClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                        onOpen(article.asTarget())
-                    },
-                )
-            }
-            item(key = "end", span = { GridItemSpan(maxLineSpan) }) { ListEnd(feed.more, onRetry = loader::retryNextPage) }
+        items(feed.stories, key = { it.url }) { article ->
+            ArticleCard(
+                article = article,
+                now = now,
+                onClick = {
+                    haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                    onOpen(article.asTarget())
+                },
+            )
         }
+        item(key = "end", span = { GridItemSpan(maxLineSpan) }) { ListEnd(feed.more, onRetry = loader::retryNextPage) }
     }
 }
 

@@ -23,7 +23,7 @@ Decided (Nikhil, Dec 2026):
 - A release is a signed bundle built on the Mac and uploaded in Play Console. The tag-triggered release workflow is gone.
 
 Order of work:
-1. The build, steps 1 to 9 of `docs/android-spec.md`. Nikhil gave the go-ahead on Dec 28, commits and pushes included. Done: 1 (tools and tests), 2 (story loading), 3 (navigation and layout). **Now: step 4, Today.**
+1. The build, steps 1 to 9 of `docs/android-spec.md`. Nikhil gave the go-ahead on Dec 28, commits and pushes included. Done: 1 (tools and tests), 2 (story loading), 3 (navigation and layout), 4 (Today). **Now: step 5, the reader.**
 2. Firebase, the release check and Google Play, steps 10 to 12, with Nikhil.
 
 From step 9 until its own deploy in step 10, no other server deploy goes out.

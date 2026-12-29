@@ -43,6 +43,7 @@ import java.time.Instant
 @Composable
 fun ArticleCard(
     article: Article,
+    now: Instant,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -130,7 +131,7 @@ fun ArticleCard(
 
                     Spacer(modifier = Modifier.weight(1f))
 
-                    val timeText = article.publishedAt?.let { relativeTime(it, Instant.now()) }.orEmpty()
+                    val timeText = article.publishedAt?.let { relativeTime(it, now) }.orEmpty()
                     if (timeText.isNotEmpty()) {
                         Text(
                             text = timeText,

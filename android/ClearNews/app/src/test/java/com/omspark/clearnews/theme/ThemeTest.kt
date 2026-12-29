@@ -43,6 +43,8 @@ class ThemeTest {
                 "small text in a dialog" to (c.onSurfaceVariant to c.surfaceContainerHigh),
                 "the chosen tab" to (c.onSecondaryContainer to c.secondaryContainer),
                 "a chip" to (c.onPrimaryContainer to c.primaryContainer),
+                "a gray chip" to (c.onSurface to c.surfaceContainerHighest),
+                "another outlet's headline" to (c.onSurface to c.surfaceVariant),
                 "a button" to (c.onPrimary to c.primary),
                 "a blue link on the page" to (c.primary to c.background),
                 "a blue link on a card" to (c.primary to c.surface),
