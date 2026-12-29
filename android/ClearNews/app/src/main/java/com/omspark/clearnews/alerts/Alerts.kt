@@ -69,7 +69,10 @@ interface AlertStore {
     /** Firebase may still have this phone. */
     var registered: Boolean
 
-    /** What was last sent, and when. */
+    /** An unregistering was begun and no answer came. Google may have dropped the phone while Firebase thinks not. */
+    var leaving: Boolean
+
+    /** What the server last confirmed, and when. */
     var sent: String?
     var sentAt: Instant?
 }
@@ -154,7 +157,8 @@ class Alerts(
         store.registered = true
         val known = address == id
         address = id
-        if (!known || !(store.morning || store.breaking)) look()
+        // Only the calls, not the screen's state: Firebase says this on a thread of its own.
+        if (!known || !(store.morning || store.breaking)) changed.trySend(Unit)
     }
 
     /** The app came to the front. */
@@ -189,15 +193,27 @@ class Alerts(
     }
 
     private suspend fun signUp(wanted: AlertState) {
+        // Firebase forgets a registration only when Google confirms that it is gone. Until then registering again
+        // would be answered from its memory, and Google would refuse the phone. So the leaving is finished first.
+        if (store.leaving && tryPush { unregister() } != null) {
+            store.leaving = false
+            store.sent = null
+        }
         store.registered = true
-        val id = tryPush { register() } ?: return
-        address = id
+        val id = tryPush { register() }
+        if (id == null) {
+            // If Firebase manages after all, it says so in [registered], and that has to count as news.
+            address = null
+            return
+        }
         val signUp = SignUp(id, zone(), wanted.minutes.takeIf { wanted.morning }, wanted.breaking)
         val key = "${signUp.id} ${signUp.zone} ${signUp.morning} ${signUp.breaking}"
         val fresh = store.sentAt?.let { Duration.between(it, now()) < A_DAY } ?: false
         if (store.sent == key && fresh) return
-        // Noted before the call: an answer that gets lost may still have reached the server.
+        // Noted before the call: an answer that gets lost may still have reached the server. What it had before no
+        // longer counts either, or going back to that would send nothing.
         store.serverId = id
+        store.sent = null
         if (send(signUp)) {
             store.sent = key
             store.sentAt = now()
@@ -211,7 +227,14 @@ class Alerts(
     private suspend fun signOff() {
         store.sent = null
         store.serverId?.let { if (send(SignUp(it, zone(), null, false))) store.serverId = null }
-        if (store.registered && tryPush { unregister() } != null) store.registered = false
+        if (store.registered) {
+            store.leaving = true
+            if (tryPush { unregister() } != null) {
+                store.leaving = false
+                store.registered = false
+            }
+        }
+        address = null
     }
 
     private suspend fun send(signUp: SignUp): Boolean = try {

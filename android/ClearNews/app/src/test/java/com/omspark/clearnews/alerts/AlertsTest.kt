@@ -111,6 +111,7 @@ class AlertsTest {
         log.clear()
         after { alerts.set(AlertKind.MORNING, false) }
         assertEquals(listOf("server phone-1 null false", "unregister"), log)
+        assertFalse(fake.store.leaving)
         after { alerts.look() }
         assertEquals(2, log.size)
     }
@@ -177,6 +178,80 @@ class AlertsTest {
         fake.onRegister = { "phone-1" }
         after { alerts.look() }
         assertEquals(1, fake.signUps.size)
+    }
+
+    @Test
+    fun `an unregistering without an answer is finished before registering again`() = test { alerts ->
+        after { alerts.set(AlertKind.MORNING, true) }
+        fake.onUnregister = { throw IOException() }
+        after { alerts.set(AlertKind.MORNING, false) }
+        fake.onUnregister = {}
+        log.clear()
+        after { alerts.set(AlertKind.MORNING, true) }
+        assertEquals(listOf("unregister", "register", "server phone-1 420 false"), log.take(3))
+        assertFalse(fake.store.leaving)
+    }
+
+    @Test
+    fun `an unregistering that keeps failing doesn't stop the signing up, and is tried at each opening`() = test { alerts ->
+        after { alerts.set(AlertKind.MORNING, true) }
+        fake.onUnregister = { throw IOException() }
+        after { alerts.set(AlertKind.MORNING, false) }
+        after { alerts.set(AlertKind.MORNING, true) }
+        assertEquals(420, fake.signUps.last().morning)
+        fake.onUnregister = {}
+        val before = fake.signUps.size
+        after { alerts.look() }
+        // The server hears again too: it may have deleted the phone when Google refused it.
+        assertEquals(before + 1, fake.signUps.size)
+        assertFalse(fake.store.leaving)
+    }
+
+    @Test
+    fun `going back to an earlier setting after a lost answer is sent`() = test { alerts ->
+        after { alerts.set(AlertKind.BREAKING, true) }
+        after { alerts.set(AlertKind.MORNING, true) }
+        fake.onSignUp = { offline() }
+        after { alerts.set(AlertKind.MORNING, false) }
+        fake.onSignUp = {}
+        after { alerts.set(AlertKind.MORNING, true) }
+        assertEquals("server phone-1 420 true", log.last { it.startsWith("server") })
+        assertEquals("server phone-1 null true", log.filter { it.startsWith("server") }.let { it[it.size - 2] })
+    }
+
+    @Test
+    fun `a registration that comes after its time still signs the phone up`() = test { alerts ->
+        after { alerts.set(AlertKind.MORNING, true) }
+        after { alerts.set(AlertKind.MORNING, false) }
+        fake.onRegister = { awaitCancellation() }
+        after { alerts.set(AlertKind.MORNING, true) }
+        advanceTimeBy(61_000)
+        runCurrent()
+        assertNull(fake.signUps.last().morning)
+        fake.onRegister = { "phone-1" }
+        after { alerts.registered("phone-1") }
+        assertEquals(420, fake.signUps.last().morning)
+    }
+
+    @Test
+    fun `a new time set while Firebase is slow is sent when it answers late`() = test { alerts ->
+        after { alerts.set(AlertKind.MORNING, true) }
+        fake.onRegister = { awaitCancellation() }
+        after { alerts.setTime(8 * 60) }
+        advanceTimeBy(61_000)
+        runCurrent()
+        fake.onRegister = { "phone-1" }
+        after { alerts.registered("phone-1") }
+        assertEquals(480, fake.signUps.last().morning)
+    }
+
+    @Test
+    fun `two addresses that differ don't start an endless round`() = test { alerts ->
+        fake.reported = "phone-other"
+        after { alerts.set(AlertKind.MORNING, true) }
+        advanceTimeBy(20_000)
+        runCurrent()
+        assertTrue("${log.count { it == "register" }} rounds", log.count { it == "register" } <= 3)
     }
 
     @Test

@@ -267,14 +267,16 @@ class ReaderScreenTest {
         answer(
             "<p>First <a href=\"https://example.com/more\">a link</a>, then more.</p><h2>A heading</h2>" +
                 "<ul><li>One thing</li><li>Another</li></ul><figure><img src=\"https://127.0.0.1/x.jpg\"><figcaption>A caption</figcaption></figure>" +
-                "<table><tr><th>Year</th><th>Riders</th></tr><tr><td>2025</td><td>4,100</td></tr></table><p>Last.</p>",
+                "<table><tr><th>Year</th><th>Riders</th></tr><tr><td><p>2025</p></td><td><p>4,100</p></td></tr><tr><td></td><td></td></tr></table>" +
+                "<ol><li>Get up<ul><li>early</li></ul></li><li>Go</li></ol><pre>line 1\nline 2</pre><p>Last.</p>",
         )
         opened = TestApp.open(api, talkBack = true)
         rule.waitForText("Test story long")
         rule.onNodeWithText("Test story long", useUnmergedTree = true).performClick()
         rule.waitForText("Last.")
-        val text = listOf("First a link, then more.", "A heading", "• One thing", "• Another", "A caption", "Year, Riders", "2025, 4,100", "Last.")
+        val text = listOf("First a link, then more.", "A heading", "• One thing", "• Another", "A caption", "Year, Riders", "2025, 4,100", "1. Get up", "• early", "2. Go", "line 1", "line 2", "Last.")
         text.forEach { rule.onNodeWithText(it).assertExists() }
+        assertEquals(0, rule.onAllNodes(hasText(", ")).fetchSemanticsNodes().size)
         rule.onNodeWithText("Test story long").assert(isHeading())
         rule.onNodeWithText("A heading").assert(isHeading())
         rule.onNodeWithText("Last.").assert(isHeading().not())

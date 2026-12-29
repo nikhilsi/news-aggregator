@@ -25,12 +25,12 @@ import java.time.Instant
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** Firebase itself. Nothing here runs before a switch goes on: its automatic start is off in the manifest. */
-class FirebasePush(context: Context) : AlertPush {
-    override val available: Boolean by lazy {
-        FirebaseApp.getApps(context).isNotEmpty() &&
+/** Firebase itself. It sends Google nothing before a switch goes on: its automatic start is off in the manifest. */
+class FirebasePush(private val context: Context) : AlertPush {
+    /** Asked each time: Play services can be away for a moment while they update. */
+    override val available: Boolean
+        get() = FirebaseApp.getApps(context).isNotEmpty() &&
             GoogleApiAvailabilityLight.getInstance().isGooglePlayServicesAvailable(context) == ConnectionResult.SUCCESS
-    }
 
     override suspend fun register(): String {
         FirebaseMessaging.getInstance().register().await()
@@ -58,30 +58,34 @@ class AlertService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         val alert = message.notification ?: return
         val kind = AlertKind.entries.firstOrNull { it.id == message.data["kind"] } ?: return
-        val tap = Intent(this, MainActivity::class.java)
-            .setAction(Intent.ACTION_MAIN)
-            .addCategory(Intent.CATEGORY_LAUNCHER)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            .putExtra("kind", kind.id)
-            .putExtra("url", message.data["url"])
-        val notification = NotificationCompat.Builder(this, kind.id)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setColor(getColor(R.color.notification))
-            .setContentTitle(alert.title)
-            .setContentText(alert.body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(alert.body))
-            .setAutoCancel(true)
-            .setContentIntent(
-                PendingIntent.getActivity(
-                    this, kind.ordinal, tap, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-                ),
-            )
-            .build()
-        try {
-            NotificationManagerCompat.from(this).notify(kind.id, 0, notification)
-        } catch (_: SecurityException) {
-            // Notifications were turned off a moment ago.
-        }
+        showAlert(this, kind, alert.title, alert.body, message.data["url"])
+    }
+}
+
+fun showAlert(context: Context, kind: AlertKind, title: String?, body: String?, url: String?) {
+    val tap = Intent(context, MainActivity::class.java)
+        .setAction(Intent.ACTION_MAIN)
+        .addCategory(Intent.CATEGORY_LAUNCHER)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        .putExtra("kind", kind.id)
+        .putExtra("url", url)
+    val notification = NotificationCompat.Builder(context, kind.id)
+        .setSmallIcon(R.drawable.ic_notification)
+        .setColor(context.getColor(R.color.notification))
+        .setContentTitle(title)
+        .setContentText(body)
+        .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+        .setAutoCancel(true)
+        .setContentIntent(
+            PendingIntent.getActivity(
+                context, kind.ordinal, tap, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            ),
+        )
+        .build()
+    try {
+        NotificationManagerCompat.from(context).notify(kind.id, 0, notification)
+    } catch (_: SecurityException) {
+        // Notifications were turned off a moment ago.
     }
 }
 
@@ -139,6 +143,9 @@ class PhoneAlertStore(context: Context) : AlertStore {
     override var registered: Boolean
         get() = prefs.getBoolean("registered", false)
         set(value) = prefs.edit { putBoolean("registered", value) }
+    override var leaving: Boolean
+        get() = prefs.getBoolean("leaving", false)
+        set(value) = prefs.edit { putBoolean("leaving", value) }
     override var sent: String?
         get() = prefs.getString("sent", null)
         set(value) = prefs.edit { putString("sent", value) }

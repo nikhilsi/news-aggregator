@@ -1,6 +1,7 @@
 package com.omspark.clearnews.data
 
 import com.omspark.clearnews.BuildConfig
+import com.omspark.clearnews.alerts.SignUp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
@@ -12,6 +13,7 @@ import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -72,6 +74,27 @@ class HttpStoryApiTest {
         answer(200, """{"status":"failed","url":"x","reason":"error"}""").reader(url)
         assertEquals(url, sent.url.queryParameter("url"))
         assertNull(sent.url.queryParameter("c"))
+    }
+
+    @Test
+    fun `a sign-up sends the whole state in the server's words`() = runBlocking {
+        fun body() = Buffer().also { sent.body!!.writeTo(it) }.readUtf8()
+        val api = answer(204, "")
+        api.signUp(SignUp("aB3_-phone", "Asia/Kolkata", morning = 6 * 60 + 5, breaking = true))
+        assertEquals("POST https://getclearnews.com/api/v1/notifications", "${sent.method} ${sent.url}")
+        assertEquals("application/json", sent.body!!.contentType().toString().substringBefore(';'))
+        assertEquals("""{"platform":"android","token":"aB3_-phone","tz":"Asia/Kolkata","morning":"06:05","breaking":true}""", body())
+        // Off is said, not left out.
+        api.signUp(SignUp("aB3_-phone", "UTC", morning = null, breaking = false))
+        assertEquals("""{"platform":"android","token":"aB3_-phone","tz":"UTC","morning":null,"breaking":false}""", body())
+    }
+
+    @Test
+    fun `a sign-up the server refuses is a failure`() = runBlocking {
+        for (code in listOf(422, 429, 503)) {
+            val refused = runCatching { answer(code, """{"detail":"no"}""").signUp(SignUp("x", "UTC", 420, false)) }
+            assertTrue("$code", refused.exceptionOrNull() is StoryApiException)
+        }
     }
 
     @Test

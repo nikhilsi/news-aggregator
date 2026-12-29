@@ -61,8 +61,14 @@ fun SpokenStory(html: String, fontScale: Float) {
 data class StoryBlock(val text: AnnotatedString, val isHeading: Boolean)
 
 fun storyBlocks(html: String, linkStyles: TextLinkStyles, onLink: (String) -> Unit): List<StoryBlock> {
-    // Android's reader of HTML knows no tables: a row becomes a line, with commas between its cells.
-    val lines = html
+    // Android's reader of HTML knows no tables, no numbered lists and no line breaks in code. A row becomes a line,
+    // with commas between its cells.
+    val lines = numbered(html)
+        .replace(Regex("<pre.*?</pre>", ANY)) { it.value.replace("\n", "<br>") }
+        .replace(Regex("<t[dh]\\b.*?</t[dh]>", ANY)) { cell ->
+            cell.value.replace(Regex("</?(p|div|br|ul|ol|li|h[1-6])\\b[^>]*>", RegexOption.IGNORE_CASE), " ")
+                .replace(Regex("\\s+(?=</t[dh]>)", RegexOption.IGNORE_CASE), "")
+        }
         .replace(Regex("</t[dh]>\\s*</tr>", RegexOption.IGNORE_CASE), "<br>")
         .replace(Regex("</t[dh]>", RegexOption.IGNORE_CASE), ", ")
         .replace(Regex("</(caption|figcaption|dt|dd)>", RegexOption.IGNORE_CASE), "<br>")
@@ -77,6 +83,33 @@ fun storyBlocks(html: String, linkStyles: TextLinkStyles, onLink: (String) -> Un
     return blocks
 }
 
+private val ANY = setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
+
+/** Numbered lists with their numbers written out. */
+private fun numbered(html: String): String {
+    // One entry per open list: how many items so far, or null for a list without numbers.
+    val lists = ArrayDeque<Int?>()
+    return html.replace(Regex("<(/?)(ol|ul|li)\\b[^>]*>", RegexOption.IGNORE_CASE)) { tag ->
+        val closes = tag.groupValues[1].isNotEmpty()
+        when (tag.groupValues[2].lowercase()) {
+            "li" -> {
+                val count = lists.lastOrNull() ?: return@replace tag.value
+                if (closes) return@replace "<br>"
+                lists[lists.lastIndex] = count + 1
+                "<br>${count + 1}. "
+            }
+            "ol" -> {
+                if (closes) lists.removeLastOrNull() else lists.addLast(0)
+                "<br>"
+            }
+            else -> {
+                if (closes) lists.removeLastOrNull() else lists.addLast(null)
+                tag.value
+            }
+        }
+    }
+}
+
 private fun block(text: Spanned, from: Int, to: Int, linkStyles: TextLinkStyles, onLink: (String) -> Unit): StoryBlock? {
     // U+FFFC stands for a picture.
     fun empty(at: Int) = text[at].isWhitespace() || text[at] == '\u00A0' || text[at] == '\uFFFC'
@@ -84,7 +117,8 @@ private fun block(text: Spanned, from: Int, to: Int, linkStyles: TextLinkStyles,
     var end = to
     while (start < end && empty(start)) start++
     while (end > start && empty(end - 1)) end--
-    if (start == end) return null
+    // Nothing, or a table row without words.
+    if ((start until end).all { empty(it) || text[it] == ',' }) return null
 
     val bold = text.getSpans(start, end, StyleSpan::class.java)
         .any { it.style == Typeface.BOLD && text.getSpanStart(it) <= start && text.getSpanEnd(it) >= end }

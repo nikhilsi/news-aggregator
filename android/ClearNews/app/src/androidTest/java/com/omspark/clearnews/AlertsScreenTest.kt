@@ -1,5 +1,6 @@
 package com.omspark.clearnews
 
+import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
 import android.os.Build
@@ -20,10 +21,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import com.omspark.clearnews.alerts.AlertKind
 import com.omspark.clearnews.alerts.PhoneSettings
+import com.omspark.clearnews.alerts.showAlert
 import com.omspark.clearnews.model.Pagination
 import com.omspark.clearnews.model.ReaderContent
 import com.omspark.clearnews.model.StoryPage
@@ -46,9 +49,10 @@ class AlertsScreenTest {
     private var opened: ActivityScenario<MainActivity>? = null
     private val fake = FakeAlerts()
     private val today = story("today")
+    private val read = mutableListOf<String>()
     private val api = FakeApi {
         StoryPage(listOf(today), Pagination(1, 1), complete = true, briefAt = NOON.takeIf { _ -> it.tab == "all" })
-    }.apply { reader = { ReaderContent(status = "ok", url = it, title = "What the server says", sourceName = "Its Outlet", contentHtml = "<p>Text.</p>") } }
+    }.apply { reader = { read += it; ReaderContent(status = "ok", url = it, title = "What the server says", sourceName = "Its Outlet", contentHtml = "<p>Text.</p>") } }
 
     private val list = SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollToIndex)
         .and(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
@@ -168,6 +172,36 @@ class AlertsScreenTest {
         rule.onNodeWithText("About ClearNews").performScrollTo().performClick()
         opened!!.onActivity { it.startActivity(tap("kind" to "breaking").setClass(it, MainActivity::class.java)) }
         rule.waitForText(today.title)
+    }
+
+    @Test
+    fun anAppOpenedFromTheRecentAppsDoesNotRepeatATap() {
+        open(tap("kind" to "breaking", "url" to "https://example.com/alert").addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY))
+        rule.waitForText(today.title)
+        rule.waitForIdle()
+        opened!!.onActivity { assertNull(it.readerPage()) }
+    }
+
+    @Test
+    fun theAlertOfAnOpenAppReplacesTheLastAndOpensItsStory() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        if (Build.VERSION.SDK_INT >= 33) {
+            instrumentation.uiAutomation.grantRuntimePermission(TestApp.context.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        }
+        val manager = TestApp.context.getSystemService(NotificationManager::class.java)
+        PhoneSettings(TestApp.context).makeChannels()
+        open()
+        rule.waitForText(today.title)
+        showAlert(TestApp.context, AlertKind.BREAKING, "First", "Text", "https://example.com/first")
+        showAlert(TestApp.context, AlertKind.BREAKING, "Second", "Text", "https://example.com/second")
+        rule.waitUntil(5_000) { manager.activeNotifications.any { it.notification.extras.getString("android.title") == "Second" } }
+        val shown = manager.activeNotifications.single { it.notification.channelId == "breaking" }
+        // What Android uses when it shows Google's alert itself, so that one never shows twice.
+        assertEquals("breaking" to 0, shown.tag to shown.id)
+        opened!!.onActivity { shown.notification.contentIntent.send() }
+        rule.waitForReaderPage(opened!!, "What the server says")
+        assertEquals(listOf("https://example.com/second"), read)
+        manager.cancelAll()
     }
 
     @Test

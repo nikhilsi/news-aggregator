@@ -24,6 +24,9 @@ class FakeAlerts(available: Boolean = true) {
     var onSignUp: suspend (SignUp) -> Unit = {}
     var zone = "America/Los_Angeles"
 
+    /** What Firebase tells the app after registering, if not the same address. */
+    var reported: String? = null
+
     lateinit var alerts: Alerts
 
     fun make(scope: CoroutineScope, now: () -> Instant): Alerts =
@@ -40,7 +43,7 @@ class FakeAlerts(available: Boolean = true) {
             log += "register"
             val id = onRegister()
             // As Firebase does, after every registration.
-            alerts.registered(id)
+            alerts.registered(reported ?: id)
             return id
         }
 
@@ -68,6 +71,7 @@ class FakeAlerts(available: Boolean = true) {
         override var tried = false
         override var serverId: String? = null
         override var registered = false
+        override var leaving = false
         override var sent: String? = null
         override var sentAt: Instant? = null
     }
