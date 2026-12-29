@@ -220,15 +220,15 @@ All additive. The iPhone's requests, answers, tables and logs stay as they are.
 3. **Its own calls,** `sendAndroidMorning()` and `sendAndroidBreaking()`, in the same cron. They start only after the iPhone's two have finished, so they can't slow them down. The iPhone's breaking news records a story as done before sending. With one shared record, whichever platform ran first would take the story from the other. A story that fails on one platform is lost there and never touches the other.
 4. **The rules are shared, the sending is not.** Shared: when a phone is due, quiet hours, which stories break, the wording. The iPhone's two sending loops stay exactly as they are. Android gets its own loop, which also claims each phone before sending.
 5. **Sender:** `POST https://fcm.googleapis.com/v1/projects/{id}/messages:send` with `message.fid`, the title and body, and `url` as data. Android settings: high priority (or a sleeping phone gets it late), `ttl` 7200s, the channel, a `tag` per kind. The iPhone's 3,500-byte limit applies: a longer message drops the address.
-6. **Login:** a one-hour access token from Google, signed for with the service account's key (RS256), kept until 5 minutes before it ends. It is fetched before any phone is claimed, with a 10-second limit.
-7. **Pace:** five sends at a time, up to 40 seconds a run. The iPhone keeps one at a time and 10 seconds. That reaches roughly 70 to 450 phones for a breaking story. Today there are about 10.
+6. **Login:** a one-hour access token from Google, signed for with the service account's key (RS256), kept until 5 minutes before it ends. It is fetched, with a 10-second limit, before a phone is claimed or a story is marked as sent, so a failed login loses nothing: the next minute tries again.
+7. **Pace:** five sends at a time, and no new sends after 40 seconds. The iPhone keeps one at a time and 10 seconds. That reaches roughly 70 to 450 phones for a breaking story. Today there are about 10.
 8. **Answers:**
 
 | Google's answer | What the sender does |
 |-|-|
 | 200 | Delivered |
 | `UNREGISTERED` (404) | Deletes the phone |
-| 400 about the ID (it names `message.fid`, or carries Firebase's own error detail and names no other field), `SENDER_ID_MISMATCH` (403) | Deletes the phone, with a guard: when most sends fail alike, phones that had a delivery before are kept |
+| 400 about the ID (it names `message.fid`, or carries Firebase's own error detail and names no other field), `SENDER_ID_MISMATCH` (403) | Deletes the phone, with a guard: when two or more phones, and most of the run, fail alike, all of them are kept |
 | Any other 400 or 403 | A setup problem. Puts the phone back for 15 minutes, stops the run, logs an error |
 | 401 | One new login per run, then tries once more, then as a setup problem |
 | 429, 5xx | Tries again 15 minutes later, inside the hour |

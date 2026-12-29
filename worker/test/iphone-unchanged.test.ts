@@ -2,7 +2,7 @@
 // the code before the Android side was added (#426), and compared since. A difference
 // means the published iPhone app gets something else: check that it is meant before
 // updating the recording (npx vitest run test/iphone-unchanged.test.ts -u).
-import { env, runInDurableObject } from 'cloudflare:test';
+import { env, runInDurableObject, SELF } from 'cloudflare:test';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createTables, signUp } from '../src/notify/devices.ts';
 import { refresher, type Refresher } from '../src/refresher.ts';
@@ -74,4 +74,16 @@ it('every request to Apple, every log line and every row is as recorded', async 
   expect(seen).toMatchSnapshot('requests to Apple');
   expect(logs).toMatchSnapshot('log lines');
   expect(rows).toMatchSnapshot('rows');
+});
+
+it('an iPhone token is stored in lower case', async () => {
+  const token = 'ABCDEF0123456789'.repeat(4);
+  const res = await SELF.fetch('https://getclearnews.com/api/v1/notifications', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'cf-connecting-ip': '10.8.8.8' },
+    body: JSON.stringify({ platform: 'ios', token, tz: 'UTC', morning: '07:00' }),
+  });
+  expect(res.status).toBe(204);
+  const stored = await runInDurableObject(refresher(env), (_it, state) => state.storage.sql.exec('SELECT token FROM devices').toArray());
+  expect(stored.map((r) => r.token)).toContain(token.toLowerCase());
 });

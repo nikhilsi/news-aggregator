@@ -19,7 +19,7 @@ export const ANDROID_BUDGET_MS = 40_000;
 const AT_ONCE = 5;
 /** Stories are remembered this long, so one never alerts twice. */
 const REMEMBER_MS = 3 * 24 * 60 * 60e3;
-/** This many phones that had a delivery before, all called bad in one run, are likely our mistake: they are kept. */
+/** This many phones called bad for one reason, and most of the run, are likely our mistake: they are kept. */
 const GUARD_MIN = 2;
 const GUARD_SHARE = 0.8;
 
@@ -64,7 +64,11 @@ export async function runAndroidMorning(
   const feed = await readFeed();
   const payload = feed?.brief_at && now - feed.brief_at <= BRIEF_MAX_AGE_MS ? morningPayload(feed) : null;
   if (!payload) return { ...nothing(due), skipped: 'no fresh brief' };
-  return deliver(sql, cfg, 'morning', { ...payload.aps.alert, url: payload.url }, due, now, budgetMs);
+  if (!cfg) return { ...nothing(due), skipped: NO_KEY };
+  // Before any phone is claimed: without a login nothing is marked, and the next minute tries again.
+  const login = await Login.open(sql, cfg, now);
+  if ('stopped' in login) return { ...nothing(due), ...login };
+  return deliver(sql, login, 'morning', { ...payload.aps.alert, url: payload.url }, due, now, Date.now() + budgetMs);
 }
 
 export interface AndroidStoryLog extends AndroidSummary {
@@ -90,24 +94,70 @@ export async function runAndroidBreaking(
     addresses(s).some((u) => sql.exec('SELECT 1 FROM android_breaking_stories WHERE url = ?', u).toArray().length > 0);
 
   const logs: AndroidStoryLog[] = [];
+  let login: Login | null = null;
   const deadline = Date.now() + budgetMs;
   for (const story of findStories(feed, rule, now)) {
     if (known(story)) continue;
     const breaking = story.firstAt !== null && now - story.firstAt <= STORY_WINDOW_MS;
     // Labels come a minute or two after an article: wait for them before ruling the story out.
     if (breaking && !story.pick && story.labeled < story.members) continue;
+    const due = breaking && story.pick ? phones(sql).filter((d) => breakingDue(d, now)) : [];
+    const line = (s: AndroidSummary): AndroidStoryLog => {
+      const pick = story.pick!;
+      return { outlets: story.outlets, source: pick.source_name, title: pick.title, url: pick.url, ...s };
+    };
+    if (due.length && cfg && !login) {
+      // Before the story is marked as sent: without a login it is still there for the next minute.
+      const opened = await Login.open(sql, cfg, now);
+      if ('stopped' in opened) return [...logs, line({ ...nothing(due), ...opened })];
+      login = opened;
+    }
     // Decided once, before anything is sent.
     for (const u of addresses(story)) sql.exec('INSERT OR REPLACE INTO android_breaking_stories (url, at) VALUES (?, ?)', u, now);
-    if (!breaking || !story.pick) continue;
-    const due = phones(sql).filter((d) => breakingDue(d, now));
     if (!due.length) continue;
-    const pick = story.pick;
-    const payload = breakingPayload(story.outlets, pick);
-    const summary = await deliver(sql, cfg, 'breaking', { ...payload.aps.alert, url: payload.url }, due, now, deadline - Date.now());
-    logs.push({ outlets: story.outlets, source: pick.source_name, title: pick.title, url: pick.url, ...summary });
+    if (!login) {
+      logs.push(line({ ...nothing(due), skipped: NO_KEY }));
+      continue;
+    }
+    const payload = breakingPayload(story.outlets, story.pick!);
+    const summary = await deliver(sql, login, 'breaking', { ...payload.aps.alert, url: payload.url }, due, now, deadline);
+    logs.push(line(summary));
+    // Whatever stopped this one would stop the next. That one is not marked, so the next minute has it.
+    if (summary.stopped) break;
   }
   return logs;
 }
+
+const NO_KEY = 'fcm not configured';
+
+/** Google's login for one run. It is renewed at most once, whoever needs it first. */
+class Login {
+  private renewed = false;
+  private constructor(
+    private readonly sql: SqlStorage,
+    readonly cfg: FcmConfig,
+    private readonly now: number,
+    public token: Promise<string>,
+  ) {}
+
+  static async open(sql: SqlStorage, cfg: FcmConfig, now: number): Promise<Login | { stopped: string }> {
+    try {
+      return new Login(sql, cfg, now, Promise.resolve(await fcmLogin(sql, cfg, now)));
+    } catch (e) {
+      return { stopped: loginFailed(e) };
+    }
+  }
+
+  renew(): void {
+    if (this.renewed) return;
+    this.renewed = true;
+    this.token = fcmLogin(this.sql, this.cfg, this.now, true);
+    // Whoever waits for it handles its failure; with no one waiting it is not an error of its own.
+    this.token.catch(() => {});
+  }
+}
+
+const loginFailed = (e: unknown) => `setup: ${String(e).slice(0, 120)}`;
 
 const nothing = (due: Device[]): AndroidSummary => ({ due: due.length, sent: 0, removed: 0, retry: 0, failures: [] });
 
@@ -147,42 +197,40 @@ function putBack(sql: SqlStorage, kind: Kind, d: Device, now: number): boolean {
 /** Sends one alert to every due phone, five at a time. */
 async function deliver(
   sql: SqlStorage,
-  cfg: FcmConfig | null,
+  login: Login,
   kind: Kind,
   alert: Alert,
   due: Device[],
   now: number,
-  budgetMs: number,
+  deadline: number,
 ): Promise<AndroidSummary> {
   const out = nothing(due);
-  if (!cfg) return { ...out, skipped: 'fcm not configured' };
-  // Before any phone is claimed: without a login nothing is marked, and the next minute tries again.
-  let login: Promise<string> = fcmLogin(sql, cfg, now);
-  try {
-    await login;
-  } catch (e) {
-    return { ...out, stopped: `setup: ${String(e).slice(0, 120)}` };
-  }
-  let renewed = false;
-  const deadline = Date.now() + budgetMs;
   const bad: { d: Device; reason: string }[] = [];
   let judged = 0;
   let next = 0;
 
+  /** Not if the phone signed up again since it was read. */
+  const remove = (d: Device) => {
+    out.removed += sql.exec('DELETE FROM android_devices WHERE token = ? AND updated_at = ?', d.token, d.updated_at).rowsWritten ? 1 : 0;
+  };
   const one = async (d: Device) => {
-    if (!claim(sql, kind, d, now)) return;
+    // The login first: a renewal that fails must not use up this phone's alert.
+    let token: string;
+    try {
+      token = await login.token;
+    } catch (e) {
+      out.stopped ??= loginFailed(e);
+      return;
+    }
+    if (out.stopped || !claim(sql, kind, d, now)) return;
     judged++;
     const message = fcmMessage(d.token, kind, alert);
-    const used = login;
-    let answer = await sendFcm(cfg, await used, message);
+    let answer = await sendFcm(login.cfg, token, message);
     if (classifyFcm(answer) === 'relogin') {
-      // One new login for the whole run, whoever needs it first.
-      if (!renewed) {
-        renewed = true;
-        login = fcmLogin(sql, cfg, now, true);
-      }
+      login.renew();
       try {
-        if (login !== used) answer = await sendFcm(cfg, await login, message);
+        const newer = await login.token;
+        if (newer !== token) answer = await sendFcm(login.cfg, newer, message);
       } catch (e) {
         answer = { status: 401, reason: String(e).slice(0, 120) };
       }
@@ -197,8 +245,7 @@ async function deliver(
     if (action === 'gone') {
       // An uninstall says nothing about our setup, so it doesn't count toward the share below.
       judged--;
-      sql.exec('DELETE FROM android_devices WHERE token = ?', d.token);
-      out.removed++;
+      remove(d);
     } else if (action === 'bad id') {
       bad.push({ d, reason: `${answer.status} ${answer.reason}` });
     } else if (action === 'unknown') {
@@ -218,14 +265,8 @@ async function deliver(
 
   for (const reason of new Set(bad.map((b) => b.reason))) {
     const alike = bad.filter((b) => b.reason === reason);
-    const delivered = (d: Device) => d.delivered_at !== null;
-    const held = alike.filter((b) => delivered(b.d)).length >= GUARD_MIN && alike.length / judged > GUARD_SHARE;
-    if (held) out.stopped = `most failed alike: ${reason}; phones with earlier deliveries kept`;
-    for (const { d } of alike) {
-      if (held && delivered(d)) continue;
-      sql.exec('DELETE FROM android_devices WHERE token = ?', d.token);
-      out.removed++;
-    }
+    if (alike.length >= GUARD_MIN && alike.length / judged > GUARD_SHARE) out.stopped = `most failed alike: ${reason}; phones kept`;
+    else for (const { d } of alike) remove(d);
   }
   return out;
 }

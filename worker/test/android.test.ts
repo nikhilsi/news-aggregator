@@ -54,7 +54,7 @@ async function config(): Promise<FcmConfig> {
   return fcmConfig(JSON.stringify({ project_id: 'clearnews-test', client_email: 'sender@clearnews-test.example', private_key, private_key_id: 'k1' }))!;
 }
 
-interface Reply { status: number; code?: string; google?: string; field?: string; hang?: boolean }
+interface Reply { status: number; code?: string; google?: string; field?: string; hang?: boolean; wait?: number }
 const errorBody = (r: Reply) => ({
   error: {
     code: r.status, message: 'made up', status: r.google ?? 'INVALID_ARGUMENT',
@@ -69,15 +69,16 @@ const BAD_ID: Reply = { status: 400, code: 'INVALID_ARGUMENT', field: 'message.f
 
 /** Google: logins are numbered, and each phone gets its replies in order (the last one repeats). */
 function mockGoogle(replies: Record<string, Reply[]> = {}, login: Reply = { status: 200 }) {
-  const seen = { onSend: () => {}, logins: [] as URLSearchParams[], sends: [] as { fid: string; url: string; auth: string; message: Record<string, unknown> }[], most: 0 };
+  const seen = { login, onSend: () => {}, logins: [] as URLSearchParams[], sends: [] as { fid: string; url: string; auth: string; message: Record<string, unknown> }[], most: 0 };
   let open = 0;
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const req = new Request(input as RequestInfo, init);
     if (req.url === 'https://oauth2.googleapis.com/token') {
       seen.logins.push(new URLSearchParams(await req.text()));
-      return login.status === 200
+      await new Promise((done) => setTimeout(done, seen.login.wait ?? 0));
+      return seen.login.status === 200
         ? Response.json({ access_token: `login-${seen.logins.length}`, expires_in: 3599, token_type: 'Bearer' })
-        : Response.json({ error: 'invalid_grant' }, { status: login.status });
+        : Response.json({ error: 'invalid_grant' }, { status: seen.login.status });
     }
     seen.most = Math.max(seen.most, ++open);
     const { message } = (await req.json()) as { message: { fid: string } };
@@ -85,7 +86,7 @@ function mockGoogle(replies: Record<string, Reply[]> = {}, login: Reply = { stat
     seen.onSend();
     const list = replies[message.fid] ?? replies['*'] ?? [{ status: 200 }];
     const r = list.length > 1 ? list.shift()! : list[0];
-    await new Promise((done) => setTimeout(done, 1));
+    await new Promise((done) => setTimeout(done, r.wait ?? 1));
     open--;
     if (r.hang) throw new DOMException('The operation timed out', 'TimeoutError');
     return r.status === 200 ? Response.json({ name: 'projects/clearnews-test/messages/1' }) : Response.json(errorBody(r), { status: r.status });
@@ -275,7 +276,7 @@ describe("Google's answers", () => {
     expect(await morning(cfg)).toMatchObject({ removed: 3, sent: 0 });
     expect(await phones()).toEqual([]);
   });
-  it('one bad ID is deleted; when most fail alike, phones that worked before are kept', async () => {
+  it('one bad ID is deleted; when most of a run fail alike, all are kept, new phones too', async () => {
     const cfg = await config();
     await add([1, 2, 3, 4], { delivered: true });
     mockGoogle({ [FID(1)]: [BAD_ID] });
@@ -283,9 +284,31 @@ describe("Google's answers", () => {
     await add([5, 6]);
     mockGoogle({ '*': [{ status: 403, google: 'PERMISSION_DENIED', code: 'SENDER_ID_MISMATCH' }] });
     const s = await morning(cfg, feed({ briefAt: NOW + 23 * HOUR }), NOW + 24 * HOUR);
-    expect(s!.removed).toBe(2);
-    expect(s!.stopped).toContain('403 SENDER_ID_MISMATCH');
-    expect((await phones()).map((p) => p.token)).toEqual([2, 3, 4].map(FID));
+    expect(s!.removed).toBe(0);
+    expect(s!.stopped).toBe('most failed alike: 403 SENDER_ID_MISMATCH; phones kept');
+    expect((await phones()).map((p) => p.token)).toEqual([2, 3, 4, 5, 6].map(FID));
+  });
+  it('one phone alone with a bad ID is deleted', async () => {
+    const cfg = await config();
+    await add(1, { delivered: true });
+    mockGoogle({ '*': [BAD_ID] });
+    expect(await morning(cfg)).toMatchObject({ removed: 1 });
+  });
+  it('a third of the phones with bad IDs are deleted', async () => {
+    const cfg = await config();
+    await add([1, 2, 3, 4, 5, 6], { delivered: true });
+    mockGoogle({ [FID(1)]: [BAD_ID], [FID(2)]: [BAD_ID] });
+    expect(await morning(cfg)).toMatchObject({ sent: 4, removed: 2 });
+  });
+  it('a phone that signs up again during its send is not deleted', async () => {
+    const cfg = await config();
+    await add([1, 2, 3]);
+    const seen = mockGoogle({ [FID(1)]: [GONE], [FID(2)]: [BAD_ID] });
+    await inStore((sql) => {
+      seen.onSend = () => [1, 2].forEach((n) => signUpAndroid(sql, { token: FID(n), tz: 'America/Los_Angeles', morning: 420 }, NOW + 1));
+      return runAndroidMorning(sql, cfg, async () => feed(), NOW);
+    });
+    expect(await phones()).toHaveLength(3);
   });
   it('phones without the app say nothing about our setup: they stay out of the share', async () => {
     const cfg = await config();
@@ -330,6 +353,20 @@ describe("Google's answers", () => {
     const s = await morning(cfg, feed({ briefAt: NOW + 23 * HOUR }), NOW + 24 * HOUR);
     expect(s).toMatchObject({ sent: 0, removed: 0, stopped: 'setup: 401 UNAUTHENTICATED' });
     expect(seen.logins).toHaveLength(2);
+  });
+  it('a renewal that fails uses up no phone that got nothing', async () => {
+    const cfg = await config();
+    await add([1, 2, 3, 4, 5, 6, 7, 8]);
+    // The refusal comes while the other four are still out, and they then want the next phones.
+    const seen = mockGoogle({ [FID(1)]: [{ status: 401, google: 'UNAUTHENTICATED' }], '*': [{ status: 200, wait: 30 }] });
+    await inStore((sql) => fcmLogin(sql, cfg, NOW));
+    seen.login = { status: 500, wait: 60 };
+    const s = await morning(cfg);
+    expect(s!.stopped).toContain('login 500');
+    const got = new Set(seen.sends.map((x) => x.fid));
+    got.delete(FID(1));
+    expect((await phones()).filter((p) => p.sent_at !== null).map((p) => p.token)).toEqual([...got].sort());
+    expect(got.size).toBeLessThan(7);
   });
   it('no answer counts as sent and starts no new sends', async () => {
     const cfg = await config();
@@ -387,12 +424,116 @@ describe('breaking news', () => {
     await breaking(cfg, feed({ stories: [story(5, { at: '2026-11-10T08:00:00Z' })] }));
     expect(seen.sends).toHaveLength(1);
   });
+  it('a failed login loses nothing: the next minute sends the story', async () => {
+    const cfg = await config();
+    await add([1, 2], { morning: null, breaking: true });
+    const seen = mockGoogle({}, { status: 503 });
+    expect(await breaking(cfg)).toMatchObject([{ due: 2, sent: 0, stopped: 'setup: Error: login 503 invalid_grant' }]);
+    seen.login = { status: 200 };
+    expect(await breaking(cfg, undefined, NOW + MIN)).toMatchObject([{ sent: 2 }]);
+  });
+  it('without the key a story is said once and not sent later', async () => {
+    const cfg = await config();
+    await add(1, { morning: null, breaking: true });
+    expect(await breaking(null)).toMatchObject([{ due: 1, skipped: 'fcm not configured' }]);
+    expect(await breaking(cfg, undefined, NOW + MIN)).toEqual([]);
+  });
+  it('a silent Google stops the run: the second story waits for the next minute', async () => {
+    const cfg = await config();
+    await add(1, { morning: null, breaking: true });
+    const second = { ...story(5, { key: 'https://other.test/0' }) };
+    second.members = second.members.map((m) => ({ ...m, url: m.url.replace('news.test', 'other.test') }));
+    await add(2, { morning: null, breaking: true });
+    const seen = mockGoogle({ '*': [{ status: 0, hang: true }] });
+    expect(await breaking(cfg, feed({ stories: [story(6), second] }))).toHaveLength(1);
+    expect((await table('android_breaking_stories')).some((r) => String(r.url).includes('other.test'))).toBe(false);
+    expect(seen.sends).toHaveLength(2);
+  });
   it("a busy Google gives the day's alert back", async () => {
     const cfg = await config();
     await add(1, { morning: null, breaking: true });
     mockGoogle({ '*': [{ status: 503 }] });
     expect(await breaking(cfg)).toMatchObject([{ sent: 0, retry: 0 }]);
     expect((await phones())[0].breaking_at).toBeNull();
+  });
+});
+
+describe('in the Refresher', () => {
+  /** Runs the real calls with a secret and a stored feed, and gives back what they logged. */
+  const run = async (secret: string | undefined, calls: (it: Refresher) => Promise<unknown>) => {
+    const logs: string[] = [];
+    vi.useFakeTimers({ toFake: ['Date'], now: NOW });
+    for (const level of ['log', 'warn', 'error'] as const) vi.spyOn(console, level).mockImplementation((line: string) => void logs.push(`${level} ${line}`));
+    await env.CACHE.put('feed', JSON.stringify(feed({ stories: [story(5)] })));
+    try {
+      await runInDurableObject(refresher(env), async (it: Refresher) => {
+        const it_ = it as unknown as { env: unknown };
+        const own = it_.env;
+        it_.env = { ...env, FCM_SERVICE_ACCOUNT: secret };
+        await calls(it).finally(() => (it_.env = own));
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+    return logs.map((l) => [l.split(' ')[0], JSON.parse(l.slice(l.indexOf(' '))) as Record<string, unknown>] as const);
+  };
+  const both = async (it: Refresher) => {
+    await it.sendAndroidMorning();
+    await it.sendAndroidBreaking();
+  };
+
+  it('uses the secret, and logs under its own names with short IDs', async () => {
+    const cfg = await config();
+    const secret = JSON.stringify({ project_id: cfg.projectId, client_email: cfg.email, private_key: cfg.key, private_key_id: cfg.keyId });
+    await add([1, 2], { breaking: true });
+    const timeouts = vi.spyOn(AbortSignal, 'timeout');
+    mockGoogle({ [FID(2)]: [GONE] });
+    const logs = await run(secret, both);
+    expect(logs.map(([level, l]) => [level, l.msg, l.sent])).toEqual([['log', 'android morning edition', 1], ['log', 'android breaking story', 1]]);
+    expect(JSON.stringify(logs)).not.toContain(FID(2));
+    expect(logs[0][1].failures).toEqual([{ token: FID(2).slice(0, 8), status: 404, reason: 'UNREGISTERED' }]);
+    expect(timeouts.mock.calls.map(([ms]) => ms)).toEqual([10_000, 10_000, 10_000, 10_000]);
+  });
+  it('without the secret says so as an error, and only when a phone is due', async () => {
+    expect(await run(undefined, both)).toEqual([]);
+    await add(1);
+    expect(await run(undefined, both)).toEqual([['error', { msg: 'android morning edition', due: 1, sent: 0, removed: 0, retry: 0, failures: [], skipped: 'fcm not configured' }]]);
+  });
+  it('a run that sends nothing is an error', async () => {
+    const cfg = await config();
+    const secret = JSON.stringify({ project_id: cfg.projectId, client_email: cfg.email, private_key: cfg.key, private_key_id: cfg.keyId });
+    await add(1);
+    mockGoogle({ '*': [{ status: 503 }] });
+    expect((await run(secret, both)).map(([level]) => level)).toEqual(['error']);
+  });
+  it("Android's tables are made by Android's calls only", async () => {
+    const names = () => inStore((sql) => sql.exec("SELECT name FROM sqlite_master WHERE name LIKE 'android_%'").toArray().length);
+    await runInDurableObject(refresher(env), async (it: Refresher, state) => {
+      for (const t of ['android_devices', 'android_breaking_stories', 'android_login']) state.storage.sql.exec(`DROP TABLE ${t}`);
+      createTables(state.storage);
+      await it.sendMorning();
+      expect(state.storage.sql.exec("SELECT name FROM sqlite_master WHERE name LIKE 'android_%'").toArray()).toEqual([]);
+    });
+    expect(await names()).toBeGreaterThan(0); // made again by inStore
+  });
+  it('holds 10,000 phones, warns from 8,000, and is full when every one has had a delivery', async () => {
+    const fill = (n: number) =>
+      inStore((sql) =>
+        sql.exec(
+          `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < ?)
+           INSERT OR IGNORE INTO android_devices (token, tz, morning, delivered_at, created_at, updated_at) SELECT 'phone-' || i, 'UTC', 420, 1, i, i FROM n`,
+          n,
+        ).rowsWritten,
+      );
+    const up = (n: number) => run(undefined, async (it) => void results.push(it.signUpAndroid({ token: FID(n), tz: 'UTC', morning: 420 })));
+    const results: string[] = [];
+    await fill(7_998);
+    expect(await up(1)).toEqual([]);
+    expect(await up(2)).toEqual([['warn', { msg: 'android device list filling up', phones: 8_000 }]]);
+    await fill(9_998);
+    await inStore((sql) => sql.exec('UPDATE android_devices SET delivered_at = 1'));
+    await up(3);
+    expect(results).toEqual(['saved', 'saved', 'full']);
   });
 });
 
