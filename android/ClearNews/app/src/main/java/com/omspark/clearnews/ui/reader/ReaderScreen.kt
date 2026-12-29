@@ -55,14 +55,17 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.omspark.clearnews.ClearNewsApplication
 import com.omspark.clearnews.model.ReaderContent
 import com.omspark.clearnews.state.AppSettings
 import com.omspark.clearnews.ui.common.LocalClock
@@ -86,6 +89,8 @@ fun ReaderScreen(settings: AppSettings, onBack: () -> Unit, reader: ReaderViewMo
     var pages by remember { mutableIntStateOf(0) }
     // Every phone has one, unless its owner switched it off.
     val canShowPages = remember { WebView.getCurrentWebViewPackage() != null }
+    val app = LocalContext.current.applicationContext as ClearNewsApplication
+    val talkBack = remember { app.talkBack() }
 
     Column(
         modifier = Modifier
@@ -97,7 +102,10 @@ fun ReaderScreen(settings: AppSettings, onBack: () -> Unit, reader: ReaderViewMo
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
         val html = answer?.takeIf { it.isOk }?.contentHtml?.takeIf { it.isNotBlank() }
-        if (html != null && crashes < 2 && canShowPages) {
+        if (html != null && talkBack) {
+            val fontScale by settings.readerFontScale.collectAsStateWithLifecycle()
+            Shell(header, photo, below) { SpokenStory(html, fontScale) }
+        } else if (html != null && crashes < 2 && pages < MOST_PAGES && canShowPages) {
             Page(
                 reader, header, html, photo, settings,
                 attempt = pages,
@@ -119,6 +127,9 @@ fun ReaderScreen(settings: AppSettings, onBack: () -> Unit, reader: ReaderViewMo
         }
     }
 }
+
+/** A story too heavy for a small phone's memory isn't built again and again. */
+private const val MOST_PAGES = 6
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -164,7 +175,13 @@ private fun Page(
     // unless the reader has already scrolled: the box is out of sight then, and a new page would lose their line.
     var withPhoto by remember { mutableStateOf(photo != ReaderPhoto.None) }
     LaunchedEffect(photo) { if (photo == ReaderPhoto.None && place == 0f) withPhoto = false }
-    val html = remember(header, content, withPhoto, colors, fontScale) {
+    val density = LocalDensity.current
+    val sizes = with(density) {
+        fun size(sp: Int) = sp.sp.toDp().value / density.fontScale
+        // Compose keeps the space between lines in proportion to the letters, whatever the system's text size.
+        HeaderSizes(size(24), size(24) * 32 / 24, size(12), size(12) * 16 / 12)
+    }
+    val html = remember(header, content, withPhoto, colors, fontScale, sizes) {
         ReaderHtml.page(
             header = header,
             content = content,
@@ -178,6 +195,7 @@ private fun Page(
                 box = colors.surfaceVariant.css(),
             ),
             fontScale = fontScale,
+            sizes = sizes,
         )
     }
     var shown by remember { mutableStateOf(false) }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -65,6 +66,7 @@ import com.omspark.clearnews.feed.TopicSections
 import com.omspark.clearnews.feed.isNew
 import com.omspark.clearnews.model.ReaderTarget
 import com.omspark.clearnews.model.asTarget
+import com.omspark.clearnews.ui.alerts.MorningOffer
 import com.omspark.clearnews.ui.common.EmptyContent
 import com.omspark.clearnews.ui.common.ErrorContent
 import com.omspark.clearnews.ui.common.SkeletonList
@@ -99,13 +101,18 @@ fun HomeScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            // Android 8 gives a new screen's focus to the first thing that takes it. Without this that is the
-            // search field, and the keyboard opens by itself.
-            .focusTarget()
             .padding(bottom = padding.calculateBottomPadding())
             .consumeWindowInsets(PaddingValues(bottom = padding.calculateBottomPadding()))
             .imePadding(),
     ) {
+        // Android 8 gives a new screen's focus to the first thing that takes it. Without this strip that is the
+        // search field, and the keyboard opens by itself.
+        Spacer(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .focusTarget(),
+        )
         Column(modifier = Modifier.fillMaxSize()) {
             if (isShort()) {
                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.safeDrawing))
@@ -150,7 +157,9 @@ fun HomeScreen(
                             val sections = remember(feed.stories, topics, tabs, lists) {
                                 if (tabs.isEmpty()) null else TopicSections.sections(feed.stories, topics, tabs, lists)
                             }
-                            TodayList(feed.stories, briefAt, sections, newSince, onOpen, home::selectTab, onEditTopics)
+                            TodayList(feed.stories, briefAt, sections, newSince, onOpen, home::selectTab, onEditTopics) {
+                                MorningOffer(home.alerts, it)
+                            }
                         } else {
                             StoryGrid(feed, home.feed, newSince, onOpen)
                         }

@@ -60,6 +60,8 @@ fun TodayList(
     onOpen: (ReaderTarget) -> Unit,
     onSeeAll: (String) -> Unit,
     onEditTopics: () -> Unit,
+    /** The one-time offer of the morning edition. */
+    offer: @Composable (Modifier) -> Unit,
 ) {
     val now by rememberNow()
     val column = Modifier
@@ -82,6 +84,7 @@ fun TodayList(
             }
         }
         item(key = "end") { CaughtUp(briefAt, now, column) }
+        item(key = "offer") { offer(column) }
         if (sections != null) topicSections(sections, now, newSince, column, onOpen, onSeeAll, onEditTopics)
     }
 }

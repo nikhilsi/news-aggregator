@@ -27,14 +27,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.request.crossfade
 import com.omspark.clearnews.model.Article
 import com.omspark.clearnews.model.asTarget
 import com.omspark.clearnews.ui.story.NewMark
@@ -56,9 +55,8 @@ fun ArticleCard(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .semantics {
-                contentDescription = "${article.title}. ${article.sourceName}. Opens reader view."
-            },
+            // Read as it is written: headline, summary, outlet, new, time.
+            .semantics { onClick(label = "Open in reader view", action = null) },
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
@@ -81,10 +79,7 @@ fun ArticleCard(
             ) {
                 if (article.imageUrl != null) {
                     AsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data(article.imageUrl)
-                            .crossfade(true)
-                            .build(),
+                        model = article.imageUrl,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
@@ -101,7 +96,7 @@ fun ArticleCard(
                     text = article.title,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 2,
+                    maxLines = if (LocalDensity.current.fontScale > 1.3f) Int.MAX_VALUE else 2,
                     overflow = TextOverflow.Ellipsis,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -152,7 +147,6 @@ fun ArticleCard(
 
                     IconButton(
                         onClick = { shareArticle(context, article.asTarget()) },
-                        modifier = Modifier.size(32.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Default.Share,

@@ -67,6 +67,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
 
     // The made-up stories and the fake server, shared by the tests on the Mac and on the emulator.
@@ -79,6 +80,35 @@ android {
         // ./gradlew testDebugUnitTest -Plive=true also reads every tab from production (LiveTest).
         unitTests.all { it.systemProperty("live", providers.gradleProperty("live").getOrElse("")) }
     }
+}
+
+// Firebase's values, from the file its console gives (app/google-services.json, not in this public repo). Its Gradle
+// plugin would write the same four strings. Without the file the app builds and runs, and offers no alerts.
+val firebaseFile = layout.projectDirectory.file("google-services.json").asFile
+androidComponents {
+    onVariants { variant ->
+        if (!firebaseFile.exists()) return@onVariants
+        val config = groovy.json.JsonSlurper().parse(firebaseFile) as Map<*, *>
+        val project = config["project_info"] as Map<*, *>
+        val client = (config["client"] as List<*>).map { it as Map<*, *> }.single {
+            val info = (it["client_info"] as Map<*, *>)["android_client_info"] as Map<*, *>
+            info["package_name"] == variant.applicationId.get()
+        }
+        mapOf(
+            "google_app_id" to (client["client_info"] as Map<*, *>)["mobilesdk_app_id"],
+            "project_id" to project["project_id"],
+            "gcm_defaultSenderId" to project["project_number"],
+            "google_api_key" to ((client["api_key"] as List<*>).first() as Map<*, *>)["current_key"],
+        ).forEach { (name, value) ->
+            variant.resValues.put(variant.makeResValueKey("string", name), com.android.build.api.variant.ResValue(value.toString()))
+        }
+    }
+}
+
+// What goes to Google Play must be able to send alerts.
+tasks.matching { it.name == "bundleRelease" }.configureEach {
+    val hasFirebase = firebaseFile.exists()
+    doFirst { check(hasFirebase) { "app/google-services.json is missing, so this bundle would have no alerts" } }
 }
 
 // The Android plugin builds Kotlin itself; the Compose and serialization plugins align it to their version.
@@ -109,12 +139,16 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.okhttp)
+    implementation(libs.firebase.messaging)
 
     // The UI test libraries need a newer copy than AndroidX alone would settle on, and the two must match.
     constraints {
         implementation(libs.androidx.concurrent.futures)
         // One version of coroutines in the app and in the tests of its loading rules.
         implementation(libs.kotlinx.coroutines.android)
+        // Firebase asks for a 2019 fragment library. Nothing here uses fragments; the pin keeps it current.
+        implementation(libs.androidx.fragment)
+        implementation(libs.errorprone.annotations)
     }
 
     // Tests on the Mac (app/src/test).

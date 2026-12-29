@@ -5,6 +5,8 @@ import android.graphics.Color
 import android.os.Build
 import android.webkit.WebView
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -16,6 +18,7 @@ import com.omspark.clearnews.model.Pagination
 import com.omspark.clearnews.model.ReaderContent
 import com.omspark.clearnews.model.StoryPage
 import org.junit.After
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -50,12 +53,25 @@ class ReaderScreenTest {
         rule.onNodeWithText("Test story long", useUnmergedTree = true).performClick()
     }
 
-    /** The page's text, as TalkBack finds it. */
+    /**
+     * The page's text, found through accessibility. Android's browser sometimes hides a whole page from it (that is
+     * why TalkBack gets SpokenStory); then the story is opened again.
+     */
     private fun waitForPage(text: String) {
+        repeat(4) {
+            waitForUncoveredPage()
+            if (!readable || runCatching { rule.waitUntil(4_000) { device.hasObject(By.textStartsWith(text)) } }.isSuccess) return
+            device.pressBack()
+            rule.waitForText("Search articles")
+            rule.onNodeWithText("Test story long", useUnmergedTree = true).performClick()
+        }
+        error("never on the page: $text")
+    }
+
+    private fun waitForUncoveredPage() {
         rule.waitForReaderPage(opened, "Test story long")
         // The loading view over the page is gone.
         rule.waitUntil("the page uncovered", 5_000) { rule.onAllNodes(hasText("Test story long")).fetchSemanticsNodes().isEmpty() }
-        if (readable) rule.waitUntil("on the page: $text", 8_000) { device.hasObject(By.textStartsWith(text)) }
     }
 
     /**
@@ -117,17 +133,18 @@ class ReaderScreenTest {
 
     @Test
     fun aClosedAppComesBackToWithinAScreen() {
-        assumeTrue(readable)
         answer(long)
         open()
-        waitForPage("Paragraph 1.")
+        waitForUncoveredPage()
         scrollTo(0.5f)
-        val before = paragraph()
+        val before = onPage { it.scrollY }
+        val screen = onPage { it.height }
+        assertTrue("in the middle: $before", before > 3 * screen)
         opened.recreate()
-        waitForPage("Paragraph")
+        waitForUncoveredPage()
         settle(700)
-        val after = paragraph()
-        assertTrue("$before became $after", abs(after - before) <= 4)
+        val after = onPage { it.scrollY }
+        assertTrue("$before became $after", abs(after - before) < screen)
     }
 
     @Test
@@ -142,7 +159,7 @@ class ReaderScreenTest {
             opened.onActivity { a -> now = a.readerPage()?.let(System::identityHashCode) ?: 0 }
             now != 0 && now != first
         }
-        waitForPage("Paragraph 1.")
+        waitForUncoveredPage()
         // A story that ends the page twice is not tried for ever. (Android 8's own browser doesn't report the second.)
         if (!readable) return
         opened.onActivity { it.readerPage()!!.loadUrl("chrome://crash") }
@@ -243,6 +260,25 @@ class ReaderScreenTest {
         answer("<p>Paragraph 1. Text.</p>")
         rule.onNodeWithText("Retry").performClick()
         waitForPage("Paragraph 1.")
+    }
+
+    @Test
+    fun withTalkBackTheStoryIsTheAppsOwnText() {
+        answer(
+            "<p>First <a href=\"https://example.com/more\">a link</a>, then more.</p><h2>A heading</h2>" +
+                "<ul><li>One thing</li><li>Another</li></ul><figure><img src=\"https://127.0.0.1/x.jpg\"><figcaption>A caption</figcaption></figure>" +
+                "<table><tr><th>Year</th><th>Riders</th></tr><tr><td>2025</td><td>4,100</td></tr></table><p>Last.</p>",
+        )
+        opened = TestApp.open(api, talkBack = true)
+        rule.waitForText("Test story long")
+        rule.onNodeWithText("Test story long", useUnmergedTree = true).performClick()
+        rule.waitForText("Last.")
+        val text = listOf("First a link, then more.", "A heading", "• One thing", "• Another", "A caption", "Year, Riders", "2025, 4,100", "Last.")
+        text.forEach { rule.onNodeWithText(it).assertExists() }
+        rule.onNodeWithText("Test story long").assert(isHeading())
+        rule.onNodeWithText("A heading").assert(isHeading())
+        rule.onNodeWithText("Last.").assert(isHeading().not())
+        opened.onActivity { assertNull(it.readerPage()) }
     }
 
     @Test

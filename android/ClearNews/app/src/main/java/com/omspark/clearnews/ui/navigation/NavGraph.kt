@@ -19,6 +19,7 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -46,6 +47,16 @@ fun ClearNewsNavGraph(nav: NavHostController, home: HomeViewModel, settings: App
     fun goTo(screen: MainScreen) = when (screen) {
         MainScreen.HOME -> nav.popBackStack(HomeRoute, inclusive = false)
         MainScreen.SETTINGS -> nav.navigate(SettingsRoute) { launchSingleTop = true }
+    }
+
+    val tapped by home.tapped.collectAsStateWithLifecycle()
+    LaunchedEffect(tapped) {
+        tapped?.let { tap ->
+            // Over Today, in place of whatever was open.
+            nav.popBackStack(HomeRoute, inclusive = false)
+            tap.story?.let { nav.navigate(ReaderRoute(it)) }
+            home.tapUsed()
+        }
     }
 
     NavHost(
@@ -79,6 +90,7 @@ fun ClearNewsNavGraph(nav: NavHostController, home: HomeViewModel, settings: App
             MainScaffold(MainScreen.SETTINGS, ::goTo) { padding ->
                 SettingsScreen(
                     settings = settings,
+                    alerts = home.alerts,
                     onAbout = { nav.openFrom(entry, AboutRoute) },
                     padding = padding,
                 )

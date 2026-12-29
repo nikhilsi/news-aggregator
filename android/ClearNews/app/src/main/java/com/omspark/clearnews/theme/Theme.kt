@@ -6,6 +6,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -171,6 +172,9 @@ fun ClearNewsTheme(appearance: String = "system", content: @Composable () -> Uni
         activity?.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
     CompositionLocalProvider(LocalNewsColors provides if (dark) DarkNewsColors else LightNewsColors) {
-        MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, content = content)
+        MaterialTheme(colorScheme = if (dark) DarkColors else LightColors) {
+            // Text and icons that name no color. Android's own answer is black, in the dark theme too.
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground, content = content)
+        }
     }
 }

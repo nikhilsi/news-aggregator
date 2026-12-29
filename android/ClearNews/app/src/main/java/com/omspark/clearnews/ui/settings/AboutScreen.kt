@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
@@ -32,6 +33,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.omspark.clearnews.BuildConfig
 import com.omspark.clearnews.util.openLink
@@ -84,7 +88,7 @@ private fun AboutText() {
         SectionTitle("About")
         SectionContent {
             Text(
-                text = "A personal news aggregator that pulls from multiple sources and presents them through a clean, filterable interface — without clickbait, ad overload, and political noise.",
+                text = "A personal news aggregator that pulls from multiple sources into one clean, filterable interface. No clickbait, no ad overload, no political noise.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -96,10 +100,18 @@ private fun AboutText() {
         SectionTitle("Content Sources")
         SectionContent {
             Text(
-                text = "Articles are aggregated from publicly available RSS feeds and financial news APIs. All content belongs to its respective publishers. Tap \"Original\" in the reader to visit the source.",
+                text = "Articles come from publicly available RSS feeds. All content belongs to its respective publishers. Tap \"Original\" in the reader to visit the source.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+
+        // Google Play asks for a news app's contact in the app itself, as well as on its support page.
+        SectionTitle("Contact")
+        SectionContent {
+            LinkRow("support@getclearnews.com", onClick = { openLink(context, "mailto:support@getclearnews.com") })
         }
 
         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
@@ -130,7 +142,9 @@ private fun SectionTitle(title: String) {
         text = title,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+        modifier = Modifier
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
+            .semantics { heading() },
     )
 }
 
@@ -167,8 +181,8 @@ private fun LinkRow(label: String, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -55,6 +55,14 @@ fun TopicsScreen(settings: AppSettings, tabs: List<Category>, onBack: () -> Unit
     fun move(index: Int, by: Int) =
         settings.setTopics(chosen.toMutableList().apply { add(index + by, removeAt(index)) })
 
+    val place = rememberLazyListState()
+
+    fun pick(id: String, on: Boolean) {
+        // The screen stays where it is. By itself the list would follow its first row to where that row went.
+        place.requestScrollToItem(place.firstVisibleItemIndex, place.firstVisibleItemScrollOffset)
+        settings.setTopics(if (on) chosen + id else chosen - id)
+    }
+
     val column = Modifier
         .widthIn(max = READING_WIDTH)
         .fillMaxWidth()
@@ -74,6 +82,7 @@ fun TopicsScreen(settings: AppSettings, tabs: List<Category>, onBack: () -> Unit
             colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
         )
         LazyColumn(
+            state = place,
             horizontalAlignment = Alignment.CenterHorizontally,
             contentPadding = WindowInsets.safeDrawing
                 .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
@@ -88,22 +97,23 @@ fun TopicsScreen(settings: AppSettings, tabs: List<Category>, onBack: () -> Unit
                     modifier = column.padding(horizontal = 16.dp, vertical = 8.dp),
                 )
             }
-            itemsIndexed(chosen, key = { _, id -> id }) { index, id ->
+            // One list, so a row that is ticked moves and stays the same row, with TalkBack's place on it.
+            itemsIndexed(chosen + others.map { it.id }, key = { _, id -> id }) { index, id ->
                 val name = names.getValue(id)
-                TopicRow(name, picked = true, column.animateItem(), onPick = { settings.setTopics(chosen - id) }) {
-                    IconButton(onClick = { move(index, -1) }, enabled = index > 0) {
-                        Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Move $name up")
-                    }
-                    IconButton(onClick = { move(index, 1) }, enabled = index < chosen.lastIndex) {
-                        Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Move $name down")
+                val isPicked = index < chosen.size
+                Column(column.animateItem()) {
+                    if (index == chosen.size && index > 0) HorizontalDivider(Modifier.padding(vertical = 8.dp))
+                    TopicRow(name, isPicked, onPick = { pick(id, !isPicked) }) {
+                        if (isPicked) {
+                            IconButton(onClick = { move(index, -1) }, enabled = index > 0) {
+                                Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Move $name up")
+                            }
+                            IconButton(onClick = { move(index, 1) }, enabled = index < chosen.lastIndex) {
+                                Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Move $name down")
+                            }
+                        }
                     }
                 }
-            }
-            if (chosen.isNotEmpty() && others.isNotEmpty()) {
-                item(key = "line") { HorizontalDivider(column.padding(vertical = 8.dp)) }
-            }
-            items(others, key = { it.id }) { topic ->
-                TopicRow(topic.name, picked = false, column.animateItem(), onPick = { settings.setTopics(chosen + topic.id) })
             }
             item(key = "reset") {
                 TextButton(
@@ -119,10 +129,9 @@ fun TopicsScreen(settings: AppSettings, tabs: List<Category>, onBack: () -> Unit
 private fun TopicRow(
     name: String,
     picked: Boolean,
-    modifier: Modifier,
     onPick: () -> Unit,
-    buttons: @Composable () -> Unit = {},
-) = Row(modifier.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    buttons: @Composable () -> Unit,
+) = Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

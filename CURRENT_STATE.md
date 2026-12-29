@@ -37,7 +37,8 @@ Decisions made with the move (Nikhil): Google Analytics removed (it never worked
 
 ### Android App (Kotlin + Jetpack Compose): v2.2.0, in progress
 - Built up from the March 2026 code (1.0.0), step by step: [docs/android-spec.md](docs/android-spec.md). An old signed APK sits on GitHub Releases. It was never publicized and isn't a channel. ClearNews is not on Google Play or F-Droid yet.
-- In progress since Dec 28, 2026: #426 brings the app level with iPhone 2.1, and #503 puts it on Google Play as a new app, `com.omspark.clearnews`, in the OmSpark LLC organization account. Google Play is the only channel. Comparison: [docs/reviews/2026-12-28-android-vs-iphone-2.1.md](docs/reviews/2026-12-28-android-vs-iphone-2.1.md).
+- Steps 1 to 9 are built (Dec 28, 2026): everything in iPhone 2.1, plus topic sections and "new since your last visit". Alerts work against a stand-in for Firebase. The server's Android side is written and not deployed. What is left needs Nikhil: the Firebase project, a deploy, and Google Play.
+- #426 brings the app level with iPhone 2.1, and #503 puts it on Google Play as a new app, `com.omspark.clearnews`, in the OmSpark LLC organization account. Google Play is the only channel. Comparison: [docs/reviews/2026-12-28-android-vs-iphone-2.1.md](docs/reviews/2026-12-28-android-vs-iphone-2.1.md).
 - The `clearnews` key (RSA 2048, valid to 2053) becomes the Google Play upload key. It is backed up in `~/.secrets/android/` since Nov 10.
 
 ### API Endpoints
@@ -78,8 +79,6 @@ Good News Network and Frommer's were blocked on the droplet and work from Cloudf
 ## Known Issues
 - **Some repeats stay two cards:** stories group at cosine 0.75, which misses some (the Alaska Senate ruling from CNBC and NPR measured 0.69). Lower thresholds merged unrelated stories.
 - **Today can still show one saga twice** (the Binance hack, then withdrawals resuming, measured under 0.60); the editor prompt is what keeps them apart. To watch in the first days of briefs.
-- **Android's About screen** says "financial news APIs" until its next release (fixed in iOS 2.1).
-- **Android: a back swipe in the reader closes the app** instead of the reader (no back handling; found Nov 10, fix in #426).
 - **Physical AI was thin** (about 19 stories a week, 15 from The Robot Report); since 3.3.0 it also takes robotics stories from every source. To check after a few days.
 - **Reader gaps** (#423): sources whose stories never open in the reader were taken off on Nov 5, 2026: BBC (all five feeds, which began refusing Cloudflare after Nov 1), NDTV, UPI Odd News and Smithsonian (#453; measured in `docs/reviews/2026-11-01-reader-investigation.md` section 8). A publisher can still start blocking at any time; the app then shows "doesn't allow reader view" and a link, and `worker/scripts/measure-reader.mjs` finds it. A lead paragraph is missing on some Atlas Obscura place pages and the odd Substack or Scientific American post, and Atlas Obscura place pages lose their "Know Before You Go" notes (left as is, Nov 6). First opens take about 0.8 s at the median since two extractors run; second opens and Today's stories come from the cache.
 - **Today can drop to 9 stories** late in the hour when a picked story falls out of its source's newest 30; the next hourly edition refills it.

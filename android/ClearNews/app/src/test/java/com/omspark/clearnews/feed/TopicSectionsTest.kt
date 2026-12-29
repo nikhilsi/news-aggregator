@@ -25,7 +25,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class TopicSectionsTest {
     private val brief = NOON.minusSeconds(600)
-    private val api = FakeApi { storyPage(it.tab, pages = 1, briefAt = brief.takeIf { _ -> it.tab == "all" }) }
+    private val api = FakeApi { storyPage(it.tab, pages = 1, briefAt = brief.takeIf { _ -> it.tab == "all" && it.search.isEmpty() }) }
     private val picked = MutableStateFlow(listOf("ai", "space"))
 
     private fun test(body: suspend TestScope.(FeedLoader, TopicSections) -> Unit) = runTest {
@@ -161,6 +161,44 @@ class TopicSectionsTest {
         feed.pull()
         runCurrent()
         assertEquals(listOf("tech", "tech"), api.asked.drop(before).map { it.tab })
+    }
+
+    @Test
+    fun `tabs that come while a search shows bring the sections back on Today`() = test { feed, sections ->
+        val tabs = CompletableDeferred<Unit>()
+        api.tabs = { tabs.await(); TABS }
+        feed.open("all")
+        runCurrent()
+        feed.open("all", "mars")
+        runCurrent()
+        tabs.complete(Unit)
+        runCurrent()
+        assertTrue(sections.lists.value.isEmpty())
+        feed.open("all")
+        runCurrent()
+        assertEquals(setOf("ai", "space"), sections.lists.value.keys)
+    }
+
+    @Test
+    fun `a topic picked again later is loaded again`() = test { feed, _ ->
+        feed.open("all")
+        runCurrent()
+        picked.value = listOf("ai")
+        runCurrent()
+        val before = api.asked.size
+        picked.value = listOf("ai", "space")
+        runCurrent()
+        assertEquals(listOf("space"), api.asked.drop(before).map { it.tab })
+    }
+
+    @Test
+    fun `an unfinished answer doesn't empty a section`() = test { feed, sections ->
+        feed.open("all")
+        runCurrent()
+        api.answer = { if (it.tab == "all") storyPage("all", pages = 1, briefAt = brief) else StoryPage(emptyList(), Pagination(1, 1), complete = false) }
+        feed.pull()
+        runCurrent()
+        assertEquals(20, (sections.lists.value["ai"] as TopicStories.Loaded).stories.size)
     }
 
     @Test

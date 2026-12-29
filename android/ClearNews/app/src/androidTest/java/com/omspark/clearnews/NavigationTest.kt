@@ -111,6 +111,17 @@ class NavigationTest {
     }
 
     @Test
+    fun oneBackFromTheSearchFieldLeavesOrClears() {
+        open()
+        rule.onNodeWithText("Search articles").performClick()
+        rule.waitForIdle()
+        // The first closes the keyboard where there is one; the next must do something.
+        repeat(2) { if (opened!!.state == Lifecycle.State.RESUMED) TestApp.device.pressBack() }
+        TestApp.device.wait(Until.gone(By.pkg(TestApp.context.packageName)), 3_000)
+        assertTrue(opened!!.state < Lifecycle.State.STARTED)
+    }
+
+    @Test
     fun theBarAlwaysNamesTheScreen() {
         open()
         assertBarShows("Home")

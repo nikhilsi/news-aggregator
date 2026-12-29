@@ -11,6 +11,12 @@ data class PageColors(
 )
 
 /**
+ * The headline and source line in the page's own units, before Android scales the page by the system's text size. At
+ * large sizes Android grows an app's big text less than a page's, so the app says what they should come to.
+ */
+data class HeaderSizes(val title: Float = 24f, val titleLine: Float = 32f, val source: Float = 12f, val sourceLine: Float = 16f)
+
+/**
  * The reader's page: photo, headline, source line and the article (docs/android-spec.md section 8). The style is the
  * iPhone app's (ReaderWebView.swift). Scripts are off in the web view, and the policy below refuses them too.
  */
@@ -23,7 +29,7 @@ object ReaderHtml {
     const val PHOTO_HEIGHT = 230
     const val WIDTH = 700
 
-    fun page(header: ReaderHeader, content: String, photo: Boolean, colors: PageColors, fontScale: Float): String = """
+    fun page(header: ReaderHeader, content: String, photo: Boolean, colors: PageColors, fontScale: Float, sizes: HeaderSizes = HeaderSizes()): String = """
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,8 +43,8 @@ html, body { margin: 0; padding: 0; background: ${colors.background}; }
 body { font-family: sans-serif; font-size: ${(17 * fontScale).toInt()}px; line-height: 1.7; color: ${colors.text}; word-wrap: break-word; }
 .column { max-width: ${WIDTH}px; margin: 0 auto; }
 .words { padding: 16px; }
-.words > h1 { font-size: 24px; line-height: 32px; font-weight: bold; margin: 0 0 16px 0; }
-.source { font-size: 12px; line-height: 16px; color: ${colors.quiet}; margin: 0 0 16px 0; }
+.words > h1 { font-size: ${sizes.title}px; line-height: ${sizes.titleLine}px; font-weight: bold; margin: 0 0 16px 0; }
+.source { font-size: ${sizes.source}px; line-height: ${sizes.sourceLine}px; color: ${colors.quiet}; margin: 0 0 16px 0; }
 .source + hr { margin: 0 0 16px 0; }
 img { max-width: 100%; height: auto; border-radius: 8px; margin: 16px 0; }
 img.top { width: 100%; height: ${PHOTO_HEIGHT}px; object-fit: cover; background: ${colors.box}; vertical-align: top; border-radius: 0; margin: 0; }

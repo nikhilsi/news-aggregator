@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -45,23 +47,30 @@ class TopicSections(
 
     init {
         scope.launch {
-            combine(feed.todayLoads, feed.tabs, topics) { today, tabs, picked -> Triple(today, tabs, picked) }
-                .collect { (today, tabs, picked) ->
-                    // Without an edition the first tab shows cards, and no sections.
-                    if (today == 0 || tabs.isEmpty() || (today != loadedWith && feed.state.value.briefAt == null)) return@collect
+            // Without an edition the first tab shows cards, and no sections. Other tabs have none either.
+            val shown = feed.state.map { it.briefAt != null }.distinctUntilChanged()
+            combine(feed.todayLoads, feed.tabs, topics, shown) { today, tabs, picked, on -> Input(today, tabs, picked, on) }
+                .collect { (today, tabs, picked, on) ->
+                    if (today == 0 || tabs.isEmpty() || (today != loadedWith && !on)) return@collect
                     val all = today != loadedWith
                     loadedWith = today
+                    // A topic picked again later loads again.
+                    _lists.update { lists -> lists.filterKeys { it in picked } }
                     for (id in known(picked, tabs)) if (all || id !in _lists.value && loads[id]?.isActive != true) load(id, refresh = today > 1)
                 }
         }
     }
 
+    private data class Input(val today: Int, val tabs: List<Category>, val picked: List<String>, val shown: Boolean)
+
     private fun load(id: String, refresh: Boolean) {
         loads[id]?.cancel()
         loads[id] = scope.launch {
             try {
-                val stories = api.stories(id, search = "", page = 1, refresh = refresh, perPage = ASKED).articles
-                _lists.update { it + (id to TopicStories.Loaded(stories)) }
+                val answer = api.stories(id, search = "", page = 1, refresh = refresh, perPage = ASKED)
+                // Sent only with an empty list, when the server couldn't read its own.
+                if (answer.complete == false) throw StoryApiException("")
+                _lists.update { it + (id to TopicStories.Loaded(answer.articles)) }
             } catch (_: StoryApiException) {
                 ensureActive()
                 // Stories already there stay.

@@ -169,6 +169,7 @@ Content is at most 700 dp wide, centered.
 11. **Top bar:** back, share, and "Original" with its icon. About tells people to tap "Original", so the word shows.
 12. **Keeping the place.** Rotation and resizing keep the same page. If the lines rewrap and the paragraph moves off screen, the page returns to the same share of its length. After a theme change or after Android closes the app, the page loads again and goes to that share before it shows, so it doesn't jump. Photos without a known size can shift it a little.
 13. **Safety.** Scripts are off for the whole page. No file access. Headline, outlet and author are escaped. The page sends no referrer. If the page's process ends, the reader builds a new page. A story that crashes it twice shows the last row of the table.
+14. **With TalkBack on,** the story is the app's own text instead of a web page: the same photo, headline, source line, headings, lists and links, a line per table row, and no pictures inside the story. Android's browser hid the whole page from TalkBack in 3 or 4 of 10 openings (version 145, Android 17 emulator, Dec 28, 2026), and Android 8's own browser always does. Reloading, waiting and turning scripts on didn't help. The app's own text was read in 12 of 12.
 
 ## 9. Topic sections and new marks
 
@@ -203,7 +204,7 @@ Content is at most 700 dp wide, centered.
 3. **Permission** is asked when a switch goes on (Android 13 and up). If refused, the switch goes back off. The line that says notifications are off in Android's settings shows only once the reader has tried to turn a switch on, on any Android version. New phones start with them off, so it would greet everyone otherwise.
 4. **Two channels,** "Morning edition" and "Breaking news", made when first turned on. A channel turned off in Android's settings counts as off. Its own line says so, with a button to the settings.
 5. **Manifest:** Firebase's automatic start off, `firebase_messaging_installation_id_enabled` on (without it every registration fails), our messaging service, and a plain white status bar icon with ClearNews blue. Nothing contacts Firebase before a switch goes on.
-6. **Turning on:** the app calls `register()`. Firebase hands the phone's ID to `onRegistered()`, and the app signs up with it. With a switch on, the app calls `register()` again each time it opens. That covers an earlier failure and a changed ID. If `onRegistered()` arrives with both switches off, the app unregisters and sends nothing.
+6. **Turning on:** the app calls `register()`, then signs up with the phone's ID. Firebase also reports the ID to `onRegistered()`, after every registration. Only an ID not seen before counts there, or each sign-up would start the next. With a switch on, the app calls `register()` again each time it opens. That covers an earlier failure and a changed ID. If `onRegistered()` arrives with both switches off, the app unregisters and sends nothing.
 7. **Turning both off:** the app tells the server "off" with the last ID the server accepted, and calls `unregister()` whatever the server says. Either one is enough: after `unregister()` Google refuses the ID, and the server deletes the phone on its next send. Each is tried again at the next opening until it works. With no connection for both, alerts can continue until the app is next opened, as on iPhone.
 8. **One call at a time.** Registering, unregistering and the calls to our server never overlap. When one ends, the app compares the result with the switches as they are now and does what is missing. Turning a switch on cancels any pending "off". Without this, a quick off and on can leave a phone silent.
 9. **Whole state every time,** as on iPhone: ID, time zone, time, breaking. Sent on every change, and when the app comes to the front if something changed or a day has passed.
@@ -249,7 +250,7 @@ The Firebase project (Analytics off), two Android apps in it (`com.omspark.clear
 - Every tap area is at least 48 dp. Every icon button has a label. Switches, tabs and "Covered by" say their state to TalkBack.
 - Text works at Android's largest font size. Rows stack instead of cutting words.
 - Text contrast is at least 4.5:1 in both themes. Three pairs in today's look miss it: the selected tab (4.0), the search hint (4.4) and the web's "New" mark in dark (3.7). They become #1D4ED8 on #DBEAFE, a darker gray, and white on #2563EB. A script checks the colors as they appear, mixed ones and the reader's page included.
-- The reader's headline is a heading, and TalkBack reads the page like any web page.
+- The reader's headline is a heading. With TalkBack on, the story is the app's own text (section 8, item 14).
 - The app is in English, so dates are too, whatever the phone's language. Times follow the phone's 12 or 24 hours.
 - An app icon layer for Android's themed icons, from the same artwork.
 - The start screen follows the app's theme on Android 12 and up, and the system's before that.

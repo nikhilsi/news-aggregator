@@ -1,5 +1,6 @@
 package com.omspark.clearnews
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -20,6 +21,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // A rebuilt activity, or one opened again from the list of recent apps, still has the tap it began with.
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) openTapped(intent)
         val app = application as ClearNewsApplication
         val settings = app.settings
         setContent {
@@ -30,6 +33,16 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openTapped(intent)
+    }
+
+    /** An alert says its kind, and usually the address of its story. */
+    private fun openTapped(intent: Intent) {
+        if (intent.hasExtra("kind")) home.alertTapped(intent.getStringExtra("url"))
     }
 
     override fun onStart() {

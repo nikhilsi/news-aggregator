@@ -1,6 +1,8 @@
 package com.omspark.clearnews.state
 
+import android.app.UiModeManager
 import android.content.Context
+import android.os.Build
 import androidx.core.content.edit
 import com.omspark.clearnews.feed.TopicSections
 import com.omspark.clearnews.feed.VisitStore
@@ -10,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.time.Instant
 
 /** The reader's choices. Android backs this file up, so they come along to a new phone. */
-class AppSettings(context: Context) {
+class AppSettings(private val context: Context) {
     private val prefs = context.getSharedPreferences("clearnews_settings", Context.MODE_PRIVATE)
 
     private val _appearance = MutableStateFlow(prefs.getString(APPEARANCE, null) ?: "system")
@@ -30,7 +32,19 @@ class AppSettings(context: Context) {
 
     fun setAppearance(value: String) {
         _appearance.value = value
+        applyToSystem()
         prefs.edit { putString(APPEARANCE, value) }
+    }
+
+    /** Tells Android 12 and newer the app's theme, so the start screen, which shows before the app runs, matches it. */
+    fun applyToSystem() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val mode = when (_appearance.value) {
+            "dark" -> UiModeManager.MODE_NIGHT_YES
+            "light" -> UiModeManager.MODE_NIGHT_NO
+            else -> UiModeManager.MODE_NIGHT_AUTO
+        }
+        context.getSystemService(UiModeManager::class.java).setApplicationNightMode(mode)
     }
 
     fun setReaderFontScale(scale: Float) {

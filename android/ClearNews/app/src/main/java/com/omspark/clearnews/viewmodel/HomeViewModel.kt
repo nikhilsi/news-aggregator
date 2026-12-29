@@ -8,6 +8,7 @@ import com.omspark.clearnews.ClearNewsApplication
 import com.omspark.clearnews.feed.FeedLoader
 import com.omspark.clearnews.feed.TopicSections
 import com.omspark.clearnews.feed.Visits
+import com.omspark.clearnews.model.ReaderTarget
 import com.omspark.clearnews.model.TODAY
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -25,6 +26,25 @@ class HomeViewModel(application: Application, private val saved: SavedStateHandl
     val topics = app.settings.topics
     val sections = TopicSections(app.api, viewModelScope, feed, topics)
     val visits = Visits(app.visits, app.now)
+    val alerts = app.alerts
+
+    /** An alert was tapped: Today, with [story] open over it if the alert had one. */
+    data class Tap(val story: ReaderTarget?)
+
+    /** For the navigation, which uses it once. */
+    private val _tapped = MutableStateFlow<Tap?>(null)
+    val tapped: StateFlow<Tap?> = _tapped.asStateFlow()
+
+    /** Only the address counts. Any app can start this one with made-up words, and only web addresses open. */
+    fun alertTapped(url: String?) {
+        goToToday()
+        val scheme = url?.substringBefore("://", "")?.lowercase()
+        _tapped.value = Tap(if (scheme == "https" || scheme == "http") ReaderTarget(url) else null)
+    }
+
+    fun tapUsed() {
+        _tapped.value = null
+    }
 
     /** What is in the search field. The search itself is sent after a pause (docs/android-spec.md 6.7). */
     private val _searchText = MutableStateFlow(saved[SEARCH] ?: "")
@@ -44,8 +64,9 @@ class HomeViewModel(application: Application, private val saved: SavedStateHandl
      * (docs/android-spec.md section 6). Kept here and not in the activity, which Android can rebuild in between.
      */
     fun onShown() {
+        alerts.look()
         val newVisit = visits.arrive()
-        if (shownBefore) feed.comeBack(newVisit)
+        if (shownBefore) feed.comeBack(newVisit) else if (newVisit) feed.startAtTheTop()
         shownBefore = true
         onScreen?.cancel()
         onScreen = viewModelScope.launch {

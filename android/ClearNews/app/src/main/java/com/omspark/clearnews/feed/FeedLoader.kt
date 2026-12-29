@@ -142,6 +142,11 @@ class FeedLoader(
         }
     }
 
+    /** A new visit after Android closed the app: the cards start at the top, not where the last visit left them. */
+    fun startAtTheTop() {
+        if (!_state.value.isToday) _state.update { it.copy(list = ++lists) }
+    }
+
     /** The end of the list came near. Only [More.READY] asks; after a failure only [retryNextPage] does (rule 4). */
     fun loadNextPage() {
         val shown = _state.value

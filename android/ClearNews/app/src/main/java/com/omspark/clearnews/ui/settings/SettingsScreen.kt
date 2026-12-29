@@ -35,9 +35,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.omspark.clearnews.alerts.Alerts
 import com.omspark.clearnews.state.AppSettings
+import com.omspark.clearnews.ui.alerts.AlertSettings
 
 private val themeOptions = listOf("system" to "System", "light" to "Light", "dark" to "Dark")
 private val fontScaleOptions = listOf(0.85f to "S", 1.0f to "M", 1.15f to "L", 1.3f to "XL")
@@ -46,6 +50,7 @@ private val fontScaleOptions = listOf(0.85f to "S", 1.0f to "M", 1.15f to "L", 1
 @Composable
 fun SettingsScreen(
     settings: AppSettings,
+    alerts: Alerts,
     onAbout: () -> Unit,
     padding: PaddingValues,
 ) {
@@ -59,13 +64,14 @@ fun SettingsScreen(
                 containerColor = MaterialTheme.colorScheme.background,
             ),
         )
-        SettingsList(settings, appearance, fontScale, onAbout, padding)
+        SettingsList(settings, alerts, appearance, fontScale, onAbout, padding)
     }
 }
 
 @Composable
 private fun SettingsList(
     settings: AppSettings,
+    alerts: Alerts,
     appearance: String,
     fontScale: Float,
     onAbout: () -> Unit,
@@ -74,8 +80,9 @@ private fun SettingsList(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            // Outside the scrolling: a row behind the bar would count as on screen.
             .padding(bottom = padding.calculateBottomPadding())
+            .verticalScroll(rememberScrollState())
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)),
     ) {
 
@@ -108,6 +115,15 @@ private fun SettingsList(
         Spacer(modifier = Modifier.height(16.dp))
         HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
         Spacer(modifier = Modifier.height(16.dp))
+
+        val alertState by alerts.state.collectAsStateWithLifecycle()
+        if (alertState.available) {
+            SectionHeader("Notifications")
+            AlertSettings(alerts)
+            Spacer(modifier = Modifier.height(8.dp))
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            Spacer(modifier = Modifier.height(16.dp))
+        }
 
         // Reader section
         SectionHeader("Reader")
@@ -174,6 +190,8 @@ private fun SectionHeader(title: String) {
         text = title,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .semantics { heading() },
     )
 }
