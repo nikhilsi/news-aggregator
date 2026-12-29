@@ -35,6 +35,7 @@ import com.omspark.clearnews.ui.reader.ReaderScreen
 import com.omspark.clearnews.ui.settings.AboutScreen
 import com.omspark.clearnews.ui.settings.SettingsScreen
 import com.omspark.clearnews.viewmodel.ClearNewsViewModel
+import com.omspark.clearnews.viewmodel.HomeViewModel
 
 private data class TabItem(
     val label: String,
@@ -51,6 +52,7 @@ private val tabs = listOf(
 fun ClearNewsNavGraph(
     navController: NavHostController,
     viewModel: ClearNewsViewModel,
+    home: HomeViewModel,
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     val selectedArticle by viewModel.selectedArticle.collectAsState()
@@ -92,7 +94,7 @@ fun ClearNewsNavGraph(
                 modifier = Modifier.padding(padding),
             ) {
                 composable("home") {
-                    HomeScreen(viewModel = viewModel)
+                    HomeScreen(home = home, onOpen = viewModel::openReader)
                 }
                 composable("settings") {
                     SettingsScreen(

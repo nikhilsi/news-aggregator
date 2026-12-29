@@ -4,13 +4,13 @@ import android.content.Context
 import android.content.Intent
 import com.omspark.clearnews.model.Article
 import java.net.URLEncoder
+import java.time.Instant
 
 fun shareArticle(context: Context, article: Article) {
     val readerUrl = "https://getclearnews.com/article?url=${URLEncoder.encode(article.url, "UTF-8")}"
-    val timeText = relativeTimeString(article.publishedAt)
     val meta = listOfNotNull(
         article.sourceName,
-        timeText.ifEmpty { null },
+        article.publishedAt?.let { relativeTime(it, Instant.now()) },
     ).joinToString(" · ")
 
     val shareText = "${article.title}\n$meta\n\n$readerUrl"

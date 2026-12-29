@@ -99,7 +99,7 @@ One activity. Plain Kotlin classes hold the rules, so they can be tested without
 - A tap on screen opens something only while its screen is active, so a double tap opens one story. A tapped alert is not held to that (section 11.1).
 - Rotation, folding and resizing don't rebuild the activity. Other changes, such as the system's font size, do.
 
-**Test hooks.** Launch extras open any screen, pick a theme, and swap in recorded stories with a fixed clock. They live in the debug-only source folder, so a release build doesn't contain them.
+**Tests replace two parts,** the server calls and the clock, before they open the app (`ClearNewsApplication`). So the app needs no test hooks of its own. (Simpler than the launch extras planned at first; changed in step 2.)
 
 **Backup.** Android backs up theme, text size and topics. The notification and visit records are left out, since they belong to one phone.
 
@@ -300,8 +300,8 @@ Each step ends with its tests passing, an independent review with every finding 
 
 ## 15. Testing
 
-- **Unit tests** on the Mac: loading, canceling, error texts, topics, visits, sign-up state, times, page building, decoding. Recorded production answers are the fixtures. Network behavior is tested by standing in for the network inside OkHttp, so no extra library is needed.
-- **UI tests** on emulators, one per promise, with recorded stories so nothing depends on the day's news.
+- **Unit tests** on the Mac: loading, canceling, error texts, topics, visits, sign-up state, times, page building, decoding. The stories are made up, in the server's exact shape, and an optional check reads every tab from production with the app's own code. Network behavior is tested by standing in for the network inside OkHttp, so no extra library is needed.
+- **UI tests** on emulators, one per promise, with made-up stories so nothing depends on the day's news.
 - **A new test must fail without its rule.**
 - **Accessibility checks** on every main screen in both themes. They need Android 14 or later and don't see inside the reader's page, so TalkBack is walked through the reader by hand.
 - **A screenshot sweep:** every screen, both themes, normal and largest text. Every picture gets looked at.

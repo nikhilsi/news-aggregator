@@ -11,6 +11,7 @@ import androidx.navigation.compose.rememberNavController
 import com.omspark.clearnews.theme.ClearNewsTheme
 import com.omspark.clearnews.ui.navigation.ClearNewsNavGraph
 import com.omspark.clearnews.viewmodel.ClearNewsViewModel
+import com.omspark.clearnews.viewmodel.HomeViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -18,6 +19,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val viewModel: ClearNewsViewModel = viewModel()
+            val home: HomeViewModel = viewModel()
             val appearance by viewModel.settings.appearance.collectAsState()
 
             ClearNewsTheme(appearance = appearance) {
@@ -25,6 +27,7 @@ class MainActivity : ComponentActivity() {
                 ClearNewsNavGraph(
                     navController = navController,
                     viewModel = viewModel,
+                    home = home,
                 )
             }
         }

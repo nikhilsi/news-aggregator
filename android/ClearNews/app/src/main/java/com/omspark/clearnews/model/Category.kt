@@ -1,16 +1,13 @@
 package com.omspark.clearnews.model
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+/** A tab. The first is "all", named Today; the second is "latest". */
 @Serializable
 data class Category(
     val id: String,
     val name: String,
-    @SerialName("source_count") val sourceCount: Int,
 )
 
-@Serializable
-data class CategoryListResponse(
-    val categories: List<Category>,
-)
+const val TODAY = "all"
+const val LATEST = "latest"

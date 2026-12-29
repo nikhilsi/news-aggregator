@@ -69,9 +69,17 @@ android {
         buildConfig = true
     }
 
+    // The made-up stories and the fake server, shared by the tests on the Mac and on the emulator.
+    sourceSets {
+        getByName("test").kotlin.directories.add("src/sharedTest/java")
+        getByName("androidTest").kotlin.directories.add("src/sharedTest/java")
+    }
+
     testOptions {
         // JVM tests run plain Kotlin classes; an Android call they reach by accident returns a default.
         unitTests.isReturnDefaultValues = true
+        // ./gradlew testDebugUnitTest -Plive=true also reads every tab from production (LiveTest).
+        unitTests.all { it.systemProperty("live", providers.gradleProperty("live").getOrElse("")) }
     }
 }
 

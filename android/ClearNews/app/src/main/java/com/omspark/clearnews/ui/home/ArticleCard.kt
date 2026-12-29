@@ -35,8 +35,9 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.omspark.clearnews.model.Article
-import com.omspark.clearnews.util.relativeTimeString
+import com.omspark.clearnews.util.relativeTime
 import com.omspark.clearnews.util.shareArticle
+import java.time.Instant
 
 @Composable
 fun ArticleCard(
@@ -128,7 +129,7 @@ fun ArticleCard(
 
                     Spacer(modifier = Modifier.weight(1f))
 
-                    val timeText = relativeTimeString(article.publishedAt)
+                    val timeText = article.publishedAt?.let { relativeTime(it, Instant.now()) }.orEmpty()
                     if (timeText.isNotEmpty()) {
                         Text(
                             text = timeText,

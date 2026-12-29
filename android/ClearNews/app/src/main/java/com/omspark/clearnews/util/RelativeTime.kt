@@ -1,33 +1,20 @@
 package com.omspark.clearnews.util
 
+import java.time.Duration
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 
-private val shortDateFormatter: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("MMM d")
+private val shortDate: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d")
 
-fun relativeTimeString(isoDate: String?): String {
-    if (isoDate == null) return ""
-    val instant = try {
-        Instant.parse(isoDate)
-    } catch (_: Exception) {
-        return ""
-    }
-
-    val now = Instant.now()
-    val seconds = ChronoUnit.SECONDS.between(instant, now)
-
+/** "just now", "5m ago", "2h ago", "3d ago", then "Feb 8", as the iPhone app writes it. */
+fun relativeTime(at: Instant, now: Instant): String {
+    val minutes = Duration.between(at, now).toMinutes()
     return when {
-        seconds < 60 -> "just now"
-        seconds < 3600 -> "${seconds / 60}m ago"
-        seconds < 86400 -> "${seconds / 3600}h ago"
-        seconds < 604800 -> "${seconds / 86400}d ago"
-        else -> {
-            val localDate = instant.atZone(ZoneId.systemDefault()).toLocalDate()
-            localDate.format(shortDateFormatter)
-        }
+        minutes < 1 -> "just now"
+        minutes < 60 -> "${minutes}m ago"
+        minutes < 24 * 60 -> "${minutes / 60}h ago"
+        minutes < 7 * 24 * 60 -> "${minutes / (24 * 60)}d ago"
+        else -> shortDate.format(at.atZone(ZoneId.systemDefault()))
     }
 }

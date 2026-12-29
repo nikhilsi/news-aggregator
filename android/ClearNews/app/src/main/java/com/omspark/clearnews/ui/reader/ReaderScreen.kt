@@ -56,9 +56,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.omspark.clearnews.util.relativeTimeString
+import com.omspark.clearnews.util.relativeTime
 import com.omspark.clearnews.util.shareArticle
 import com.omspark.clearnews.viewmodel.ClearNewsViewModel
+import java.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -158,13 +159,13 @@ fun ReaderScreen(
                         Text(author, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
-                    val timeStr = relativeTimeString(currentArticle.publishedAt)
+                    val timeStr = currentArticle.publishedAt?.let { relativeTime(it, Instant.now()) }.orEmpty()
                     if (timeStr.isNotEmpty()) {
                         Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         Text(timeStr, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
 
-                    val readTime = readerContent?.estimatedReadTime
+                    val readTime = readerContent?.readMinutes
                     if (readTime != null && readTime > 0) {
                         Text("·", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
                         Text("$readTime min read", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
