@@ -1,0 +1,129 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`every request to Apple, every log line and every row is as recorded > log lines 1`] = `
+[
+  "log {"msg":"morning edition","due":3,"sent":1,"removed":1,"retry":1,"failures":[{"token":"00000000","status":410,"reason":"Unregistered"},{"token":"00000000","status":503,"reason":"ServiceUnavailable"}]}",
+  "log {"msg":"breaking story","rule":{"minOutlets":5,"minImportance":4},"outlets":5,"age_min":30,"decision":"send","source":"Fox News","title":"Big story 1","url":"https://news.test/story-1","importance":5,"devices":{"due":2,"sent":1,"removed":1,"failures":[{"token":"00000000","status":410,"reason":"Unregistered"}]}}",
+]
+`;
+
+exports[`every request to Apple, every log line and every row is as recorded > requests to Apple 1`] = `
+[
+  {
+    "body": "{"aps":{"alert":{"title":"Today: 2 stories","body":"NPR News: Headline 0 with “quotes” & an emoji 🚋"},"sound":"default"},"url":"https://news.test/0?a=1&b=2","title":"Headline 0 with “quotes” & an emoji 🚋","source":"NPR News"}",
+    "headers": {
+      "apns-collapse-id": "morning",
+      "apns-expiration": "1794330000",
+      "apns-priority": "10",
+      "apns-push-type": "alert",
+      "apns-topic": "com.nikhilsi.ClearNews",
+      "content-type": "application/json",
+    },
+    "login": "bearer eyJhbGciOiJFUzI1NiIsImtpZCI6IlRFU1RLRVkxMjMifQ.eyJpc3MiOiJURUFNMTIzNDU2IiwiaWF0IjoxNzk0MzIyODAwfQ",
+    "method": "POST",
+    "redirect": "manual",
+    "url": "https://api.push.apple.com/3/device/0000000000000000000000000000000000000000000000000000000000000001",
+  },
+  {
+    "body": "{"aps":{"alert":{"title":"Today: 2 stories","body":"NPR News: Headline 0 with “quotes” & an emoji 🚋"},"sound":"default"},"url":"https://news.test/0?a=1&b=2","title":"Headline 0 with “quotes” & an emoji 🚋","source":"NPR News"}",
+    "headers": {
+      "apns-collapse-id": "morning",
+      "apns-expiration": "1794330000",
+      "apns-priority": "10",
+      "apns-push-type": "alert",
+      "apns-topic": "com.nikhilsi.ClearNews",
+      "content-type": "application/json",
+    },
+    "login": "bearer eyJhbGciOiJFUzI1NiIsImtpZCI6IlRFU1RLRVkxMjMifQ.eyJpc3MiOiJURUFNMTIzNDU2IiwiaWF0IjoxNzk0MzIyODAwfQ",
+    "method": "POST",
+    "redirect": "manual",
+    "url": "https://api.push.apple.com/3/device/0000000000000000000000000000000000000000000000000000000000000002",
+  },
+  {
+    "body": "{"aps":{"alert":{"title":"Today: 2 stories","body":"NPR News: Headline 0 with “quotes” & an emoji 🚋"},"sound":"default"},"url":"https://news.test/0?a=1&b=2","title":"Headline 0 with “quotes” & an emoji 🚋","source":"NPR News"}",
+    "headers": {
+      "apns-collapse-id": "morning",
+      "apns-expiration": "1794330000",
+      "apns-priority": "10",
+      "apns-push-type": "alert",
+      "apns-topic": "com.nikhilsi.ClearNews",
+      "content-type": "application/json",
+    },
+    "login": "bearer eyJhbGciOiJFUzI1NiIsImtpZCI6IlRFU1RLRVkxMjMifQ.eyJpc3MiOiJURUFNMTIzNDU2IiwiaWF0IjoxNzk0MzIyODAwfQ",
+    "method": "POST",
+    "redirect": "manual",
+    "url": "https://api.push.apple.com/3/device/0000000000000000000000000000000000000000000000000000000000000003",
+  },
+  {
+    "body": "{"aps":{"alert":{"title":"Breaking: covered by 5 outlets","body":"Fox News: Big story 1"},"sound":"default"},"url":"https://news.test/story-1","title":"Big story 1","source":"Fox News"}",
+    "headers": {
+      "apns-collapse-id": "breaking",
+      "apns-expiration": "1794330000",
+      "apns-priority": "10",
+      "apns-push-type": "alert",
+      "apns-topic": "com.nikhilsi.ClearNews",
+      "content-type": "application/json",
+    },
+    "login": "bearer eyJhbGciOiJFUzI1NiIsImtpZCI6IlRFU1RLRVkxMjMifQ.eyJpc3MiOiJURUFNMTIzNDU2IiwiaWF0IjoxNzk0MzIyODAwfQ",
+    "method": "POST",
+    "redirect": "manual",
+    "url": "https://api.push.apple.com/3/device/0000000000000000000000000000000000000000000000000000000000000001",
+  },
+  {
+    "body": "{"aps":{"alert":{"title":"Breaking: covered by 5 outlets","body":"Fox News: Big story 1"},"sound":"default"},"url":"https://news.test/story-1","title":"Big story 1","source":"Fox News"}",
+    "headers": {
+      "apns-collapse-id": "breaking",
+      "apns-expiration": "1794330000",
+      "apns-priority": "10",
+      "apns-push-type": "alert",
+      "apns-topic": "com.nikhilsi.ClearNews",
+      "content-type": "application/json",
+    },
+    "login": "bearer eyJhbGciOiJFUzI1NiIsImtpZCI6IlRFU1RLRVkxMjMifQ.eyJpc3MiOiJURUFNMTIzNDU2IiwiaWF0IjoxNzk0MzIyODAwfQ",
+    "method": "POST",
+    "redirect": "manual",
+    "url": "https://api.push.apple.com/3/device/0000000000000000000000000000000000000000000000000000000000000003",
+  },
+]
+`;
+
+exports[`every request to Apple, every log line and every row is as recorded > rows 1`] = `
+{
+  "devices": [
+    {
+      "breaking": 1,
+      "breaking_at": 1794322800000,
+      "created_at": 1794319200000,
+      "delivered_at": 1794322800000,
+      "morning": 420,
+      "retry_at": null,
+      "sent_at": 1794322800000,
+      "token": "0000000000000000000000000000000000000000000000000000000000000001",
+      "tz": "America/Los_Angeles",
+      "updated_at": 1794319200000,
+    },
+  ],
+  "stories": [
+    {
+      "at": 1794322800000,
+      "url": "https://news.test/story-0",
+    },
+    {
+      "at": 1794322800000,
+      "url": "https://news.test/story-1",
+    },
+    {
+      "at": 1794322800000,
+      "url": "https://news.test/story-2",
+    },
+    {
+      "at": 1794322800000,
+      "url": "https://news.test/story-3",
+    },
+    {
+      "at": 1794322800000,
+      "url": "https://news.test/story-4",
+    },
+  ],
+}
+`;

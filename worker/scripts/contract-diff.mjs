@@ -18,7 +18,7 @@ const EXPECTED = [
 ];
 
 async function call(base, path) {
-  const r = await fetch(base + path, { redirect: 'manual', headers: { 'User-Agent': 'okhttp/4.12.0' } });
+  const r = await fetch(base + path, { redirect: 'manual', headers: { 'User-Agent': 'ClearNewsAndroid/2.2.0' } });
   const text = await r.text();
   let json;
   try {

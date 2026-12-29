@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Live checks against a deployed Worker (spec section 9). Read-only: GETs, plus
-// one morning edition sign-up with bad input, which the Worker refuses (#435).
+// two alert sign-ups with bad input, which the Worker refuses (#435, #426).
 //   node scripts/verify.mjs [https://getclearnews.com]
 // Default base: production. Exits 1 on any failure.
 
@@ -9,7 +9,7 @@ const PROD = new URL(BASE).hostname === 'getclearnews.com';
 
 // The apps' own user agents, with no browser headers (review R1).
 const IOS_UA = 'ClearNews/2 CFNetwork/3896.100.1.2.1 Darwin/27.0.0'; // the App Store build, seen Nov 1, 2026
-const ANDROID_UA = 'okhttp/4.12.0';
+const ANDROID_UA = 'ClearNewsAndroid/2.2.0';
 const SECURITY = [
   'strict-transport-security', 'content-security-policy', 'x-frame-options', 'x-content-type-options',
   'referrer-policy', 'permissions-policy',
@@ -75,16 +75,20 @@ check('categories: finance listed', cats.some((c) => c.id === 'finance'), 'Finan
   check('422 on page=0', r.status === 422 && (await r.json()).detail?.[0]?.type === 'greater_than_equal');
 }
 
-// The morning edition sign-up (#435): bad input is refused and stores nothing; other methods get 405.
-{
+// The alert sign-up (#435, #426): bad input is refused and stores nothing; other methods get 405.
+// Three errors each: the ID, the time zone and the time. A server from before the Android
+// side also refuses the platform, and fails here.
+for (const platform of ['ios', 'android']) {
   const r = await fetch(BASE + '/api/v1/notifications', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ platform: 'ios', token: 'not-a-token', tz: 'Mars/Olympus', morning: '25:00' }),
+    body: JSON.stringify({ platform, token: 'not-a-token', tz: 'Mars/Olympus', morning: '25:00' }),
     redirect: 'manual',
   });
   const d = await r.json().catch(() => ({}));
-  check('sign-up refuses bad input', r.status === 422 && d.detail?.length === 3, `${r.status} ${JSON.stringify(d).slice(0, 120)}`);
+  check(`${platform} sign-up refuses bad input`, r.status === 422 && d.detail?.length === 3, `${r.status} ${JSON.stringify(d).slice(0, 120)}`);
+}
+{
   const g = await get('/api/v1/notifications');
   check('sign-up: other methods 405', g.status === 405 && g.headers.get('allow') === 'POST', `${g.status} ${g.headers.get('allow')}`);
 }

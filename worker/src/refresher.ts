@@ -16,6 +16,16 @@ import type { ApnsConfig } from './notify/apns.ts';
 import { createTables, signUp, type SignUp, type SignUpResult } from './notify/devices.ts';
 import { DEFAULT_RULE, runBreaking, type BreakingRule, type StoryLog } from './notify/breaking.ts';
 import { runMorning, type MorningSummary } from './notify/morning.ts';
+import {
+  countAndroid,
+  createAndroidTables,
+  runAndroidBreaking,
+  runAndroidMorning,
+  signUpAndroid,
+  WARN_ANDROID,
+  type AndroidSummary,
+} from './notify/android.ts';
+import { fcmConfig } from './notify/fcm.ts';
 import { readFeed, type Env } from './store.ts';
 
 /** The Apple settings, or null when the key isn't set (tests, local dev). */
@@ -36,6 +46,7 @@ export function breakingRule(env: Env): BreakingRule {
 
 export class Refresher extends DurableObject<Env> {
   private tablesReady = false;
+  private androidTablesReady = false;
 
   async refresh(): Promise<RunSummary> {
     return runCron(this.env);
@@ -83,6 +94,44 @@ export class Refresher extends DurableObject<Env> {
     }
     return logs;
   }
+
+  // Android phones (#426, docs/android-spec.md 11.2): their own tables, made by their own
+  // calls, so an error here can't reach the iPhone's.
+
+  private androidSql(): SqlStorage {
+    if (!this.androidTablesReady) {
+      createAndroidTables(this.ctx.storage.sql);
+      this.androidTablesReady = true;
+    }
+    return this.ctx.storage.sql;
+  }
+
+  signUpAndroid(s: SignUp): SignUpResult {
+    const result = signUpAndroid(this.androidSql(), s, Date.now());
+    const phones = countAndroid(this.androidSql());
+    if (phones >= WARN_ANDROID) console.warn(JSON.stringify({ msg: 'android device list filling up', phones }));
+    return result;
+  }
+
+  /** One minute of morning editions. Logs only when a phone was due. */
+  async sendAndroidMorning(): Promise<void> {
+    const s = await runAndroidMorning(this.androidSql(), fcmConfig(this.env.FCM_SERVICE_ACCOUNT), () => readFeed(this.env.CACHE));
+    if (s) logAndroid('android morning edition', s);
+  }
+
+  /** One minute of breaking news. Logs only stories that had a phone to go to. */
+  async sendAndroidBreaking(): Promise<void> {
+    const feed = await readFeed(this.env.CACHE);
+    const stories = await runAndroidBreaking(this.androidSql(), fcmConfig(this.env.FCM_SERVICE_ACCOUNT), feed, breakingRule(this.env));
+    for (const s of stories) logAndroid('android breaking story', s);
+  }
+}
+
+function logAndroid(msg: string, s: AndroidSummary): void {
+  const line = JSON.stringify({ msg, ...s });
+  const bad = s.stopped?.startsWith('setup') || s.skipped === 'fcm not configured' || (s.sent === 0 && s.failures.length > 0);
+  if (bad) console.error(line);
+  else console.log(line);
 }
 
 /** The single refresher, created (once) in Western North America. */

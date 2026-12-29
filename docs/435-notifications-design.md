@@ -219,6 +219,8 @@ The device tables are made on the first notification call, not when the object s
 
 ### 6.3 Android (#426)
 
+Replaced by `docs/android-spec.md` section 11 (Dec 28, 2026), which is what was built. Kept as the first plan.
+
 Firebase push, built with the Android catch-up (Nikhil, Nov 9). The same morning edition and, later, breaking alerts.
 
 - **Setup:** a Firebase project, `google-services.json` and the Firebase messaging library. Firebase is moving from registration tokens to installation ids in 2026. The server stores whatever id the library hands it and sends it in the field Firebase expects.

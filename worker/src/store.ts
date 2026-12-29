@@ -25,6 +25,8 @@ export interface Env {
   APNS_TEAM_ID?: string;
   /** The app's bundle id. */
   APNS_TOPIC?: string;
+  /** Google's service account file, for alerts to Android phones (#426). A Worker secret; absent in tests. */
+  FCM_SERVICE_ACCOUNT?: string;
   /** The breaking news bar (#487): outlets and importance. Vars, so a test can lower them. */
   BREAKING_MIN_OUTLETS?: string;
   BREAKING_MIN_IMPORTANCE?: string;

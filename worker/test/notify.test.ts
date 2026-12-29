@@ -140,7 +140,7 @@ describe('POST /api/v1/notifications', () => {
     expect(await rows()).toEqual([]);
   });
   it('refuses bad input with a 422 per field and stores nothing', async () => {
-    const res = await post({ platform: 'android', token: 'abc', tz: 'Mars/Olympus', morning: '25:00' });
+    const res = await post({ platform: 'windows', token: 'abc', tz: 'Mars/Olympus', morning: '25:00' });
     expect(res.status).toBe(422);
     const body = (await res.json()) as { detail: { loc: string[] }[] };
     expect(body.detail.map((e) => e.loc[1])).toEqual(['platform', 'token', 'tz', 'morning']);

@@ -142,6 +142,8 @@ app.get('/api/v1/articles/reader', async (c) => {
 // sends its whole state; "morning": null turns it off. New and additive: the
 // published paths and fields are untouched.
 const TOKEN_RE = /^[0-9a-f]{64,200}$/i;
+/** An Android phone's Firebase installation ID (#426), kept exactly as sent. */
+const ANDROID_ID_RE = /^[\x21-\x7e]{16,1024}$/;
 const TIME_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const MAX_BODY = 2048;
 const bodyError = (name: string, msg: string, input: unknown, type = 'value_error'): FieldError => ({
@@ -170,8 +172,13 @@ app.post('/api/v1/notifications', signUpBody, async (c) => {
   }
   const b = (parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}) as Record<string, unknown>;
   const errors: FieldError[] = [];
-  if (b.platform !== 'ios') errors.push(bodyError('platform', "Input should be 'ios'", b.platform, 'literal_error'));
-  if (typeof b.token !== 'string' || !TOKEN_RE.test(b.token)) {
+  const android = b.platform === 'android';
+  if (!android && b.platform !== 'ios') errors.push(bodyError('platform', "Input should be 'ios' or 'android'", b.platform, 'literal_error'));
+  if (android) {
+    if (typeof b.token !== 'string' || !ANDROID_ID_RE.test(b.token)) {
+      errors.push(bodyError('token', 'Input should be an installation ID: 16 to 1024 characters', b.token));
+    }
+  } else if (typeof b.token !== 'string' || !TOKEN_RE.test(b.token)) {
     errors.push(bodyError('token', 'Input should be a push token: hex, 64 to 200 characters', b.token));
   }
   // Breaking news (#487): optional, so build 5 of the app, which doesn't send it, still works.
@@ -191,14 +198,12 @@ app.post('/api/v1/notifications', signUpBody, async (c) => {
   }
   if (errors.length) return detail(c, 422, errors);
 
-  const result = await refresher(c.env).signUp({
-    token: (b.token as string).toLowerCase(),
-    tz: tz ?? 'UTC',
-    morning: time ? Number(time[1]) * 60 + Number(time[2]) : null,
-    breaking,
-  });
+  const token = b.token as string;
+  const state = { tz: tz ?? 'UTC', morning: time ? Number(time[1]) * 60 + Number(time[2]) : null, breaking };
+  const list = refresher(c.env);
+  const result = android ? await list.signUpAndroid({ token, ...state }) : await list.signUp({ token: token.toLowerCase(), ...state });
   if (result === 'full') {
-    console.error(JSON.stringify({ msg: 'morning edition device list full' }));
+    console.error(JSON.stringify({ msg: `${android ? 'android' : 'morning edition'} device list full` }));
     return detail(c, 503, 'Service Unavailable');
   }
   return c.body(null, 204);

@@ -70,12 +70,19 @@ export default {
     // morning edition (#435) and breaking news (#487) are their own calls next to
     // it, so none holds up another.
     const r = refresher(env);
-    const [refresh, morning, breaking] = await Promise.allSettled([r.refresh(), r.sendMorning(), r.sendBreaking()]);
+    const iphone = [r.sendMorning(), r.sendBreaking()] as const;
+    // Android's two (#426) wait until the iPhone's are done, so they can't slow them down.
+    const android = Promise.allSettled(iphone).then(() => Promise.allSettled([r.sendAndroidMorning(), r.sendAndroidBreaking()]));
+    const [refresh, morning, breaking] = await Promise.allSettled([r.refresh(), ...iphone]);
     if (morning.status === 'rejected') {
       console.error(JSON.stringify({ msg: 'morning edition failed', error: String(morning.reason) }));
     }
     if (breaking.status === 'rejected') {
       console.error(JSON.stringify({ msg: 'breaking news failed', error: String(breaking.reason) }));
+    }
+    for (const [i, sent] of (await android).entries()) {
+      if (sent.status === 'fulfilled') continue;
+      console.error(JSON.stringify({ msg: `android ${i ? 'breaking news' : 'morning edition'} failed`, error: String(sent.reason) }));
     }
     // A failed refresh still fails the cron run, as before.
     if (refresh.status === 'rejected') throw refresh.reason;

@@ -49,6 +49,7 @@ function files(dir) {
 function scan(dir, label, site) {
   const bad = [
     [/apikey=|FMP_API_KEY|CLOUDFLARE_API_TOKEN/, 'an API key name'],
+    [/private_key_id"\s*:|BEGIN PRIVATE KEY-----\\?n?[A-Za-z0-9+/]{20}/, 'a private key'],
     ...(site
       ? [
           [/localhost:\d+/, 'a localhost URL (web/.env.local baked in?)'],

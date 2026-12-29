@@ -32,7 +32,7 @@ export interface Device {
   updated_at: number;
 }
 
-const DEVICES_TABLE = (name: string) => `CREATE TABLE IF NOT EXISTS ${name} (
+export const DEVICES_TABLE = (name: string) => `CREATE TABLE IF NOT EXISTS ${name} (
     token TEXT PRIMARY KEY,
     tz TEXT NOT NULL,
     morning INTEGER,
@@ -90,14 +90,20 @@ export type SignUpResult = 'saved' | 'removed' | 'full';
 /**
  * The app sends its whole state each time (section 6.2); the row is replaced.
  * A new device on a full list replaces the oldest row that never had a delivery.
+ * Android phones have their own list with the same columns (android.ts).
  */
-export function signUp(sql: SqlStorage, s: SignUp, now: number): SignUpResult {
+export function signUp(
+  sql: SqlStorage,
+  s: SignUp,
+  now: number,
+  { table, max }: { table: string; max: number } = { table: 'devices', max: MAX_DEVICES },
+): SignUpResult {
   if (s.morning === null && !s.breaking) {
-    sql.exec('DELETE FROM devices WHERE token = ?', s.token);
+    sql.exec(`DELETE FROM ${table} WHERE token = ?`, s.token);
     return 'removed';
   }
   const breaking = s.breaking ? 1 : 0;
-  const found = sql.exec('SELECT morning FROM devices WHERE token = ?', s.token).toArray()[0];
+  const found = sql.exec(`SELECT morning FROM ${table} WHERE token = ?`, s.token).toArray()[0];
   if (found) {
     // A new time starts the day fresh, so moving 22:00 to 07:00 doesn't skip the next
     // morning. Not while the new time's hour is open: nudging 07:00 to 07:05 at 07:10,
@@ -105,24 +111,24 @@ export function signUp(sql: SqlStorage, s: SignUp, now: number): SignUpResult {
     const fresh =
       s.morning !== null && found.morning !== s.morning && minutesPast({ tz: s.tz, morning: s.morning }, now) > WINDOW_MIN;
     sql.exec(
-      'UPDATE devices SET tz = ?, morning = ?, breaking = ?, updated_at = ? WHERE token = ?',
+      `UPDATE ${table} SET tz = ?, morning = ?, breaking = ?, updated_at = ? WHERE token = ?`,
       s.tz,
       s.morning,
       breaking,
       now,
       s.token,
     );
-    if (fresh) sql.exec('UPDATE devices SET sent_at = NULL, retry_at = NULL WHERE token = ?', s.token);
+    if (fresh) sql.exec(`UPDATE ${table} SET sent_at = NULL, retry_at = NULL WHERE token = ?`, s.token);
     return 'saved';
   }
-  const count = Number(sql.exec('SELECT COUNT(*) AS n FROM devices').one().n);
-  if (count >= MAX_DEVICES) {
-    const oldest = sql.exec('SELECT token FROM devices WHERE delivered_at IS NULL ORDER BY created_at LIMIT 1').toArray();
+  const count = Number(sql.exec(`SELECT COUNT(*) AS n FROM ${table}`).one().n);
+  if (count >= max) {
+    const oldest = sql.exec(`SELECT token FROM ${table} WHERE delivered_at IS NULL ORDER BY created_at LIMIT 1`).toArray();
     if (!oldest.length) return 'full';
-    sql.exec('DELETE FROM devices WHERE token = ?', oldest[0].token);
+    sql.exec(`DELETE FROM ${table} WHERE token = ?`, oldest[0].token);
   }
   sql.exec(
-    'INSERT INTO devices (token, tz, morning, breaking, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+    `INSERT INTO ${table} (token, tz, morning, breaking, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)`,
     s.token,
     s.tz,
     s.morning,
