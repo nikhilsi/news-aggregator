@@ -6,7 +6,7 @@ Shipped work lives in CHANGELOG.md; this file looks forward only.
 
 ## Now
 
-**Open tasks** (CenterEye, area clearnews, Dec 30, 2026): #426, #503, #417, #501, #502, #799. One idea: #424.
+**Open tasks** (CenterEye, area clearnews, Dec 30, 2026): #426, #503, #501, #502, #799. One idea: #424.
 
 **Android** (#426 the app, #503 Google Play) is the current work, since Dec 28. The comparison with iPhone 2.1 and the open questions: `docs/reviews/2026-12-28-android-vs-iphone-2.1.md`.
 
@@ -42,14 +42,13 @@ Asked first each time: new libraries beyond Jetpack, AndroidX and Firebase, new 
 - Once live: the status in the docs and cards, and #799, #501 and #502 closed.
 - The new Google Play text (`playstore/metadata/`) goes into Play Console after Google's review of 2.2.0 ends. Nikhil approved it.
 
-**After that:** a stale-feed alert (#417, P2). Today nothing tells Nikhil when a source stops updating. Five broken sources were replaced on Dec 30 (3.10.0). Nobody had been told that they broke.
-
 **Parked:** #424 (the feed's own text when a page can't be read; only when a measurement shows a source cut short).
 
 **Shipped recently** (details in CHANGELOG): Nov 10: iOS 2.1 on the App Store (#425), with Today, "Covered by", the reader fixes, the morning edition and breaking news. Nov 9: the iOS morning edition (#435, 3.7.0), breaking news (#487, 3.8.0), the privacy page and App Store prerequisites (#488). Nov 6: reader cleanup and Today's outlet count (#453, 3.6.2 and 3.6.3). Nov 5: the reader measurement script (#436), iOS 2.1's Must items, sources that never open replaced (3.6.1). Nov 1: the move to Cloudflare (#400), India cleanup (#413), #414 steps 1 to 3, the reader (#423), Fox politics and CNBC Business feeds (#416).
 
 ## Ruled decisions that govern next steps
 
+- No alert for sources that stop working (Nikhil, Dec 30, on #417): "no need for that. over engineering." `verify.mjs` shows it when run by hand.
 - A source whose stories don't open in the reader goes, and gets a replacement that does (Nikhil, Nov 5): "its a stupid experience to have sources that dont show the story." Every candidate is tested through production's reader first.
 - General keeps a balance of right- and left-leaning outlets (Fox News and NPR News today).
 - Hindi and other non-Latin headlines stay hidden in every tab.
