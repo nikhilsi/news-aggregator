@@ -71,6 +71,7 @@ export async function sendAlert(
   topic: string,
   now: number,
   kind: 'morning' | 'breaking' = 'morning',
+  keepS = EXPIRES_AFTER_S,
 ): Promise<ApnsAnswer> {
   try {
     const res = await fetch(`${APNS_HOST}/3/device/${token}`, {
@@ -80,7 +81,7 @@ export async function sendAlert(
         'apns-topic': topic,
         'apns-push-type': 'alert',
         'apns-priority': '10',
-        'apns-expiration': String(Math.floor(now / 1000) + EXPIRES_AFTER_S),
+        'apns-expiration': String(Math.floor(now / 1000) + keepS),
         // A newer alert of the same kind replaces one that was never shown.
         'apns-collapse-id': kind,
         'content-type': 'application/json',

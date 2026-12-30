@@ -182,6 +182,15 @@ describe('the breaking news sender', () => {
     expect(breakingDue({ ...d, breaking_at: NOW - 21 * 60 * MIN }, NOW)).toBe(true);
     expect(breakingDue({ ...d, breaking: 0 }, NOW)).toBe(false);
   });
+  it('Apple drops the alert at 10 PM on the clock of a phone that is off', async () => {
+    const cfg = await testConfig();
+    await addPhone(TOKEN(1));
+    await addPhone(TOKEN(2), 'Africa/Nairobi'); // 21:00 there
+    const calls = mockApple();
+    await run(cfg);
+    const kept = calls.map((c) => [c.token, Number(c.headers.get('apns-expiration')) - NOW / 1000]);
+    expect(kept.sort()).toEqual([[TOKEN(1), 7200], [TOKEN(2), 3600]]);
+  });
   it('waits for labels before ruling a story out; then sends when they come', async () => {
     const cfg = await testConfig();
     await addPhone(TOKEN(1));

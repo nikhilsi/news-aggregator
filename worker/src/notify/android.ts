@@ -5,8 +5,8 @@
 
 import { BRIEF_MAX_AGE_MS } from '../ai/brief.ts';
 import type { Feed } from '../types.ts';
-import { breakingDue, breakingPayload, DAY_END_MIN, findStories, STORY_WINDOW_MS, type BreakingRule, type Story } from './breaking.ts';
-import { DEVICES_TABLE, isDue, localMinutes, minutesPast, RETRY_MS, signUp, WINDOW_MIN, type Device, type SignUp, type SignUpResult } from './devices.ts';
+import { breakingDue, breakingPayload, findStories, keepUntilNight, STORY_WINDOW_MS, type BreakingRule, type Story } from './breaking.ts';
+import { DEVICES_TABLE, isDue, minutesPast, RETRY_MS, signUp, WINDOW_MIN, type Device, type SignUp, type SignUpResult } from './devices.ts';
 import { classifyFcm, fcmLogin, fcmMessage, KEEP_S, sendFcm, type Alert, type FcmConfig, type Kind } from './fcm.ts';
 import { morningPayload } from './morning.ts';
 
@@ -194,10 +194,6 @@ function putBack(sql: SqlStorage, kind: Kind, d: Device, now: number): boolean {
   return true;
 }
 
-/** How long Google keeps an alert for a phone that is off, in seconds. Breaking news stops at 10 PM on the phone's clock. */
-const keepFor = (kind: Kind, d: Device, now: number) =>
-  kind === 'breaking' ? Math.min(KEEP_S, (DAY_END_MIN - localMinutes(d.tz, now)) * 60) : KEEP_S;
-
 /** Sends one alert to every due phone, five at a time. */
 async function deliver(
   sql: SqlStorage,
@@ -228,7 +224,7 @@ async function deliver(
     }
     if (out.stopped || !claim(sql, kind, d, now)) return;
     judged++;
-    const message = fcmMessage(d.token, kind, alert, keepFor(kind, d, now));
+    const message = fcmMessage(d.token, kind, alert, kind === 'breaking' ? keepUntilNight(d.tz, now, KEEP_S) : KEEP_S);
     let answer = await sendFcm(login.cfg, token, message);
     if (classifyFcm(answer) === 'relogin') {
       login.renew();

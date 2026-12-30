@@ -5,7 +5,7 @@
 // Design: docs/435-notifications-design.md section 6.5.
 
 import type { Feed, FeedStory } from '../types.ts';
-import { classify, sendAlert, type ApnsConfig } from './apns.ts';
+import { classify, EXPIRES_AFTER_S, sendAlert, type ApnsConfig } from './apns.ts';
 import { localMinutes, RESEND_GAP_MS, type Device } from './devices.ts';
 import { applyRemovals, BUDGET_MS, currentLogin, type Removal } from './morning.ts';
 
@@ -109,6 +109,9 @@ export function breakingDue(d: Pick<Device, 'tz' | 'breaking' | 'breaking_at'>, 
   return d.breaking === 1 && local >= DAY_START_MIN && local < DAY_END_MIN && (d.breaking_at === null || now - d.breaking_at >= RESEND_GAP_MS);
 }
 
+/** How long Apple or Google keeps a breaking alert for a phone that is off, in seconds: `longest`, but not past 10 PM on its clock. */
+export const keepUntilNight = (tz: string, now: number, longest: number) => Math.min(longest, (DAY_END_MIN - localMinutes(tz, now)) * 60);
+
 /**
  * One minute of breaking news. Returns a line per story decided this minute: sent, or
  * skipped with the reason. Stories still waiting for labels are left for a later minute.
@@ -183,11 +186,11 @@ async function deliver(sql: SqlStorage, cfg: ApnsConfig | null, payload: Breakin
     ).rowsWritten;
     if (!claimed) continue;
     attempted++;
-    let answer = await sendAlert(d.token, payload, login, cfg.topic, now, 'breaking');
+    let answer = await sendAlert(d.token, payload, login, cfg.topic, now, 'breaking', keepUntilNight(d.tz, now, EXPIRES_AFTER_S));
     if (classify(answer) === 'relogin') {
       try {
         login = await currentLogin(sql, cfg, now, true);
-        answer = await sendAlert(d.token, payload, login, cfg.topic, now, 'breaking');
+        answer = await sendAlert(d.token, payload, login, cfg.topic, now, 'breaking', keepUntilNight(d.tz, now, EXPIRES_AFTER_S));
       } catch (e) {
         answer = { status: 403, reason: `login failed: ${String(e).slice(0, 80)}` };
       }
