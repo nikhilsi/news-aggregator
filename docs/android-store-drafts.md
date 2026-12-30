@@ -1,10 +1,10 @@
 # Google Play: the store entry
 
-**Status:** prepared Dec 30, 2026, not published. The wording needs Nikhil's OK first (#426, #503).
+**Status:** Nikhil approved the store text on Dec 30, 2026 (#503).
 
 ## 1. Files
 
-- Text: `playstore/metadata/`. It is the App Store's text with these changes: topics and new marks added, the line that names Fox News and NPR left out (Google lists other companies' names in store text as a problem), the news and email lines added for Google's news rules, and Analytics named.
+- Text: `playstore/metadata/`, written new on Dec 30, 2026 in plain sentences. The first draft followed the App Store's text, and Nikhil turned it down as AI-sounding. The App Store still has that older text.
 - Icon and banner: `playstore/app-icon-512.png`, `playstore/feature-graphic-1024x500.png`.
 - Pictures: `playstore/screenshots/`, taken by `android/scripts/store-shots.sh` from real stories picked by hand: no other company's logo, no known faces, and NASA's own story in the reader.
 - The privacy page: `web/public/privacy.html`.
