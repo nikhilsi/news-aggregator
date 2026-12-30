@@ -2,7 +2,7 @@
 
 Three sources send no stories. Two more send stories that never open in the reader. Nikhil asked for replacements for the first three. His rule of Nov 5 covers the other two: a source whose stories don't open goes.
 
-**How it was checked.** 91 feeds were fetched from this Mac with the server's own parser and User-Agent. The best ones went through production's reader, two or three recent stories each. The feed address itself was also tried from Cloudflare. No source has been changed yet.
+**How it was checked.** 91 feeds were fetched from this Mac with the server's own parser and User-Agent. The best ones went through production's reader, two or three recent stories each. The feed address itself was also tried from Cloudflare. All five picks went in the same day, as 3.10.0, on Nikhil's go.
 
 ## Picks
 
@@ -14,7 +14,7 @@ Three sources send no stories. Two more send stories that never open in the read
 | A.V. Club (reader refused) | Entertainment | IndieWire | https://www.indiewire.com/feed/ | 12 a week, no photos in the feed (the cron finds them), 2 of 2 opened |
 | Times of India (reader refused) | India | The Indian Express | https://indianexpress.com/section/india/feed/ | about 27 a day, photos in the feed, 2 of 2 opened now and 3 of 3 in November |
 
-Lines the reader should drop when these go in:
+Extras at the end that the reader now drops:
 - The Optimist Daily ends with "Support The Optimist Daily so we can fill 2027 …" and "Become an Emissary …".
 - Go World Travel ends with a line about adding it "as a preferred source on Google".
 - The Indian Express ends with a "Live Updates" list.

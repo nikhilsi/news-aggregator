@@ -23,7 +23,7 @@ Decisions made with the move (Nikhil): Google Analytics removed (it never worked
 - **Breaking news** (#487, 3.8.0): when a story reaches 5 outlets within 6 hours and one of its articles is labeled news with importance 4 or 5, phones with breaking news on get one alert (once per story, one a day, never 10 PM to 7 AM on the phone's clock). The bar is the vars `BREAKING_MIN_OUTLETS` and `BREAKING_MIN_IMPORTANCE`; every story over it is logged (`breaking story`).
 - **Rate limits**: 100 requests per 10 s per IP on the API, 20 per minute on the reader, 10 per minute on sign-ups (Rate Limiting binding).
 - **Android alerts** (#426, 3.9.0): the same morning edition and breaking news for Android phones, through Firebase (secret `FCM_SERVICE_ACCOUNT`), with their own tables and log lines. Rules: [docs/android-spec.md](docs/android-spec.md) section 11.2.
-- **Tests**: 216 in the Workers runtime (Workers AI is mocked) (`npm test`), plus `verify.mjs` (live checks), `replay-brief.mjs` (Today rebuilt from production data with the real models, before a prompt change), `measure-reader.mjs` (the reader measured on production, before and after a change, #436), `contract-diff.mjs`, the Swift decoder sweep and `cutover.mjs` (switchover and rollback, rehearsed).
+- **Tests**: 217 in the Workers runtime (Workers AI is mocked) (`npm test`), plus `verify.mjs` (live checks), `replay-brief.mjs` (Today rebuilt from production data with the real models, before a prompt change), `measure-reader.mjs` (the reader measured on production, before and after a change, #436), `contract-diff.mjs`, the Swift decoder sweep and `cutover.mjs` (switchover and rollback, rehearsed).
 
 ### Web Frontend (`web/`, Next.js 16.5.3 static export)
 - Static files only (`output: 'export'`), served by the Worker. No Next server runs.
@@ -66,16 +66,18 @@ Tabs in the order the apps show them, after Today and Latest:
 | Science | Ars Technica Science, New Scientist, Scientific American, Quanta Magazine | 4 |
 | General | Fox News (politics feed), NPR News (kept balanced right and left), DW World (world news), 10 each | 3 |
 | Local (Seattle) | GeekWire, KIRO 7, Cascade PBS | 3 |
-| India | Times of India, India Today, Scroll.in, The Hindu | 4 |
+| India | The Indian Express (15 at most, live blogs skipped), India Today, Scroll.in, The Hindu | 4 |
 | Finance | CNBC (Business feed), ABC News (AP business wire), The Guardian Business (US edition) | 3 |
-| Feel Good | Good News Network, Positive News, Sunny Skyz, Reasons to be Cheerful, DailyGood | 5 |
-| Entertainment | A.V. Club, Polygon, Variety, Kotaku | 4 |
+| Feel Good | Good News Network, The Optimist Daily, Sunny Skyz, Reasons to be Cheerful, DailyGood | 5 |
+| Entertainment | IndieWire, Polygon, Variety, Eurogamer | 4 |
 | Health | NPR Health, The Conversation (health) | 2 |
 | Sports | CBS Sports (betting items skipped) | 1 |
 | Offbeat | Atlas Obscura, JSTOR Daily, Popular Science (10 at most, shopping posts skipped) | 3 |
-| Travel | Condé Nast Traveler, The Guardian Travel, Matador Network, Frommer's | 4 |
+| Travel | Condé Nast Traveler, The Guardian Travel, Matador Network, Go World Travel | 4 |
 
-Good News Network and Frommer's were blocked on the droplet and work from Cloudflare. Hindi headlines are hidden in every tab. The apps build their tabs from `/api/v1/categories`, so new tabs need no release.
+Good News Network was blocked on the droplet and works from Cloudflare. Hindi headlines are hidden in every tab. The apps build their tabs from `/api/v1/categories`, so new tabs need no release.
+
+**Off since Dec 30, 2026 (#417):** Positive News, Kotaku and Frommer's (403 on the feed), the A.V. Club and Times of India (their stories never open in the reader).
 
 **Off:** BBC (World, India, Business, Uplifting, Health), NDTV, UPI Odd News and Smithsonian since Nov 5, 2026: their stories never open in the reader (#453; replacements tested in `docs/reviews/2026-11-05-source-replacements.md`). AP News (a feedx copy that stopped in September), MyNorthwest and The Seattle Times (403 to Cloudflare), KING 5 (redirects Cloudflare to its YouTube channel), Crosscut (its feed became PBS national video; Cascade PBS replaces it), Engadget (mostly how-to pieces), Seattle Eater (evergreen guides), Mental Floss (lists and quizzes; Smithsonian replaces it), five Google News feeds (URL resolution too slow), WorldNewsAPI (never built).
 

@@ -239,6 +239,18 @@ describe('reader cleanup (#453)', () => {
     expect(matador).toContain('311 N Main St');
     expect(matador).toContain('<h3>');
   });
+  it('ends the story where the site’s own extras begin', () => {
+    const story = `<p>${words(60)}</p><p>The last line of the story.</p>`;
+    for (const extras of [
+      '<p>Live Blog</p><ul><li>US-Cuba Tensions Live Updates 4 hours ago</li></ul>',
+      '<p>Mentioned in this article</p><p>Dark Heresy</p><p><img src="https://a.test/box.jpg" /></p>',
+      '<p>Did this solution from 2026 stand out to you? Support The Optimist Daily.</p>',
+      '<div><p>Want to discover more hidden gems and helpful travel tips? Join our free newsletter.</p></div><h3>Planning another trip soon?</h3>',
+    ]) expect(clean(story + extras, null), extras).toBe(story);
+    // The same words at the top, or inside a sentence, are the story's own.
+    const own = `<p>Live Blog</p><p>${words(60)}</p><p>The games mentioned in this article are out now.</p>`;
+    expect(clean(own, null)).toBe(own);
+  });
   it('drops every copy of the photo above the title before the story starts, and keeps it farther down', () => {
     const shot = (q: string) => `<p><img src="https://platform.test/uploads/Screenshot-PM.png?${q}" /></p>`;
     const top = clean(

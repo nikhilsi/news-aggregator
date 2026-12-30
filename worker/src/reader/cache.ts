@@ -7,8 +7,8 @@ import type { Article } from '../types.ts';
 import { readArticle, type ReaderResult } from './reader.ts';
 import { checkUrl } from './ssrf.ts';
 
-/** Bump when extraction, cleanup or photo addresses change. 3: photos served from getclearnews.com. 4 and 5: #453 cleanup. */
-const VERSION = 5;
+/** Bump when extraction, cleanup or photo addresses change. 3: photos served from getclearnews.com. 4 and 5: #453 cleanup. 6: stories end where the site's extras begin (#417). */
+const VERSION = 6;
 const KEEP_S = 6 * 3600;
 /** A block or a timeout can pass: try again sooner. */
 const KEEP_FAILED_S = 30 * 60;

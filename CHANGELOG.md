@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.10.0] - 2026-12-30 - Five sources replaced (#417)
+
+### Changed
+- Positive News, Kotaku and Frommer's answered 403 and had no stories. The Optimist Daily, Eurogamer and Go World Travel replace them.
+- The A.V. Club and Times of India refused the reader. IndieWire and The Indian Express replace them. The Indian Express shows at most 15 stories. Its live blogs are skipped.
+- The reader ends a story where the site's own extras begin: a "Live Blog" list, a list of games, a membership or newsletter pitch. The 1,241 saved article pages come out the same as before.
+
+Tests of 91 feeds: `docs/reviews/2026-12-30-source-replacements.md`. The apps need no update.
+
 ## [iOS 2.2] - 2026-12-30 - Sent to Apple's review (#799, #501, #502)
 
 No server change. Build 7. It skips TestFlight, on Nikhil's word.

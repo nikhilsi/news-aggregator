@@ -233,6 +233,8 @@ const BOILERPLATE =
   /^(skip to (main )?content|skip past newsletter promotion|after newsletter promotion|advertisement|close|sponsored( content)?( by .{1,40})?|subscribed?( now)?|subscribe to .{1,60}|ai news without the hype.{0,60}|sign up( now)?|sign up for .{1,60}|sign up to .{0,50}newsletter|newsletter|click here to download .{1,60}|click here to read (the )?(previous|next)\b.{0,60}|download the .{1,40} app.{0,80}|new you can now listen to .{1,60}|listen to this article.{0,40}|\d+ comments?|read more( ?\|.{1,200}| of our stories about .{1,100})?|related( stories| articles| coverage)?:?|share this( article| story| .{1,100} with your friends.{0,3})?|follow (us|topics and authors)\b.{0,140}|most (read|popular)|email \(required\)|\d+ min read|your browser does(n't| not) support (the )?(html5 )?(video|audio)( tag| element)?\.?)$/i;
 /** Support pitches written as whole paragraphs. */
 const PITCH = /^(subscribe to the decoder\b|great science journalism requires|when you subscribe, you are supporting|subscriptions keep this engine running|support (our|independent) journalism|if you('re| are) enjoying (this|our) )/i;
+/** Where a story ends and the site's own extras begin: The Indian Express, Eurogamer, The Optimist Daily, Go World Travel (#417). */
+const ENDING = /^(live blog|mentioned in this article|did this solution\b.{0,40}\bstand out\b.*|want to discover more hidden gems\b.*)$/i;
 /** A photo credit on its own line. */
 const CREDIT = /^((photo|image|picture|illustration)s?( credit)?|credit|photograph)( by)?\s*:|getty images|shutterstock|picture alliance|ap photo/i;
 /** A photo credit at the end of a block, after a sentence: "… thread. Image: Perplexity". */
@@ -301,6 +303,17 @@ export function clean(html: string, heroUrl: string | null, author: string | nul
   const text = (n: { textContent: string | null }) => (n.textContent ?? '').replace(/\s+/g, ' ').trim();
   // Leaf-most blocks: those with no block inside them.
   const leaves = () => [...body.querySelectorAll(BLOCKS)].filter((n) => !n.querySelector('p, li, div, blockquote, figure'));
+
+  // 0. Everything from a line that ends the story, once 50 words have come before it.
+  let read = 0;
+  let over = false;
+  for (const n of [...body.querySelectorAll(`img, ${BLOCKS}`)]) {
+    if (!over && !n.querySelector('p, li, div, blockquote, figure')) {
+      over = read >= MIN_WORDS && ENDING.test(text(n));
+      read += countWords(text(n));
+    }
+    if (over) n.remove();
+  }
 
   // 1. Page furniture, by whole-line match, and support pitches. Twice: removing a pitch
   //    can leave the rest of its box as a block of its own (The Decoder's "… Subscribe now").

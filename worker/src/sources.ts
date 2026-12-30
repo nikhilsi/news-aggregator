@@ -122,7 +122,11 @@ export const SOURCES: readonly Source[] = [
   // Off since Nov 5, 2026 (#453): refuses the reader everywhere (403), so its stories never open.
   { id: 'ndtv', name: 'NDTV', type: 'rss', url: 'https://feeds.feedburner.com/ndtvnews-top-stories', category: 'india', isCuratedPositive: false, enabled: false },
   // India-only feed since Nov 1, 2026; the top stories feed carried US and UK news.
-  { id: 'times-of-india', name: 'Times of India', type: 'rss', url: 'https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms', category: 'india', isCuratedPositive: false, enabled: true },
+  // Off since Dec 30, 2026 (#417): refuses the reader, so its stories never open.
+  { id: 'times-of-india', name: 'Times of India', type: 'rss', url: 'https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms', category: 'india', isCuratedPositive: false, enabled: false },
+  // Replaces Times of India since Dec 30, 2026 (#417). Live blogs skipped: they change all day.
+  // It posts about 27 stories a day. Capped at 15 to leave room for the others.
+  { id: 'indian-express', name: 'The Indian Express', type: 'rss', url: 'https://indianexpress.com/section/india/feed/', category: 'india', isCuratedPositive: false, enabled: true, maxItems: 15, skipTitle: /\blive updates?\b/i },
   { id: 'india-today', name: 'India Today', type: 'rss', url: 'https://www.indiatoday.in/rss/home', category: 'india', isCuratedPositive: false, enabled: true, skipTitle: /weekly news quiz/i },
   { id: 'scroll-in', name: 'Scroll.in', type: 'rss', url: 'http://feeds.feedburner.com/ScrollinArticles.rss', category: 'india', isCuratedPositive: false, enabled: true, skipTitle: /^rush hour:/i },
   { id: 'the-hindu', name: 'The Hindu', type: 'rss', url: 'https://www.thehindu.com/feeder/default.rss', category: 'india', isCuratedPositive: false, enabled: true },
@@ -137,7 +141,10 @@ export const SOURCES: readonly Source[] = [
   { id: 'guardian-business', name: 'The Guardian Business', type: 'rss', url: 'https://www.theguardian.com/us/business/rss', category: 'finance', isCuratedPositive: false, enabled: true },
   // Feel Good / Positive News
   { id: 'good-news-network', name: 'Good News Network', type: 'rss', url: 'https://www.goodnewsnetwork.org/feed/', category: 'feel_good', isCuratedPositive: true, enabled: true },
-  { id: 'positive-news', name: 'Positive News', type: 'rss', url: 'https://positive.news/feed', category: 'feel_good', isCuratedPositive: true, enabled: true },
+  // Off since Dec 30, 2026 (#417): its feed answers 403.
+  { id: 'positive-news', name: 'Positive News', type: 'rss', url: 'https://positive.news/feed', category: 'feel_good', isCuratedPositive: true, enabled: false },
+  // Solutions and good news, about 10 a week; replaces Positive News since Dec 30, 2026 (#417).
+  { id: 'optimist-daily', name: 'The Optimist Daily', type: 'rss', url: 'https://www.optimistdaily.com/feed/', category: 'feel_good', isCuratedPositive: true, enabled: true },
   { id: 'sunny-skyz', name: 'Sunny Skyz', type: 'rss', url: 'https://www.sunnyskyz.com/rss_tebow.php', category: 'feel_good', isCuratedPositive: true, enabled: true },
   // Long, solution-focused stories, about 5 a week; replaces BBC Uplifting since Nov 5, 2026 (#453).
   { id: 'reasons-to-be-cheerful', name: 'Reasons to be Cheerful', type: 'rss', url: 'https://reasonstobecheerful.world/feed/', category: 'feel_good', isCuratedPositive: true, enabled: true },
@@ -145,10 +152,16 @@ export const SOURCES: readonly Source[] = [
   { id: 'bbc-uplifting', name: 'BBC Uplifting', type: 'rss', url: 'https://feeds.bbci.co.uk/news/topics/cx2pk70323et/rss.xml', category: 'feel_good', isCuratedPositive: true, enabled: false },
   { id: 'dailygood', name: 'DailyGood', type: 'rss', url: 'https://www.dailygood.org/feed/', category: 'feel_good', isCuratedPositive: true, enabled: true },
   // Entertainment
-  { id: 'av-club', name: 'A.V. Club', type: 'rss', url: 'https://www.avclub.com/rss', category: 'entertainment', isCuratedPositive: false, enabled: true },
+  // Off since Dec 30, 2026 (#417): refuses the reader, so its stories never open.
+  { id: 'av-club', name: 'A.V. Club', type: 'rss', url: 'https://www.avclub.com/rss', category: 'entertainment', isCuratedPositive: false, enabled: false },
+  // Film and TV; replaces the A.V. Club since Dec 30, 2026 (#417).
+  { id: 'indiewire', name: 'IndieWire', type: 'rss', url: 'https://www.indiewire.com/feed/', category: 'entertainment', isCuratedPositive: false, enabled: true },
   { id: 'polygon', name: 'Polygon', type: 'rss', url: 'https://www.polygon.com/rss/index.xml', category: 'entertainment', isCuratedPositive: false, enabled: true },
   { id: 'variety', name: 'Variety', type: 'rss', url: 'https://variety.com/feed/', category: 'entertainment', isCuratedPositive: false, enabled: true },
-  { id: 'kotaku', name: 'Kotaku', type: 'rss', url: 'https://kotaku.com/rss', category: 'entertainment', isCuratedPositive: false, enabled: true },
+  // Off since Dec 30, 2026 (#417): its feed answers 403.
+  { id: 'kotaku', name: 'Kotaku', type: 'rss', url: 'https://kotaku.com/rss', category: 'entertainment', isCuratedPositive: false, enabled: false },
+  // Games; replaces Kotaku since Dec 30, 2026 (#417).
+  { id: 'eurogamer', name: 'Eurogamer', type: 'rss', url: 'https://www.eurogamer.net/feed', category: 'entertainment', isCuratedPositive: false, enabled: true },
   // Health
   // NPR's current health feed since Nov 1, 2026; the old one (103537970) stopped in January.
   { id: 'npr-health', name: 'NPR Health', type: 'rss', url: 'https://feeds.npr.org/1128/rss.xml', category: 'health', isCuratedPositive: false, enabled: true },
@@ -176,7 +189,10 @@ export const SOURCES: readonly Source[] = [
   { id: 'conde-nast-traveler', name: 'Condé Nast Traveler', type: 'rss', url: 'https://www.cntraveler.com/feed/rss', category: 'travel', isCuratedPositive: false, enabled: true },
   { id: 'guardian-travel', name: 'The Guardian Travel', type: 'rss', url: 'https://www.theguardian.com/uk/travel/rss', category: 'travel', isCuratedPositive: false, enabled: true },
   { id: 'matador-network', name: 'Matador Network', type: 'rss', url: 'https://matadornetwork.com/feed/', category: 'travel', isCuratedPositive: false, enabled: true },
-  { id: 'frommers', name: "Frommer's", type: 'rss', url: 'https://www.frommers.com/feed', category: 'travel', isCuratedPositive: false, enabled: true },
+  // Off since Dec 30, 2026 (#417): its feed answers 403.
+  { id: 'frommers', name: "Frommer's", type: 'rss', url: 'https://www.frommers.com/feed', category: 'travel', isCuratedPositive: false, enabled: false },
+  // First-hand travel stories, about 10 a week; replaces Frommer's since Dec 30, 2026 (#417).
+  { id: 'go-world-travel', name: 'Go World Travel', type: 'rss', url: 'https://www.goworldtravel.com/feed/', category: 'travel', isCuratedPositive: false, enabled: true },
   // Off: Google News feeds (each article needed two round trips to resolve) and WorldNewsAPI (never built).
   { id: 'google-news-science', name: 'Google News - Science', type: 'rss', url: 'https://news.google.com/rss/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRFp0Y1RjU0FtVnVHZ0pWVXlnQVAB?hl=en-US&gl=US&ceid=US:en', category: 'science', isCuratedPositive: false, enabled: false },
   { id: 'google-news-tech', name: 'Google News - Technology', type: 'rss', url: 'https://news.google.com/rss/topics/CAAqJggKIiBDQkFTRWdvSUwyMHZNRGRqTVhZU0FtVnVHZ0pIUWlnQVAB?hl=en-US&gl=US&ceid=US:en', category: 'tech', isCuratedPositive: false, enabled: false },

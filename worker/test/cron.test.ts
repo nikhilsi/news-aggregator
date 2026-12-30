@@ -213,9 +213,9 @@ describe('runCron', () => {
   it('a feed over 5 MB is a recorded failure, not a crashed run (R4)', async () => {
     const urls = feedUrls();
     const big = new Uint8Array(5 * 1024 * 1024 + 10).fill(32);
-    handler = (u) => (urls.get(u) === 'av-club' ? new Response(big) : new Response(rss(urls.get(u) ?? 'x')));
+    handler = (u) => (urls.get(u) === 'polygon' ? new Response(big) : new Response(rss(urls.get(u) ?? 'x')));
     const r = await runCron(env, T0);
-    expect(r.fetched['av-club']).toBe('too_large');
+    expect(r.fetched['polygon']).toBe('too_large');
     expect(r.feed_written).toBe(true);
   });
 

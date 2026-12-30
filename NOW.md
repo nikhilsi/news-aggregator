@@ -42,7 +42,7 @@ Asked first each time: new libraries beyond Jetpack, AndroidX and Firebase, new 
 - Once live: the status in the docs and cards, and #799, #501 and #502 closed.
 - The new Google Play text (`playstore/metadata/`) goes into Play Console after Google's review of 2.2.0 ends. Nikhil approved it.
 
-**After that:** a stale-feed alert (#417, P2). Today nothing tells Nikhil when a source stops updating. Since at least Dec 28 Positive News, Kotaku and Frommer's answer 403 and have no stories.
+**After that:** a stale-feed alert (#417, P2). Today nothing tells Nikhil when a source stops updating. Five broken sources were replaced on Dec 30 (3.10.0). Nobody had been told that they broke.
 
 **Parked:** #424 (the feed's own text when a page can't be read; only when a measurement shows a source cut short).
 
