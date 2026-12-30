@@ -3,5 +3,6 @@
     <!-- Only what shows before the app draws: the start screen, in the app's page color. -->
     <style name="Theme.ClearNews" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorAccent">@color/accent</item>
     </style>
 </resources>

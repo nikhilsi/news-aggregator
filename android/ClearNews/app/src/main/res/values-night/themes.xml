@@ -2,5 +2,6 @@
 <resources>
     <style name="Theme.ClearNews" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorAccent">@color/accent</item>
     </style>
 </resources>

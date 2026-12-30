@@ -2,4 +2,6 @@
 <resources>
     <color name="page">#F9FAFB</color>
     <color name="notification">#2563EB</color>
+    <!-- Android's own windows, such as the clock for the morning edition. The app's blue (Theme.kt). -->
+    <color name="accent">#2563EB</color>
 </resources>

@@ -37,8 +37,13 @@ class FirebasePush(private val context: Context) : AlertPush {
         return FirebaseInstallations.getInstance().id.await()
     }
 
+    /**
+     * The address goes too. After unregistering alone, Google still took messages for it nine minutes later and showed
+     * them (Dec 30, 2026). The next registration makes a new one.
+     */
     override suspend fun unregister() {
         FirebaseMessaging.getInstance().unregister().await()
+        FirebaseInstallations.getInstance().delete().await()
     }
 
     private suspend fun <T> Task<T>.await(): T = suspendCancellableCoroutine { waiting ->
