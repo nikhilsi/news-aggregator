@@ -2,9 +2,9 @@ ClearNews shows you about ten top news stories. The list is updated every hour.
 
 The stories come from about 50 sources, such as local Seattle news, science magazines and papers from India. When several of them cover the same story, you see it once. Tap "Covered by 4 outlets" to see how each one reported it.
 
-Below the top stories you can add topics like Space, Health or Sports. Each topic also has its own tab. You can search everything.
+Below the top stories you can add topics like Space, Health or Sports. Each topic also has its own tab. You can search the headlines and summaries.
 
-Stories open inside the app as plain text and pictures. You can make the text bigger. Some publishers don't allow this. For those, there's a button to their website.
+Stories open inside the app as plain text and pictures. Some publishers don't allow this. For those, there's a button to their website. You can make the text bigger.
 
 There are two notifications, and both start off. One sends you the top story each morning at the time you choose. The other tells you when many outlets are covering the same big story. That one comes once a day at most and never between 10 PM and 7 AM.
 
@@ -12,6 +12,6 @@ ClearNews is free. It has no ads and no account.
 
 ClearNews is a news aggregator. The headlines, stories and photos belong to their publishers, and every story links to the original.
 
-The app uses Google Analytics to count how many people use it. It doesn't send what you read or search for. The privacy policy is at getclearnews.com/privacy.
+The app uses Google Analytics to count how many people use it. Google Analytics isn't told what you read or search for. The privacy policy is at getclearnews.com/privacy.
 
 Questions or problems: support@getclearnews.com
