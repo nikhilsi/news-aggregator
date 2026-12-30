@@ -15,7 +15,7 @@ Nothing is being built. Both apps wait for the stores.
 | Website and server | Live, 3.10.1 | none |
 
 **To do, in order**
-1. Dec 31, after 7:00 AM PT: compare the iPhone's `morning edition` log lines with the five mornings before (4:00 AM: due 1, sent 1; 7:00 AM: due 3, sent 3).
+1. Dec 31, after 7:00 AM PT: run `node scripts/alerts-log.mjs` in `worker/` and compare the iPhone's `morning edition` lines with the five mornings before (4:00 AM: due 1, sent 1; 7:00 AM: due 3, sent 3).
 2. When Android is live: Google's badge on the website in place of "coming soon" (`web/src/components/AppBadge.tsx`), the link in the README, and the new text from `playstore/metadata/` in Play Console (Nikhil approved it). Close #426 and #503.
 3. When iPhone 2.2 is live: close #799, #501 and #502.
 4. After both: the version and status in CURRENT_STATE.md and in the cards product-status, app-store-accounts and clearnews-behavior.
