@@ -8,9 +8,12 @@ For ClearNews for Android 2.2.0, which is not on Google Play yet (#503). The iPh
 - **Android alerts.** `POST /api/v1/notifications` also takes `"platform": "android"` with a Firebase installation ID. Android phones have their own tables and their own two calls in the cron, which start after the iPhone's two are done. They get the same morning edition and breaking news, by the same rules, through Firebase (secret `FCM_SERVICE_ACCOUNT`). Rules: `docs/android-spec.md` section 11.2.
 - Google's error answers were checked live with `worker/scripts/fcm-test.mjs`. A message over 4 KB gets a 400 that names no field. It now counts as a setup problem and deletes no phone.
 - The first live morning edition reached the signed store build at 10:21 AM PT, and the tap opened its story.
+- From the final review, deployed the same day at noon: an Android sign-up takes only what looks like an installation ID, and Google drops a breaking alert at 10 PM on the phone's clock.
 
 ### Changed
-- **Privacy page:** covers the website, the iPhone app and the Android app, with a section on what the Android app counts (Google Analytics, its automatic counts only).
+- **Privacy page:** covers the website, the iPhone app and the Android app, with a section on what the Android app counts (Google Analytics, its automatic counts only, nothing in Europe) and one on how long data is kept.
+- **Support page:** the answers on offline use and refreshing are true for both apps.
+- **`Referrer-Policy: strict-origin`:** the page for a shared story no longer sends the article's address in that header, which the logs keep.
 - **Server logs** no longer keep the part of an address after the `?` (`redact_query_string`), so searches and opened articles stay out of them.
 
 ## [iOS 2.1] - 2026-11-10 - On the App Store (#425)

@@ -26,8 +26,9 @@ Order of work:
 1. Done Dec 28: the build, steps 1 to 9 of `docs/android-spec.md`.
 2. Done Dec 30: step 10. The Firebase project, Android alerts live on the server (3.9.0), Google Analytics in the app, the privacy page.
 3. Done Dec 30: the signed bundle, and most of step 12. The app is in Play Console with its store page and forms, and 2.2.0 is on the internal test track.
-4. **Next:** the final independent review (step 11), the content rating form, an alert on the copy installed from the test track, then Google's review of the production release. The iPhone's log lines of Dec 31 are compared with the five mornings before (4:00 AM: due 1, sent 1; 7:00 AM: due 3, sent 3).
-5. Once live: the Google Play link on the website and in the README, and the status in the docs.
+4. Done Dec 30: the final independent review, its findings fixed (build 2), and the content rating (Everyone 10+ in the US). Build 2 is on the internal test track. All 12 changes sit in Play Console's Publishing overview, not sent.
+5. **Next:** an alert on the copy that Google signed, then Google's review on Nikhil's go. The iPhone's log lines of Dec 31 are compared with the five mornings before (4:00 AM: due 1, sent 1; 7:00 AM: due 3, sent 3).
+6. Once live: the Google Play link on the website and in the README, and the status in the docs.
 
 Asked first each time: new libraries beyond Jetpack, AndroidX and Firebase, new text people will see, and anything that costs money.
 
