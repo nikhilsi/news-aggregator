@@ -132,9 +132,9 @@ describe('sign-up', () => {
     expect((await post({ ...good, morning: null, breaking: false })).status).toBe(204);
     expect(await phones()).toEqual([]);
   });
-  it('takes 16 to 1,024 printable characters, and the iPhone keeps its own rule', async () => {
-    for (const token of ['x'.repeat(15), 'x'.repeat(1025), `${'x'.repeat(20)} y`, `${'x'.repeat(20)}é`, 7]) expect((await post({ ...good, token })).status, String(token)).toBe(422);
-    for (const token of ['x'.repeat(16), 'x'.repeat(1024)]) expect((await post({ ...good, token })).status).toBe(204);
+  it('takes only what looks like an installation ID, and the iPhone keeps its own rule', async () => {
+    for (const token of ['x'.repeat(15), 'x'.repeat(65), `${'x'.repeat(20)} y`, `${'x'.repeat(20)}é`, `${'x'.repeat(20)}/y`, 7]) expect((await post({ ...good, token })).status, String(token)).toBe(422);
+    for (const token of ['x'.repeat(16), 'c1_Phone-IDof22letters', 'x'.repeat(64)]) expect((await post({ ...good, token })).status).toBe(204);
     expect((await post({ ...good, platform: 'ios' })).status).toBe(422);
   });
 });
@@ -403,6 +403,14 @@ describe('breaking news', () => {
     expect(await table('breaking_stories')).toEqual([]);
     // Not again tomorrow either, under a new key.
     expect(await breaking(cfg, feed({ stories: [story(6, { key: 'https://news.test/new', at: '2026-11-11T14:30:00Z' })] }), NOW + 24 * HOUR)).toEqual([]);
+  });
+  it('a phone that is off after 10 PM gets nothing then: Google drops the alert at 10', async () => {
+    const cfg = await config();
+    await add(1, { morning: null, breaking: true });
+    const seen = mockGoogle();
+    const late = NOW + 14 * HOUR + 30 * MIN; // 21:30
+    await breaking(cfg, feed({ stories: [story(5, { at: new Date(late - HOUR).toISOString() })] }), late);
+    expect(seen.sends.map((s) => (s.message as { android: { ttl: string } }).android.ttl)).toEqual(['1800s']);
   });
   it('quiet hours and one a day', async () => {
     const cfg = await config();

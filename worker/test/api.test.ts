@@ -36,6 +36,8 @@ const SEC = [
 const expectSecurity = (res: Response) => {
   for (const h of SEC) expect(res.headers.get(h), h).toBeTruthy();
   expect(res.headers.get('content-security-policy')).not.toContain('unsafe-eval');
+  // The full address of a shared story must not reach the logs through this header.
+  expect(res.headers.get('referrer-policy')).toBe('strict-origin');
 };
 
 describe('health, categories, sources', () => {

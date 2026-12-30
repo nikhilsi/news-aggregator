@@ -10,7 +10,7 @@ export const FCM_TIMEOUT_MS = 10_000;
 /** A login lasts an hour; a new one is fetched this long before it ends. */
 const LOGIN_SPARE_MS = 5 * 60e3;
 /** A phone that was off all morning doesn't get a stale edition at noon. As on iPhone. */
-const TTL = '7200s';
+export const KEEP_S = 7200;
 
 export interface FcmConfig {
   projectId: string;
@@ -43,14 +43,14 @@ export interface Alert {
 }
 
 /** One message. The channel and the tag are the ids the app uses (AlertKind in Alerts.kt). */
-export function fcmMessage(fid: string, kind: Kind, alert: Alert): object {
+export function fcmMessage(fid: string, kind: Kind, alert: Alert, keepS = KEEP_S): object {
   return {
     message: {
       fid,
       notification: { title: alert.title, body: alert.body },
       data: { kind, ...(alert.url ? { url: alert.url } : {}) },
       // High, or a sleeping phone gets it late. A newer alert of a kind replaces the older one, by its tag.
-      android: { priority: 'HIGH', ttl: TTL, notification: { channel_id: kind, tag: kind } },
+      android: { priority: 'HIGH', ttl: `${keepS}s`, notification: { channel_id: kind, tag: kind } },
     },
   };
 }

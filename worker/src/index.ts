@@ -17,7 +17,8 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'X-Frame-Options': 'SAMEORIGIN',
   'X-Content-Type-Options': 'nosniff',
   'X-XSS-Protection': '0',
-  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  // Never the full address: the page for a shared story has the article in it, and logs keep this header.
+  'Referrer-Policy': 'strict-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
 };
 

@@ -89,7 +89,7 @@ Deliberate differences (none breaks a client; each is on the test allow list):
 | `/about/` 308 to `/about` (Next) | 307 to `/about` (Workers assets) | platform default |
 | Reader `extracted_at` with microseconds (`.ffffffZ`) | Milliseconds (`.mmmZ`) | no client reads it (inventory 6.2) |
 | (none) | `GET /api/v1/status`: when `feed` was built and, per source, the last success and last status. No client calls it | R3 |
-| (none) | `POST /api/v1/notifications`: the iOS app's morning edition sign-up (#435). JSON only, 2 KB, 10 a minute per IP on top of the API limit; `204`, `422`, `413`, `415`, `429`, `503`; other methods `405` with `Allow: POST`. `"platform": "android"` takes a Firebase installation ID, 16 to 1,024 printable characters, and goes to its own list (#426) | #435 |
+| (none) | `POST /api/v1/notifications`: the iOS app's morning edition sign-up (#435). JSON only, 2 KB, 10 a minute per IP on top of the API limit; `204`, `422`, `413`, `415`, `429`, `503`; other methods `405` with `Allow: POST`. `"platform": "android"` takes a Firebase installation ID, 16 to 64 letters, digits, `-` and `_`, and goes to its own list (#426) | #435 |
 
 Deferred from the move and shipped with #413 (3.1.0): the `strip_html` spacing fix (O17), and a per-source limit of the newest 30 items within 7 days.
 
@@ -171,7 +171,7 @@ The trafilatura fallback is not ported. Locally the JS extractor got more text t
 - **Security headers, set by the Worker on every response** (pages, assets, API, errors, redirects), the repo's v2.0.0 intent (inventory 8.1, O30):
   - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
   - `Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'` (no `'unsafe-eval'`; the static export does not need it, research 5)
-  - `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection: 0`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`
+  - `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `X-XSS-Protection: 0`, `Referrer-Policy: strict-origin` (since Dec 30, 2026: the logs keep that header, and the page for a shared story has the article's address in its own), `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`
 - **Caching:** `/_next/static/*` gets `public, max-age=31536000, immutable`; HTML gets `public, max-age=0, must-revalidate`.
 - **Zone settings** (getclearnews.com), set **before** the attach (they do nothing to DNS-only names, so there is no window; R1). Read on Nov 1, 2026 and the target:
 
