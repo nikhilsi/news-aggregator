@@ -209,10 +209,11 @@ describe('the site', () => {
       expectSecurity(res);
     }
   });
-  it('the privacy page no longer mentions financial APIs and still says no analytics', async () => {
+  it('the privacy page says what is counted and where: the Android app only', async () => {
     const html = await (await get('/privacy')).text();
     expect(html).not.toMatch(/financial news APIs/);
-    expect(html).toMatch(/not<\/strong> use analytics/);
+    expect(html).toContain('The Android app uses Google Analytics');
+    expect(html).toContain('The website and the iPhone app have no analytics.');
   });
   it('no Google Analytics anywhere in the home page', async () => {
     expect(await (await get('/')).text()).not.toContain('googletagmanager');
