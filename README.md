@@ -27,7 +27,7 @@ Every major news source is drowning in ads, clickbait, and political rage. Clear
 |-|-|-|
 | **Web** | Live | [getclearnews.com](https://getclearnews.com) |
 | **iOS** | v2.1 on App Store | [App Store](https://apps.apple.com/app/id6759177704) |
-| **Android** | v2.2.0 | In progress, for Google Play |
+| **Android** | v2.2.0 | In Google Play's review |
 
 ## Tech Stack
 
