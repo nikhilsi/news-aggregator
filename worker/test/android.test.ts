@@ -255,19 +255,26 @@ describe("Google's answers", () => {
   it('each one means what the table in the spec says', () => {
     const c = (status: number, reason: string | null = null, o = {}) => classifyFcm({ status, reason, ...o });
     expect(c(200)).toBe('delivered');
-    expect(c(404, 'UNREGISTERED', { fromFirebase: true })).toBe('gone');
+    expect(c(404, 'UNREGISTERED')).toBe('gone');
     // A wrong project in the address is a 404 too, and says nothing about the phone.
     expect(c(404, 'NOT_FOUND')).toBe('setup');
-    expect(c(403, 'SENDER_ID_MISMATCH', { fromFirebase: true })).toBe('bad id');
+    expect(c(403, 'SENDER_ID_MISMATCH')).toBe('bad id');
     expect(c(403, 'PERMISSION_DENIED')).toBe('setup');
     expect(c(400, 'INVALID_ARGUMENT', { fields: ['message.fid'] })).toBe('bad id');
-    expect(c(400, 'INVALID_ARGUMENT', { fromFirebase: true, fields: [] })).toBe('bad id');
-    expect(c(400, 'INVALID_ARGUMENT', { fromFirebase: true, fields: ['message.android.ttl'] })).toBe('setup');
+    expect(c(400, 'INVALID_ARGUMENT', { fields: ['message.android.ttl'] })).toBe('setup');
+    // A message over 4 KB, as Google answered it on Dec 30, 2026: ours to fix, and no phone goes for it.
     expect(c(400, 'INVALID_ARGUMENT', { fields: [] })).toBe('setup');
     expect(c(401, 'UNAUTHENTICATED')).toBe('relogin');
     expect([c(429), c(500), c(503)]).toEqual(['retry', 'retry', 'retry']);
     expect([c(302), c(413)]).toEqual(['setup', 'setup']);
     expect(c(0, 'TimeoutError')).toBe('unknown');
+  });
+  it("Google's answer to a message that is too long deletes no one", async () => {
+    const cfg = await config();
+    await add(1, { delivered: true });
+    mockGoogle({ '*': [{ status: 400, code: 'INVALID_ARGUMENT' }] });
+    expect(await morning(cfg)).toMatchObject({ removed: 0, retry: 1, stopped: 'setup: 400 INVALID_ARGUMENT' });
+    expect(await phones()).toHaveLength(1);
   });
   it('a phone without the app is deleted, however many there are', async () => {
     const cfg = await config();

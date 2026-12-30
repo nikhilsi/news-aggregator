@@ -228,14 +228,14 @@ All additive. The iPhone's requests, answers, tables and logs stay as they are.
 | Google's answer | What the sender does |
 |-|-|
 | 200 | Delivered |
-| `UNREGISTERED` (404) | Deletes the phone |
-| 400 about the ID (it names `message.fid`, or carries Firebase's own error detail and names no other field), `SENDER_ID_MISMATCH` (403) | Deletes the phone, with a guard: when two or more phones, and most of the run, fail alike, all of them are kept |
-| Any other 400 or 403 | A setup problem. Puts the phone back for 15 minutes, stops the run, logs an error |
+| `UNREGISTERED` (404): the app is gone, alerts are off, or the ID never was one | Deletes the phone |
+| 400 that names `message.fid`, `SENDER_ID_MISMATCH` (403) | Deletes the phone, with a guard: when two or more phones, and most of the run, fail alike, all of them are kept |
+| Any other 400 (a message that is too long, too) or 403 | A setup problem. Puts the phone back for 15 minutes, stops the run, logs an error |
 | 401 | One new login per run, then tries once more, then as a setup problem |
 | 429, 5xx | Tries again 15 minutes later, inside the hour |
 | No answer in 10 seconds | Counts as sent. Starts no new sends this run |
 
-   Google's docs don't show the answer for a bad installation ID. Step 10 records the live answers with sends that deliver nothing: a bad ID, an unregistered one, a message too long. The table and its tests are corrected to match before the server is deployed.
+   Checked against Google's live answers on Dec 30, 2026 (`worker/scripts/fcm-test.mjs answers`). A bad ID gets 404 `UNREGISTERED`. A message over 4 KB gets a 400 that names no field.
 9. **Room:** 10,000 Android phones, with a warning in the log at 8,000. At 1,000, one address could push real phones off the list in under two hours.
 10. **Logs:** their own names, `android morning edition` and `android breaking story`.
 11. **Settings:** one secret, `FCM_SERVICE_ACCOUNT`. The project ID is inside it. Without it Android sends nothing and logs that when a phone is due.

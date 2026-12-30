@@ -93,8 +93,6 @@ export interface FcmAnswer {
   status: number;
   /** Firebase's own word for it (UNREGISTERED), or Google's general one (INVALID_ARGUMENT). */
   reason: string | null;
-  /** The error carries Firebase's own detail, not only Google's general one. */
-  fromFirebase?: boolean;
   /** The parts of the message Google names as wrong. */
   fields?: string[];
 }
@@ -122,13 +120,12 @@ interface ErrorBody {
   error?: { status?: string; details?: { errorCode?: string; fieldViolations?: { field?: string }[] }[] };
 }
 
-function readError(body: unknown): Pick<FcmAnswer, 'reason' | 'fromFirebase' | 'fields'> {
+function readError(body: unknown): Pick<FcmAnswer, 'reason' | 'fields'> {
   const error = (body as ErrorBody | null)?.error;
   const details = Array.isArray(error?.details) ? error.details : [];
   const own = details.find((d) => typeof d?.errorCode === 'string')?.errorCode;
   return {
     reason: own ?? error?.status ?? null,
-    fromFirebase: own !== undefined,
     fields: details.flatMap((d) => (Array.isArray(d?.fieldViolations) ? d.fieldViolations : [])).flatMap((v) => (v?.field ? [v.field] : [])),
   };
 }
@@ -141,13 +138,12 @@ export function classifyFcm(a: FcmAnswer): FcmAction {
   if (a.status === 200) return 'delivered';
   // Google may have delivered, and a lost alert beats a doubled one.
   if (a.status === 0) return 'unknown';
+  // The app is gone, alerts were turned off, or the ID never was one.
   if (a.status === 404 && a.reason === 'UNREGISTERED') return 'gone';
   if (a.status === 403 && a.reason === 'SENDER_ID_MISMATCH') return 'bad id';
   if (a.status === 400) {
-    const fields = a.fields ?? [];
-    if (fields.some((f) => f === 'message.fid')) return 'bad id';
-    if (a.fromFirebase && !fields.length) return 'bad id';
-    return 'setup';
+    // A message that is too long is a 400 as well (Google's answers, Dec 30, 2026): only its word about the ID counts.
+    return a.fields?.includes('message.fid') ? 'bad id' : 'setup';
   }
   if (a.status === 401) return 'relogin';
   if (a.status === 429 || a.status >= 500) return 'retry';
