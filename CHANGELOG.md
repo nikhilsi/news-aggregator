@@ -1,5 +1,25 @@
 # Changelog
 
+## [iOS 2.2] - 2026-12-30 - Sent to Apple's review (#799, #501, #502)
+
+No server change. Build 7. It skips TestFlight, on Nikhil's word.
+
+### Added
+- **Topics under Today.** Up to four stories from each topic the reader picks. "Edit topics" sets the topics and their order. "See all" opens the tab.
+- **"New" marks** on stories published since the last visit, with a count in Today's header.
+
+### Fixed
+- A tab opened while more stories loaded stopped at 20 stories.
+- The tabs stayed hidden after an offline start until the app was closed.
+- A failed refresh replaced the stories with an error. The stories stay now. A failed pull says why at the bottom.
+- Very large text sizes: headlines were cut and the morning offer was squeezed.
+
+### Changed
+- Today keeps its place while another tab shows.
+- The About line, the App Store text and the store pictures are new. The words match Android's.
+- `ios/tests/run.sh` tests the app's own loading, topic and visit files on the Mac.
+- The privacy page is rewritten in short sentences.
+
 ## [3.9.1] - 2026-12-30 - Current packages; iPhone breaking news stops at 10 PM
 
 ### Changed

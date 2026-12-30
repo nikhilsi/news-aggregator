@@ -38,11 +38,9 @@ Asked first each time: new libraries beyond Jetpack, AndroidX and Firebase, new 
 - The six sources added on Nov 5 (3.6.1) in `/api/v1/status`, then a full `measure-reader.mjs run`.
 - The hourly briefs (each is logged; `worker/scripts/replay-brief.mjs` reruns any of them): repeats in Today, outlet balance, US politics coverage, the weak local story that sometimes fills slot 10, and Today shrinking to 9 when a picked story falls out of its source's newest 30.
 
-**iPhone 2.2** (#799, #501, #502) is in work since Dec 30, on Nikhil's go ("make sure that iphone app is also kept up to date"):
-1. The three loading bugs: a tab that stops at 20 stories, tabs missing after an offline start, a failed refresh that clears Today.
-2. Topic sections under Today and "new since your last visit", in Android's phone design and words.
-3. The About line, and the App Store text rewritten like the Google Play text. The privacy page's lines on topics and visits then cover the iPhone too.
-4. Asked first: the App Store text, the TestFlight build with its What to Test text, and the App Store submission.
+**iPhone 2.2** (#799, #501, #502) is in Apple's review since Dec 30. It skips TestFlight, on Nikhil's word. It goes live by itself when Apple approves it.
+- Once live: the status in the docs and cards, and #799, #501 and #502 closed.
+- The new Google Play text (`playstore/metadata/`) goes into Play Console after Google's review of 2.2.0 ends. Nikhil approved it.
 
 **After that:** a stale-feed alert (#417, P2). Today nothing tells Nikhil when a source stops updating. Since at least Dec 28 Positive News, Kotaku and Frommer's answer 403 and have no stories.
 

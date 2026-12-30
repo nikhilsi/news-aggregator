@@ -2,7 +2,7 @@
 
 **Last Updated**: December 30, 2026
 
-## Status: Live on Cloudflare at getclearnews.com | iOS v2.1 on App Store | Android v2.2.0 in Google Play's review | 51 sources across 15 categories
+## Status: Live on Cloudflare at getclearnews.com | iOS v2.1 on App Store, v2.2 in Apple's review | Android v2.2.0 in Google Play's review | 51 sources across 15 categories
 
 ### Move to Cloudflare (Nov 1, 2026, task #400)
 
@@ -34,6 +34,7 @@ Decisions made with the move (Nikhil): Google Analytics removed (it never worked
 
 ### iOS App (SwiftUI): v2.1 on the App Store
 - 2.1 (build 6, #425) has been live on the App Store since Nov 10, 2026, 9:21 AM PT, released by Apple on approval (submitted Nov 9). Build 3 (Nov 5) brought the Today screen with "Covered by N outlets" and the Fox and NPR marks, the reader display fixes and the About text; builds 4 to 6 (Nov 9) added the morning edition (a Settings switch and time, a one-time offer at the end of Today, a tap that opens the story; #435) and breaking news (#487). Checked with the decoder sweep and a simulator run against production, then on TestFlight by Nikhil and Urmila (Family Testers; uploads with `ios/scripts/testflight-upload.sh`). Store text and screenshots: `appstore/`. Full feature list in [ios/README.md](ios/README.md).
+- 2.2 (build 7) went to Apple's review on Dec 30, 2026: topic sections, new-story marks and three loading fixes. See CHANGELOG.
 - Phones still on 2.0 (user agent `ClearNews/2`) keep working against the same API.
 
 ### Android App (Kotlin + Jetpack Compose): v2.2.0, in Google Play's review since Dec 30, 2026

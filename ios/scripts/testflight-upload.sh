@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds the iOS app for release and uploads it to App Store Connect for TestFlight.
 #   ios/scripts/testflight-upload.sh
-# Signing is automatic, through the Apple account signed in to Xcode (team F66D7QPY4N).
+# Signing is automatic, for team F66D7QPY4N. The upload logs in with the App Store Connect key in
+# ~/.secrets/apple/, since Xcode's own Apple login runs out from time to time.
 # Each upload needs a build number not used before for its version: raise
 # CURRENT_PROJECT_VERSION in the project first. The build number is uploaded as is.
 # Apple then processes the build; it shows in App Store Connect under TestFlight.
@@ -9,10 +10,14 @@
 # Output and the log go to ios/build/ (ignored by git).
 
 set -euo pipefail
+# Xcode's export needs Apple's rsync. With Homebrew's first in the path it stops at "Copy failed".
+export PATH="/usr/bin:$PATH"
 IOS="$(cd "$(dirname "$0")/.." && pwd)"
 PROJECT="$IOS/ClearNews/ClearNews/ClearNews.xcodeproj"
 OUT="$IOS/build"
 TEAM=F66D7QPY4N
+LOGIN=(-authenticationKeyPath "$HOME/.secrets/apple/AuthKey_5R9VGXLC4T.p8" -authenticationKeyID 5R9VGXLC4T
+  -authenticationKeyIssuerID 562ca730-1c40-4be0-b733-40ab7d8cc103)
 mkdir -p "$OUT"
 
 settings=$(xcodebuild -project "$PROJECT" -scheme ClearNews -configuration Release -showBuildSettings 2>/dev/null)
@@ -31,7 +36,7 @@ echo "ClearNews $version ($build) from commit $commit. Log: $log"
 echo "Building the release archive"
 if ! xcodebuild -project "$PROJECT" -scheme ClearNews -configuration Release \
   -destination 'generic/platform=iOS' -archivePath "$OUT/$name.xcarchive" \
-  -allowProvisioningUpdates archive >>"$log" 2>&1; then
+  -allowProvisioningUpdates "${LOGIN[@]}" archive >>"$log" 2>&1; then
   tail -25 "$log"
   exit 1
 fi
@@ -58,7 +63,7 @@ PLIST
 echo "Signing and uploading to App Store Connect"
 if ! xcodebuild -exportArchive -archivePath "$OUT/$name.xcarchive" \
   -exportOptionsPlist "$OUT/ExportOptions.plist" -exportPath "$OUT/$name-export" \
-  -allowProvisioningUpdates >>"$log" 2>&1; then
+  -allowProvisioningUpdates "${LOGIN[@]}" >>"$log" 2>&1; then
   tail -25 "$log"
   exit 1
 fi
