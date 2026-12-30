@@ -214,7 +214,7 @@ describe('the site', () => {
   it('the privacy page says what is counted and where: the Android app only', async () => {
     const html = await (await get('/privacy')).text();
     expect(html).not.toMatch(/financial news APIs/);
-    expect(html).toContain('The Android app uses Google Analytics');
+    expect(html).toContain('Google Analytics counts how many people use the Android app');
     expect(html).toContain('The website and the iPhone app have no analytics.');
   });
   it('no Google Analytics anywhere in the home page', async () => {
