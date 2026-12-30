@@ -5,6 +5,8 @@ enum APIError: LocalizedError {
     case httpError(statusCode: Int, detail: String?)
     case decodingError(Error)
     case networkError(Error)
+    /// The server has no stories yet, right after a start.
+    case notReady
 
     var errorDescription: String? {
         switch self {
@@ -12,7 +14,7 @@ enum APIError: LocalizedError {
             return "Invalid URL"
         case .httpError(let statusCode, let detail):
             return detail ?? "Server error (\(statusCode))"
-        case .decodingError:
+        case .decodingError, .notReady:
             return "Failed to process server response"
         case .networkError(let error):
             if (error as NSError).code == NSURLErrorNotConnectedToInternet {
@@ -38,7 +40,12 @@ final class APIClient {
         config.timeoutIntervalForResource = 60
         session = URLSession(configuration: config)
 
-        decoder = JSONDecoder()
+        decoder = Self.makeDecoder()
+    }
+
+    /// How every answer is read. The tests read their made-up answers with it too.
+    static func makeDecoder() -> JSONDecoder {
+        let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         decoder.dateDecodingStrategy = .custom { decoder in
             let container = try decoder.singleValueContainer()
@@ -59,6 +66,7 @@ final class APIClient {
                 debugDescription: "Cannot decode date: \(string)"
             )
         }
+        return decoder
     }
 
     // MARK: - Date Formatters

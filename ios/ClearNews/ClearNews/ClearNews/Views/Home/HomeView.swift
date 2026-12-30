@@ -1,27 +1,38 @@
 import SwiftUI
 
 struct HomeView: View {
-    @Environment(ArticleService.self) private var articleService
-    @Environment(CategoryService.self) private var categoryService
+    let home: HomeModel
     @Environment(\.scenePhase) private var scenePhase
     @State private var searchText = ""
     @State private var selectedTarget: ReaderTarget?
     private var notifications = NotificationService.shared
 
-    var body: some View {
-        @Bindable var articleService = articleService
+    init(home: HomeModel) {
+        self.home = home
+    }
 
+    var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 // Category pills — only show once loaded
-                if !categoryService.categories.isEmpty {
-                    CategoryTabsView(selectedCategory: $articleService.selectedCategory)
+                if !home.tabs.categories.isEmpty {
+                    CategoryTabsView(categories: home.tabs.categories, selected: home.category) { id in
+                        Task { await home.show(category: id, search: home.search) }
+                    }
                 }
 
-                ArticleListView(onOpen: { target in
-                    selectedTarget = target
-                })
+                ZStack {
+                    // Today stays behind the other tabs, so going back finds it where it was.
+                    ArticleListView(home: home, list: home.today, onOpen: open)
+                        .opacity(home.isToday ? 1 : 0)
+                        .allowsHitTesting(home.isToday)
+                        .accessibilityHidden(!home.isToday)
+                    if !home.isToday {
+                        ArticleListView(home: home, list: home.other, onOpen: open)
+                    }
+                }
             }
+            .overlay(alignment: .bottom) { pullMessage }
             .navigationTitle("ClearNews")
             // A small title in the bar: the large one took room from the stories (#425).
             .navigationBarTitleDisplayMode(.inline)
@@ -30,20 +41,15 @@ struct HomeView: View {
         .sheet(item: $selectedTarget) { target in
             ReaderView(target: target)
         }
-        .task {
-            await articleService.fetchArticles()
-        }
         .task(id: searchText) {
             // Skip if search hasn't changed (e.g., on initial appear)
-            guard searchText != articleService.searchQuery else { return }
+            let search = searchText.trimmingCharacters(in: .whitespaces)
+            guard search != home.search else { return }
             // Debounce: wait 400ms after user stops typing
-            try? await Task.sleep(for: .milliseconds(400))
+            if !search.isEmpty { try? await Task.sleep(for: .milliseconds(400)) }
             guard !Task.isCancelled else { return }
-            articleService.updateSearch(searchText)
-            await articleService.fetchArticles()
-        }
-        .onChange(of: articleService.selectedCategory) {
-            Task { await articleService.fetchArticles() }
+            // Its own task: the next key must not cancel a request on its way.
+            Task { await home.show(category: home.category, search: search) }
         }
         // A tapped morning edition: its story in the reader, with Today behind it (#435).
         .onChange(of: notifications.openTarget) { _, target in
@@ -52,19 +58,48 @@ struct HomeView: View {
         .onAppear {
             openFromNotification(notifications.openTarget)
         }
-        .onChange(of: scenePhase) { _, phase in
-            // Back in the app: once Today's brief is an hour old, a newer edition exists.
-            if phase == .active, let briefAt = articleService.briefAt,
-               Date().timeIntervalSince(briefAt) > TodayView.editionInterval {
-                Task { await articleService.fetchArticles(refresh: true) }
+        .onChange(of: scenePhase, initial: true) { old, phase in
+            if phase == .active {
+                Task { await home.cameToFront() }
+            } else if old == .active {
+                home.visits.stillHere()
             }
+        }
+        .task(id: scenePhase) {
+            // Noted each minute on screen, in case the app is closed without a word.
+            while scenePhase == .active, (try? await Task.sleep(for: .seconds(60))) != nil {
+                home.visits.stillHere()
+            }
+        }
+    }
+
+    private func open(_ target: ReaderTarget) {
+        selectedTarget = target
+    }
+
+    /// Why a pull failed, for a few seconds. The stories stay.
+    @ViewBuilder private var pullMessage: some View {
+        if let message = home.message {
+            Text(message)
+                .font(.subheadline)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+                .background(.regularMaterial, in: Capsule())
+                .padding(.bottom, 12)
+                .transition(.opacity)
+                .task(id: message) {
+                    AccessibilityNotification.Announcement(message).post()
+                    try? await Task.sleep(for: .seconds(4))
+                    withAnimation { home.message = nil }
+                }
         }
     }
 
     private func openFromNotification(_ target: ReaderTarget?) {
         guard let target else { return }
         notifications.openTarget = nil
-        articleService.selectedCategory = "all"
+        searchText = ""
+        Task { await home.show(category: Category.today) }
         selectedTarget = target
     }
 }

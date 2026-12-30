@@ -2,12 +2,17 @@ import SwiftUI
 
 struct ContentView: View {
     private enum Tab { case home, settings }
+    let home: HomeModel
     @State private var tab = Tab.home
     private var notifications = NotificationService.shared
 
+    init(home: HomeModel) {
+        self.home = home
+    }
+
     var body: some View {
         TabView(selection: $tab) {
-            HomeView()
+            HomeView(home: home)
                 .tabItem {
                     Label("Home", systemImage: "newspaper")
                 }

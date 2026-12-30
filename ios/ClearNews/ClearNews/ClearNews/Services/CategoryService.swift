@@ -4,16 +4,24 @@ import Foundation
 @Observable
 final class CategoryService {
     private(set) var categories: [Category] = []
-    private(set) var isLoading = false
 
-    func fetchCategories() async {
-        isLoading = true
-        do {
-            categories = try await APIClient.shared.get("/categories")
-        } catch {
-            // Categories are non-critical — show articles without tabs if this fails
-            categories = []
+    private let api: StoryAPI
+    private var load: Task<Void, Never>?
+
+    init(api: StoryAPI) {
+        self.api = api
+    }
+
+    /// Asked for with every list until they are there: after an offline start they used to stay missing (#799).
+    /// The stories show without tabs meanwhile. `again` doesn't wait for a request that may hang.
+    func fetchIfMissing(again: Bool = false) {
+        guard categories.isEmpty, again || load == nil else { return }
+        load?.cancel()
+        load = Task {
+            let answer = try? await api.categories()
+            if Task.isCancelled { return }
+            if let answer { categories = answer }
+            load = nil
         }
-        isLoading = false
     }
 }

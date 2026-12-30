@@ -1,17 +1,23 @@
 import SwiftUI
 
 /// The Today screen (#425, iOS 2.1): the hourly brief as numbered compact rows,
-/// then a finish line. The server picks and orders the stories; every headline
+/// then a finish line and the reader's topics (#501). The server picks and orders the stories; every headline
 /// shown is the publisher's own. Matches the web's TodayView.tsx.
 struct TodayView: View {
-    let articles: [Article]
+    let home: HomeModel
     let briefAt: Date
     var onOpen: (ReaderTarget) -> Void
-    var onRefresh: () async -> Void
+    @State private var editingTopics = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var notifications = NotificationService.shared
+    private var articles: [Article] { home.today.articles }
 
-    /// The server builds a new brief every hour (worker/src/ai/brief.ts).
-    static let editionInterval: TimeInterval = 60 * 60
+    init(home: HomeModel, briefAt: Date, onOpen: @escaping (ReaderTarget) -> Void) {
+        self.home = home
+        self.briefAt = briefAt
+        self.onOpen = onOpen
+    }
+
     /// A readable column on iPad, as the web's max-w-3xl.
     private static let maxWidth: CGFloat = 700
 
@@ -24,13 +30,24 @@ struct TodayView: View {
                 // By position: the brief is ordered. The id resets a row (its open outlet list)
                 // when another story moves into its place.
                 ForEach(Array(articles.enumerated()), id: \.offset) { index, article in
-                    TodayRow(number: index + 1, article: article, onOpen: onOpen)
+                    StoryRow(number: index + 1, article: article, isNew: home.visits.isNew(article), onOpen: onOpen)
                         .id(article.url)
                     Divider()
                 }
                 caughtUp
                 if !notifications.offerDone && !notifications.isOn {
                     morningOffer
+                }
+                if !home.tabs.categories.isEmpty {
+                    TopicSectionsView(
+                        sections: TopicSections.sections(
+                            today: articles, picked: home.topics.picked, tabs: home.tabs.categories, lists: home.topics.lists
+                        ),
+                        isNew: home.visits.isNew,
+                        onOpen: onOpen,
+                        onSeeAll: { id in Task { await home.show(category: id) } },
+                        onEdit: { editingTopics = true }
+                    )
                 }
             }
             .frame(maxWidth: Self.maxWidth)
@@ -39,7 +56,14 @@ struct TodayView: View {
             .padding(.top, 8)
         }
         .refreshable {
-            await onRefresh()
+            await home.pull()
+        }
+        .sheet(isPresented: $editingTopics) {
+            EditTopicsView(topics: home.topics, tabs: home.tabs.categories)
+        }
+        // After each load of Today, when the tabs arrive, and when the picks change.
+        .onChange(of: TopicsKey(loads: home.today.loads, tabs: home.tabs.categories, picked: home.topics.picked), initial: true) { _, key in
+            home.topics.update(todayLoads: key.loads, tabs: key.tabs)
         }
     }
 
@@ -54,18 +78,39 @@ struct TodayView: View {
             }
             // Redrawn every minute, so "updated" stays true while the app sits open.
             TimelineView(.everyMinute) { _ in
-                HStack(spacing: 8) {
-                    Chip(text: articles.count == 1 ? "1 story" : "\(articles.count) stories", prominent: true)
-                    Chip(text: "updated \(RelativeTimeText.format(briefAt))", prominent: false)
+                // One line where it fits, then two. At large text sizes each has its own.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { edition; fresh }
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(spacing: 8) { edition }
+                        fresh
+                    }
+                    VStack(alignment: .leading, spacing: 6) { edition; fresh }
                 }
             }
         }
         .accessibilityElement(children: .combine)
     }
 
+    @ViewBuilder private var edition: some View {
+        Chip(text: articles.count == 1 ? "1 story" : "\(articles.count) stories", look: .count)
+        Chip(text: "updated \(RelativeTimeText.format(briefAt))", look: .quiet)
+    }
+
+    @ViewBuilder private var fresh: some View {
+        let count = articles.filter(home.visits.isNew).count
+        if count > 0 {
+            Chip(text: "\(count) new since your last visit", look: .new)
+        }
+    }
+
     /// Shown once: the morning edition, offered where a reader has just finished Today (#435).
     private var morningOffer: some View {
-        HStack(spacing: 12) {
+        // In a row, or stacked at the largest text sizes.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             Image(systemName: "bell")
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
@@ -93,7 +138,7 @@ struct TodayView: View {
     }
 
     private var caughtUp: some View {
-        let next = briefAt.addingTimeInterval(Self.editionInterval)
+        let next = briefAt.addingTimeInterval(HomeModel.editionInterval)
         return TimelineView(.everyMinute) { context in
             VStack(spacing: 4) {
                 Text("You're all caught up.")
@@ -114,78 +159,35 @@ struct TodayView: View {
     }
 }
 
-/// One story in Today: number, headline, source and time, marks, outlets, photo.
-private struct TodayRow: View {
-    let number: Int
-    let article: Article
-    var onOpen: (ReaderTarget) -> Void
-    @ScaledMetric(relativeTo: .headline) private var numberWidth: CGFloat = 22
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text("\(number)")
-                .font(.headline.monospacedDigit())
-                .foregroundStyle(.tertiary)
-                .frame(minWidth: numberWidth, alignment: .leading)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 6) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(article.title)
-                        .font(.headline)
-                        .foregroundStyle(.primary)
-                        .lineLimit(3)
-                    HStack(spacing: 8) {
-                        Text(article.sourceName)
-                            .fontWeight(.medium)
-                        if let publishedAt = article.publishedAt {
-                            Text(RelativeTimeText.format(publishedAt))
-                        }
-                    }
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    BalanceMarks(article: article)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                .onTapGesture { open() }
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isButton)
-                .accessibilityHint("Opens reader view")
-
-                CoverageList(article: article, onOpen: onOpen)
-            }
-
-            if let imageUrl = article.imageUrl, let url = URL(string: imageUrl) {
-                Thumb(url: url)
-                    .onTapGesture { open() }
-            }
-        }
-        .padding(.vertical, 12)
-    }
-
-    private func open() {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        onOpen(ReaderTarget(article))
-    }
+/// What the topic sections depend on.
+private struct TopicsKey: Equatable {
+    let loads: Int
+    let tabs: [Category]
+    let picked: [String]
 }
 
 /// A rounded label in Today's header.
 private struct Chip: View {
+    enum Look { case count, quiet, new }
     let text: String
-    let prominent: Bool
+    let look: Look
+
+    /// The web's chips: blue-800 on blue-100 (blue-200 on blue-900 in dark), and white on blue-600 for new stories.
+    private var colors: (text: Color, back: Color) {
+        switch look {
+        case .count: (Color(light: 0x1E40AF, dark: 0xBFDBFE), Color(light: 0xDBEAFE, dark: 0x1E3A8A))
+        case .quiet: (.secondary, Color(.systemGray5))
+        case .new: (.white, .newMark)
+        }
+    }
 
     var body: some View {
         Text(text)
-            .font(.caption.weight(prominent ? .semibold : .regular))
+            .font(.caption.weight(look == .quiet ? .regular : .semibold))
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(prominent ? Color(light: 0xDBEAFE, dark: 0x1E3A8A) : Color(.systemGray5))
-            // blue-800 on blue-100, blue-200 on blue-900, as the web's chip.
-            .foregroundStyle(prominent ? Color(light: 0x1E40AF, dark: 0xBFDBFE) : Color.secondary)
-            .clipShape(Capsule())
+            .background(colors.back)
+            .foregroundStyle(colors.text)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }

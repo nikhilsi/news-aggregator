@@ -1,9 +1,11 @@
 import SwiftUI
 
+/// One list: Today with its edition, or the cards of a tab or a search.
 struct ArticleListView: View {
-    @Environment(ArticleService.self) private var articleService
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    let home: HomeModel
+    let list: ArticleService
     var onOpen: (ReaderTarget) -> Void
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     /// 1 column on iPhone (compact), 2 columns on iPad (regular)
     private var columns: [GridItem] {
@@ -13,19 +15,17 @@ struct ArticleListView: View {
     }
 
     var body: some View {
-        if articleService.isLoading {
+        if list.isLoading {
             SkeletonListView()
-        } else if let error = articleService.error {
+        } else if let error = list.error {
             ErrorView(message: error) {
-                Task { await articleService.fetchArticles() }
+                Task { await home.retry() }
             }
-        } else if articleService.articles.isEmpty {
+        } else if list.articles.isEmpty {
             EmptyStateView()
-        } else if let briefAt = articleService.briefAt {
+        } else if let briefAt = list.briefAt {
             // The first tab while the server has a brief (#425). Otherwise the cards, as in 2.0.
-            TodayView(articles: articleService.articles, briefAt: briefAt, onOpen: onOpen) {
-                await articleService.fetchArticles(refresh: true)
-            }
+            TodayView(home: home, briefAt: briefAt, onOpen: onOpen)
         } else {
             articleList
         }
@@ -34,8 +34,8 @@ struct ArticleListView: View {
     private var articleList: some View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 16) {
-                ForEach(articleService.articles) { article in
-                    ArticleCardView(article: article)
+                ForEach(list.articles) { article in
+                    ArticleCardView(article: article, isNew: home.visits.isNew(article))
                         .onTapGesture {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
                             onOpen(ReaderTarget(article))
@@ -45,13 +45,15 @@ struct ArticleListView: View {
                         .accessibilityHint("Opens reader view")
                 }
 
-                // Infinite scroll sentinel
-                if articleService.hasMore {
+                if list.loadMoreFailed {
+                    Button("Retry") { list.loadMore() }
+                        .buttonStyle(.bordered)
+                        .padding()
+                } else if list.hasMore {
+                    // The end shows: the next page. Asked again after a refresh, which stops a page on its way.
                     ProgressView()
                         .padding()
-                        .onAppear {
-                            Task { await articleService.loadMore() }
-                        }
+                        .task(id: "\(list.articles.count) \(list.isRefreshing)") { list.loadMore() }
                 } else {
                     // End of feed
                     Text("You're all caught up")
@@ -63,8 +65,10 @@ struct ArticleListView: View {
             .padding(.horizontal)
             .padding(.vertical, 8)
         }
+        // A new list starts at the top.
+        .id(list.listId)
         .refreshable {
-            await articleService.fetchArticles(refresh: true)
+            await home.pull()
         }
     }
 }

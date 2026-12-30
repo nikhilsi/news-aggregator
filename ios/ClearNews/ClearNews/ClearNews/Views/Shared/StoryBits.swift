@@ -2,10 +2,10 @@ import SwiftUI
 
 // Small pieces for Today's rows (#425), matching the web's StoryBits.tsx:
 // the Fox News and NPR News marks on US politics stories, the list of other
-// outlets that covered a story, a thumbnail, and the colours they share.
+// outlets that covered a story, the "New" mark, a thumbnail, and the colors they share.
 
 extension Color {
-    /// One colour for light mode and one for dark, as the web's Tailwind pairs.
+    /// One color for light mode and one for dark, as the web's Tailwind pairs.
     init(light: UInt32, dark: UInt32) {
         func rgb(_ v: UInt32) -> UIColor {
             UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: 1)
@@ -15,6 +15,22 @@ extension Color {
 
     /// Links and the coverage label (blue-700 / blue-400): readable on white, unlike the system blue.
     static let storyLink = Color(light: 0x1D4ED8, dark: 0x60A5FA)
+
+    /// Behind "New" (blue-600 in both modes, with white on it).
+    static let newMark = Color(light: 0x2563EB, dark: 0x2563EB)
+}
+
+/// On a story published since the reader's last visit (#502).
+struct NewMark: View {
+    var body: some View {
+        Text("New")
+            .font(.caption2.bold())
+            .padding(.horizontal, 6)
+            .padding(.vertical, 1)
+            .background(Color.newMark)
+            .foregroundStyle(.white)
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+    }
 }
 
 /// On stories mainly about US politics: whether Fox News and NPR News covered it.

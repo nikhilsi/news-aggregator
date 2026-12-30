@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ArticleCardView: View {
     let article: Article
+    var isNew = false
     @ScaledMetric(relativeTo: .subheadline) private var contentPadding: CGFloat = 12
 
     var body: some View {
@@ -55,6 +56,7 @@ struct ArticleCardView: View {
                         .font(.caption)
                         .fontWeight(.medium)
                         .foregroundStyle(.secondary)
+                    if isNew { NewMark() }
 
                     Spacer()
 
