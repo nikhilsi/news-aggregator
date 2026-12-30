@@ -47,9 +47,9 @@
     <h2>Data Stored on Your Device</h2>
     <p>The app stores a small amount of data locally on your device:</p>
     <ul>
-        <li><strong>App settings</strong>: your theme, reader font size, whether each notification is on and at what time, and on Android the topics you pick for Today and when you last visited (to mark new stories). Only the notification settings are sent to us, as described below.</li>
+        <li><strong>App settings</strong>: your theme, reader font size, whether each notification is on and at what time, and on Android the topics you pick for Today and when you last visited (to mark new stories). We keep none of it except the notification settings, as described below.</li>
         <li><strong>Cached content</strong>: pictures, and on iPhone article data, are kept on your phone for a while so they load faster. You can clear them in your phone's settings or by removing the app.</li>
-        <li><strong>On the website</strong>: your browser keeps your theme, the topics you pick for the Today page, and when you last visited (to mark stories that are new since then). They stay in your browser's local storage, are never sent to us, and are removed when you clear the site's data.</li>
+        <li><strong>On the website</strong>: your browser keeps your theme, the topics you pick for the Today page, and when you last visited (to mark stories that are new since then). They stay in your browser's local storage. We don't keep them, and they are removed when you clear the site's data.</li>
     </ul>
 
     <h2>Network Requests</h2>
@@ -58,11 +58,11 @@
         <li>The category or search query you're viewing</li>
         <li>The URL of an article when you open it in reader view</li>
     </ul>
-    <p>No personal identifiers or location data are sent with these requests. Our server's logs leave out what you searched for and which articles you opened.</p>
+    <p>No name or ID goes with these requests. Like any website, our server sees your internet address and roughly where it is. Its logs keep that for up to 7 days. They leave out what you searched for and which articles you opened.</p>
 
     <h2>Usage Counts in the Android App</h2>
-    <p>The Android app uses Google Analytics to count how many people use it, how often, on which kind of phone, in which app version and in which country. It also counts when a notification arrives or is tapped. Google keeps these counts for us under a random number made for your copy of the app.</p>
-    <p>It doesn't send which stories you read or what you search for. The advertising ID is off, and nothing is used for ads. The website and the iPhone app have no analytics.</p>
+    <p>The Android app uses Google Analytics to count how many people use it, how often, on which kind of phone, in which app version, in which country and city, and where the app was installed from. It also counts when a notification arrives or is tapped. Google keeps these counts for us under a random number made for your copy of the app.</p>
+    <p>Google Analytics isn't told which stories you read or what you search for. The advertising ID is off, and nothing is used for ads. In Europe the app counts nothing. The website and the iPhone app have no analytics.</p>
 
     <h2>Notifications</h2>
     <p>The apps can send you a morning edition: Today's top story, once a day at the time you pick. They can also send breaking news: one alert when many outlets cover a big story at once, at most one a day. Both are off until you turn them on in Settings.</p>
@@ -73,10 +73,18 @@
         <li>Your device's <strong>time zone</strong>, so notifications arrive at the right time where you are.</li>
         <li>Whether <strong>breaking news</strong> is on.</li>
     </ul>
-    <p>We use them only to send these notifications, which Apple's or Google's push service delivers. Nothing else is attached: no name, account, email or location. When you turn both off, they are deleted from our server. They are also deleted when Apple or Google tells us the app is no longer on your device.</p>
+    <p>We use them only to send these notifications, which Apple's or Google's push service delivers. On Android, Google Analytics uses the installation ID too. Nothing else is attached: no name, account, email or location. When you turn both off, they are deleted from our server. They are also deleted when Apple or Google tells us the app is no longer on your device.</p>
+
+    <h2>How Long Data Is Kept</h2>
+    <ul>
+        <li><strong>Notification settings</strong>: until you turn both notifications off or remove the app.</li>
+        <li><strong>Server logs</strong>: up to 7 days.</li>
+        <li><strong>Usage counts</strong>: Google deletes each recorded event after 2 months, and your copy's random number 14 months after you last use the app. Totals are kept. Removing the app stops the counting.</li>
+    </ul>
+    <p>Everything the app sends to us or to Google is encrypted on the way.</p>
 
     <h2>Third-Party Content</h2>
-    <p>Articles displayed in the app are sourced from publicly available RSS feeds. When you tap "Original" to view an article on its source website, that site's own privacy policy applies.</p>
+    <p>Articles displayed in the app are sourced from publicly available RSS feeds. Most photos in the lists load straight from the publishers' own servers, which see your internet address when that happens. When you tap "Original" to view an article on its source website, that site's own privacy policy applies.</p>
 
     <h2>Children's Privacy</h2>
     <p>ClearNews is not directed at children under 13. We do not knowingly collect any information from children.</p>
