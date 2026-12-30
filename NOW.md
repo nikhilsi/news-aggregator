@@ -22,8 +22,6 @@ Nothing is being built. Both apps wait for the stores.
 
 If Google rejects the reader view, Android opens stories in the browser. Then resubmit (Nikhil, Dec 28).
 
-**Parked:** #424, the feed's own text when a page can't be read.
-
 ## Ruled decisions that govern next steps
 
 - No alert for sources that stop working (Nikhil, Dec 30, on #417): "no need for that. over engineering." `verify.mjs` shows it when run by hand.
