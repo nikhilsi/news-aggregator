@@ -5,6 +5,7 @@
 ### Changed
 - Positive News, Kotaku and Frommer's answered 403 and had no stories. The Optimist Daily, Eurogamer and Go World Travel replace them.
 - The A.V. Club and Times of India refused the reader. IndieWire and The Indian Express replace them. The Indian Express shows at most 15 stories. Its live blogs are skipped.
+- A story's photo is looked for in the first 256 KB of its page, not only the first 15,000 characters. IndieWire names it late.
 - The reader ends a story where the site's own extras begin: a "Live Blog" list, a list of games, a membership or newsletter pitch. The 1,241 saved article pages come out the same as before.
 
 Tests of 91 feeds: `docs/reviews/2026-12-30-source-replacements.md`. The apps need no update.

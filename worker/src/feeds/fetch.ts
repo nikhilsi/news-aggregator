@@ -15,7 +15,8 @@ export const USER_AGENT =
 export const FEED_TIMEOUT_MS = 10_000;
 export const FEED_MAX_BYTES = 5 * 1024 * 1024;
 export const OG_TIMEOUT_MS = 5_000;
-export const OG_READ_CHARS = 15_000;
+/** How much of a page is read for its photo. IndieWire names it only after 197,000 characters. */
+export const OG_READ_BYTES = 256 * 1024;
 export const OG_POOL = 6;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -142,10 +143,9 @@ export async function fetchFeed(source: Source, v: Validators, now: number): Pro
 const OG_PROPERTY_FIRST = /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/;
 const OG_CONTENT_FIRST = /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/;
 
-/** The og:image match from _fetch_og_image, on the page's first 15,000 characters. */
+/** The photo a page names for itself. */
 export function ogFromHtml(html: string): string | null {
-  const head = html.slice(0, OG_READ_CHARS);
-  return OG_PROPERTY_FIRST.exec(head)?.[1] ?? OG_CONTENT_FIRST.exec(head)?.[1] ?? null;
+  return OG_PROPERTY_FIRST.exec(html)?.[1] ?? OG_CONTENT_FIRST.exec(html)?.[1] ?? null;
 }
 
 /**
@@ -162,7 +162,7 @@ export async function lookupOg(urls: string[], deadline: number): Promise<Map<st
         headers: { 'User-Agent': USER_AGENT },
         signal: AbortSignal.timeout(OG_TIMEOUT_MS),
       });
-      const bytes = (await readCapped(res, 256 * 1024, true))!;
+      const bytes = (await readCapped(res, OG_READ_BYTES, true))!;
       const found = ogFromHtml(decodeBody(bytes, res.headers.get('content-type')));
       const definite = res.ok || res.status === 404 || res.status === 410;
       return found ?? (definite ? '' : undefined);

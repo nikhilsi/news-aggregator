@@ -159,7 +159,9 @@ describe('ogFromHtml', () => {
   it('both attribute orders, first 15,000 characters only', () => {
     expect(ogFromHtml('<meta property="og:image" content="https://i/a.jpg">')).toBe('https://i/a.jpg');
     expect(ogFromHtml("<meta content='https://i/b.jpg' property='og:image'>")).toBe('https://i/b.jpg');
-    expect(ogFromHtml('x'.repeat(15000) + '<meta property="og:image" content="late">')).toBeNull();
+    // IndieWire names it after 197,000 characters.
+    expect(ogFromHtml('x'.repeat(197_000) + '<meta property="og:image" content="late">')).toBe('late');
+    expect(ogFromHtml('<p>no photo</p>')).toBeNull();
   });
 });
 
