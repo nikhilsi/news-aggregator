@@ -2,7 +2,7 @@
 
 Three sources send no stories. Two more send stories that never open in the reader. Nikhil asked for replacements for the first three. His rule of Nov 5 covers the other two: a source whose stories don't open goes.
 
-**How it was checked.** 87 feeds were fetched from this Mac with the server's own parser and User-Agent. The best ones went through production's reader, two or three recent stories each. The feed address itself was also tried from Cloudflare. No source has been changed yet.
+**How it was checked.** 91 feeds were fetched from this Mac with the server's own parser and User-Agent. The best ones went through production's reader, two or three recent stories each. The feed address itself was also tried from Cloudflare. No source has been changed yet.
 
 ## Picks
 
