@@ -1,12 +1,12 @@
 # NOW: Current Priorities
 
-**Last Updated**: December 28, 2026
+**Last Updated**: December 30, 2026
 
 Shipped work lives in CHANGELOG.md; this file looks forward only.
 
 ## Now
 
-**Open tasks** (CenterEye, area clearnews, Dec 28, 2026): #426, #503, #417, #501, #502. One idea: #424.
+**Open tasks** (CenterEye, area clearnews, Dec 30, 2026): #426, #503, #417, #501, #502, #799. One idea: #424.
 
 **Android** (#426 the app, #503 Google Play) is the current work, since Dec 28. The comparison with iPhone 2.1 and the open questions: `docs/reviews/2026-12-28-android-vs-iphone-2.1.md`.
 
@@ -23,12 +23,13 @@ Decided (Nikhil, Dec 2026):
 - A release is a signed bundle built on the Mac and uploaded in Play Console. The tag-triggered release workflow is gone.
 
 Order of work:
-1. The build, steps 1 to 9 of `docs/android-spec.md`. Nikhil gave the go-ahead on Dec 28, commits and pushes included. Done: 1 (tools and tests), 2 (story loading), 3 (navigation and layout), 4 (Today), 5 (the reader), 6 (topics and new marks), 7 (Settings, About and access), 8 (alerts in the app, with a stand-in for Firebase), 9 (the server's Android side, pushed and not deployed).
-2. **Next: steps 10 to 12, with Nikhil:** Firebase, the release check and Google Play. Text to approve: `docs/android-store-drafts.md`.
+1. Done Dec 28: the build, steps 1 to 9 of `docs/android-spec.md`.
+2. Done Dec 30: step 10. The Firebase project, Android alerts live on the server (3.9.0), Google Analytics in the app, the privacy page.
+3. Done Dec 30: the signed bundle, and most of step 12. The app is in Play Console with its store page and forms, and 2.2.0 is on the internal test track.
+4. **Next:** the final independent review (step 11), the content rating form, an alert on the copy installed from the test track, then Google's review of the production release. The iPhone's log lines of Dec 31 are compared with the five mornings before (4:00 AM: due 1, sent 1; 7:00 AM: due 3, sent 3).
+5. Once live: the Google Play link on the website and in the README, and the status in the docs.
 
-From step 9 until its own deploy in step 10, no other server deploy goes out.
-
-Asked first each time: server deploys and secrets, new libraries beyond Jetpack, AndroidX and Firebase messaging, new text people will see, anything in Play Console or Firebase, and anything that costs money.
+Asked first each time: new libraries beyond Jetpack, AndroidX and Firebase, new text people will see, and anything that costs money.
 
 **Watch, no task**
 - The `breaking story` log lines for a few days. On Nov 9 nothing reached 5 outlets while fresh (Boeing's job cuts and the Massie articles had 3). Lower the bar to 4 (`BREAKING_MIN_OUTLETS` in `worker/wrangler.jsonc`, then deploy) if real stories keep missing.
@@ -49,11 +50,12 @@ Asked first each time: server deploys and secrets, new libraries beyond Jetpack,
 - A source whose stories don't open in the reader goes, and gets a replacement that does (Nikhil, Nov 5): "its a stupid experience to have sources that dont show the story." Every candidate is tested through production's reader first.
 - General keeps a balance of right- and left-leaning outlets (Fox News and NPR News today).
 - Hindi and other non-Latin headlines stay hidden in every tab.
-- Privacy is not a design driver (Nikhil, Nov 1): don't lead with privacy or tracking arguments; when a feature changes what the privacy page or terms say, update them. No analytics today.
+- Privacy is not a design driver (Nikhil, Nov 1): don't lead with privacy or tracking arguments; when a feature changes what the privacy page or terms say, update them. The Android app has Google Analytics, its automatic counts only (Dec 30). The website and the iPhone app have none.
 - Personalization is explicit (topics the reader picks), not learned from clicks (#414).
 - No AI-written text on screen: AI groups, labels and ranks; every word shown is the publisher's.
 - Today is an hourly edition. Deals, betting, quizzes, listicles and celebrity items are dropped from every tab; how-to, opinion and features stay in tabs but never reach Today.
 - Notifications (Nov 9): push from the server, off until the reader turns them on, on the phone's own clock. The morning edition at the reader's time; breaking news at most once a day, never 10 PM to 7 AM, bar 5 outlets and a news article of importance 4 or 5. Android gets the same through Firebase. Testers are Nikhil and Urmila.
+- Google Play text is written in plain sentences of its own (Nikhil, Dec 30). The App Store still has the older text. Whether it follows is his call.
 - EU: not a trader under the Digital Services Act (Nov 9; set since Nov 6, account-wide, covers GitaVani too).
 - App Store text gets a pass for AI tells before any submission (Nov 9). App Store submission and release each need Nikhil's go.
 - GitaVani shares the Apple developer account. Its Claude Code session and ClearNews's coordinate App Store Connect and phone use by cross-session message.

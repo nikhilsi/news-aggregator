@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.9.0] - 2026-12-30 - Alerts for Android phones; the privacy page covers Android (#426)
+
+For ClearNews for Android 2.2.0, which is not on Google Play yet (#503). The iPhone's requests, tables and logs are unchanged.
+
+### Added
+- **Android alerts.** `POST /api/v1/notifications` also takes `"platform": "android"` with a Firebase installation ID. Android phones have their own tables and their own two calls in the cron, which start after the iPhone's two are done. They get the same morning edition and breaking news, by the same rules, through Firebase (secret `FCM_SERVICE_ACCOUNT`). Rules: `docs/android-spec.md` section 11.2.
+- Google's error answers were checked live with `worker/scripts/fcm-test.mjs`. A message over 4 KB gets a 400 that names no field. It now counts as a setup problem and deletes no phone.
+- The first live morning edition reached the signed store build at 10:21 AM PT, and the tap opened its story.
+
+### Changed
+- **Privacy page:** covers the website, the iPhone app and the Android app, with a section on what the Android app counts (Google Analytics, its automatic counts only).
+- **Server logs** no longer keep the part of an address after the `?` (`redact_query_string`), so searches and opened articles stay out of them.
+
 ## [iOS 2.1] - 2026-11-10 - On the App Store (#425)
 
 No server change. Build 6 went live at 9:21 AM PT, released by Apple on approval (submitted Nov 9). It carries Today, story coverage and the reader fixes (3.6.0), the morning edition (3.7.0) and breaking news (3.8.0), with new store text and 11 screenshots (`appstore/`). From now on the published app also reads `topics`, `coverage` and `brief_at`, posts to `/api/v1/notifications`, and opens notifications by their `url`, `title` and `source` keys (`docs/cloudflare-architecture.md`).

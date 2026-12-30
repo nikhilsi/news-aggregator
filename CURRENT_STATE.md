@@ -1,8 +1,8 @@
 # Current State
 
-**Last Updated**: December 28, 2026
+**Last Updated**: December 30, 2026
 
-## Status: Live on Cloudflare at getclearnews.com | iOS v2.1 on App Store | Android v2.2.0 in progress | 51 sources across 15 categories
+## Status: Live on Cloudflare at getclearnews.com | iOS v2.1 on App Store | Android v2.2.0 on Google Play's internal test track | 51 sources across 15 categories
 
 ### Move to Cloudflare (Nov 1, 2026, task #400)
 
@@ -22,7 +22,8 @@ Decisions made with the move (Nikhil): Google Analytics removed (it never worked
 - **Morning edition** (#435, 3.7.0): iPhones sign up with `POST /api/v1/notifications` (new, additive). Each minute, next to the feed refresh, the server pushes Today's count and top story to the phones whose own local time has reached their chosen time, straight to Apple's push service (secret `APNS_KEY`). The device list is a table in the `Refresher`'s SQLite storage. Design: [docs/435-notifications-design.md](docs/435-notifications-design.md).
 - **Breaking news** (#487, 3.8.0): when a story reaches 5 outlets within 6 hours and one of its articles is labeled news with importance 4 or 5, phones with breaking news on get one alert (once per story, one a day, never 10 PM to 7 AM on the phone's clock). The bar is the vars `BREAKING_MIN_OUTLETS` and `BREAKING_MIN_IMPORTANCE`; every story over it is logged (`breaking story`).
 - **Rate limits**: 100 requests per 10 s per IP on the API, 20 per minute on the reader, 10 per minute on sign-ups (Rate Limiting binding).
-- **Tests**: 174 in the Workers runtime (Workers AI is mocked) (`npm test`), plus `verify.mjs` (live checks), `replay-brief.mjs` (Today rebuilt from production data with the real models, before a prompt change), `measure-reader.mjs` (the reader measured on production, before and after a change, #436), `contract-diff.mjs`, the Swift decoder sweep and `cutover.mjs` (switchover and rollback, rehearsed).
+- **Android alerts** (#426, 3.9.0): the same morning edition and breaking news for Android phones, through Firebase (secret `FCM_SERVICE_ACCOUNT`), with their own tables and log lines. Rules: [docs/android-spec.md](docs/android-spec.md) section 11.2.
+- **Tests**: 214 in the Workers runtime (Workers AI is mocked) (`npm test`), plus `verify.mjs` (live checks), `replay-brief.mjs` (Today rebuilt from production data with the real models, before a prompt change), `measure-reader.mjs` (the reader measured on production, before and after a change, #436), `contract-diff.mjs`, the Swift decoder sweep and `cutover.mjs` (switchover and rollback, rehearsed).
 
 ### Web Frontend (`web/`, Next.js 16.4.3 static export)
 - Static files only (`output: 'export'`), served by the Worker. No Next server runs.
@@ -35,11 +36,12 @@ Decisions made with the move (Nikhil): Google Analytics removed (it never worked
 - 2.1 (build 6, #425) has been live on the App Store since Nov 10, 2026, 9:21 AM PT, released by Apple on approval (submitted Nov 9). Build 3 (Nov 5) brought the Today screen with "Covered by N outlets" and the Fox and NPR marks, the reader display fixes and the About text; builds 4 to 6 (Nov 9) added the morning edition (a Settings switch and time, a one-time offer at the end of Today, a tap that opens the story; #435) and breaking news (#487). Checked with the decoder sweep and a simulator run against production, then on TestFlight by Nikhil and Urmila (Family Testers; uploads with `ios/scripts/testflight-upload.sh`). Store text and screenshots: `appstore/`. Full feature list in [ios/README.md](ios/README.md).
 - Phones still on 2.0 (user agent `ClearNews/2`) keep working against the same API.
 
-### Android App (Kotlin + Jetpack Compose): v2.2.0, in progress
-- Built up from the March 2026 code (1.0.0), step by step: [docs/android-spec.md](docs/android-spec.md). An old signed APK sits on GitHub Releases. It was never publicized and isn't a channel. ClearNews is not on Google Play or F-Droid yet.
-- Steps 1 to 9 are built (Dec 28, 2026): everything in iPhone 2.1, plus topic sections and "new since your last visit". Alerts work against a stand-in for Firebase. The server's Android side is written and not deployed. What is left needs Nikhil: the Firebase project, a deploy, and Google Play.
+### Android App (Kotlin + Jetpack Compose): v2.2.0, on the internal test track
+- Built up from the March 2026 code (1.0.0), step by step: [docs/android-spec.md](docs/android-spec.md). An old signed APK sits on GitHub Releases. It was never publicized and isn't a channel. The public can't get ClearNews on Google Play yet.
+- It has everything in iPhone 2.1, plus topic sections and "new since your last visit". Alerts come through Firebase and work with the live server (Dec 30, 2026). Google Analytics counts use, its automatic counts only.
+- 106 UI tests pass, 56 on Android 17 and 50 on Android 8 (Dec 30). They run with a stand-in for Firebase. The real alerts were checked by hand on both.
 - #426 brings the app level with iPhone 2.1, and #503 puts it on Google Play as a new app, `com.omspark.clearnews`, in the OmSpark LLC organization account. Google Play is the only channel. Comparison: [docs/reviews/2026-12-28-android-vs-iphone-2.1.md](docs/reviews/2026-12-28-android-vs-iphone-2.1.md).
-- The `clearnews` key (RSA 2048, valid to 2053) becomes the Google Play upload key. It is backed up in `~/.secrets/android/` since Nov 10.
+- The `clearnews` key (RSA 2048, valid to 2053) is the Google Play upload key. It is backed up in `~/.secrets/android/` since Nov 10.
 
 ### API Endpoints
 | Method | Endpoint | Description |

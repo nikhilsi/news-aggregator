@@ -243,7 +243,7 @@ All additive. The iPhone's requests, answers, tables and logs stay as they are.
 
 ### 11.3 What Nikhil sets up, one step at a time (step 10)
 
-The Firebase project (Analytics off), two Android apps in it (`com.omspark.clearnews` and `.debug`), `google-services.json`, and a service account that can only manage messaging (role "Firebase Cloud Messaging API Admin"), not Firebase's default full-access one. Both files go in `~/.secrets/firebase/`. If Google refuses to create the key, that is an organization policy, and we stop and look.
+Done Dec 30, 2026. The Firebase project (Analytics on, 11.4), two Android apps in it (`com.omspark.clearnews` and `.debug`), `google-services.json`, and a service account that can only manage messaging (role "Firebase Cloud Messaging API Admin"), not Firebase's default full-access one. Both files go in `~/.secrets/firebase/`. If Google refuses to create the key, that is an organization policy, and we stop and look.
 
 ### 11.4 Counting use (Nikhil, Dec 30, 2026)
 
