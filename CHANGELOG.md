@@ -1,5 +1,11 @@
 # Changelog
 
+## [3.10.1] - 2026-12-30 - The App Store badge on the website
+
+- Apple's badge is at the end of Today, in the footer of every page and on the About page. The words say that Android is coming soon.
+- The About page no longer links to the old Android file on GitHub.
+- When ClearNews is on Google Play: add Google's badge in `web/src/components/AppBadge.tsx` and take out the "coming soon" words (TodayView, the footer in `layout.tsx`, the About page).
+
 ## [3.10.0] - 2026-12-30 - Five sources replaced (#417)
 
 ### Changed

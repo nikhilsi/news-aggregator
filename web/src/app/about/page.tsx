@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import AppBadge from '@/components/AppBadge';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -38,25 +39,16 @@ export default function AboutPage() {
 
         <p className="mb-4 leading-relaxed">
           The Today tab is a brief of about 10 stories, picked every hour by
-          AI. The Latest tab has everything. The{' '}
-          <a
-            href="https://apps.apple.com/app/id6759177704"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-600 hover:underline dark:text-blue-400"
-          >
-            iPhone app
-          </a>
-          {' adds a morning edition and breaking-news alerts. An earlier '}
-          <a
-            href="https://github.com/nikhilsi/news-aggregator/releases"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-600 hover:underline dark:text-blue-400"
-          >
-            Android app
-          </a>
-          {' is on GitHub.'}
+          AI. The Latest tab has everything.
+        </p>
+
+        <p className="mb-4 leading-relaxed">
+          ClearNews is also an app for iPhone. It adds a morning edition and
+          breaking news alerts. Android is coming soon.
+        </p>
+
+        <p className="mb-6">
+          <AppBadge />
         </p>
 
         <p className="mb-10 leading-relaxed">

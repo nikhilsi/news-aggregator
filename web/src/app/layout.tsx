@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import AppBadge from '@/components/AppBadge';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/context/ThemeContext';
@@ -205,6 +206,10 @@ export default function RootLayout({
                     Nikhil Singhal
                   </a>
                 </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <AppBadge className="h-8" />
+                <span>Android coming soon</span>
               </div>
               <span>&copy; {new Date().getFullYear()} OmSpark LLC</span>
             </div>

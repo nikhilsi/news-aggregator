@@ -28,7 +28,7 @@ Order of work:
 3. Done Dec 30: the signed bundle, and most of step 12. The app is in Play Console with its store page and forms, and 2.2.0 is on the internal test track.
 4. Done Dec 30: the final independent review, its findings fixed (build 2), and the content rating (Everyone 10+ in the US). Sent for Google's review at 12:18 PM PT, every country, on Nikhil's go. It goes live by itself when Google approves it. He chose to send it without the alert test on a copy installed from Play.
 5. **Next:** Google's answer (up to 7 days; look at Publishing overview, and mail goes to nikhil@omspark.com). The iPhone's log lines of Dec 31 are compared with the five mornings before (4:00 AM: due 1, sent 1; 7:00 AM: due 3, sent 3).
-6. Once live: the Google Play link on the website and in the README, and the status in the docs.
+6. Once live: Google's badge on the website in place of "Android is coming soon" (`web/src/components/AppBadge.tsx`), the link in the README, and the status in the docs.
 
 Asked first each time: new libraries beyond Jetpack, AndroidX and Firebase, new text people will see, and anything that costs money.
 

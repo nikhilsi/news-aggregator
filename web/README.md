@@ -39,6 +39,7 @@ web/src/
 │   ├── CategoryTabs.tsx     # Category tabs: one scrolling row on phones, wrapped rows from sm up
 │   ├── TodayView.tsx        # Today page: date, chips, numbered brief rows, caught-up line (#414 step 3)
 │   ├── TopicSections.tsx    # "Your topics" under Today, and the topic picker
+│   ├── AppBadge.tsx       # The App Store badge
 │   ├── StoryBits.tsx        # New mark, Fox/NPR marks, "Covered by N outlets" list, thumbnail
 │   ├── ArticleCard.tsx      # Single article card (image, title, summary, source, marks, coverage), memoized
 │   ├── ArticleGrid.tsx      # Responsive grid + infinite scroll + loading/error/retry states
