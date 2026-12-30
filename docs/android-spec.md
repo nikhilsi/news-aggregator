@@ -317,7 +317,7 @@ Each step ends with its tests passing, an independent review with every finding 
 
 ## 16. Asked first, each time
 
-Server deploys and secrets. New libraries beyond the table in 4.1. New text beyond section 13. Anything in Play Console or Firebase. Anything that costs money. Changes to the iPhone app. Removing the four keystore secrets from GitHub, which nothing uses now.
+Server deploys and secrets. New libraries beyond the table in 4.1. New text beyond section 13. Anything in Play Console or Firebase. Anything that costs money. Changes to the iPhone app.
 
 ## 17. Not in this release
 

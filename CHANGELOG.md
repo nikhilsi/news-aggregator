@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.9.1] - 2026-12-30 - Current packages; iPhone breaking news stops at 10 PM
+
+### Changed
+- **Packages.** Website: Next.js 16.5.3, DOMPurify 3.5.2. Server: sanitize-html 2.19.0, hono 4.13.28, feedsmith 3.1.0, a newer parser under linkedom, wrangler and the test tools. `npm audit` finds nothing on the server. On the website it finds one notice in Tailwind's typography plugin, which runs only while the site is built. defuddle stays at 0.19.6: it has no known hole, and a new version changes what the reader extracts. Checked by running old and new over 1,241 saved article pages, 93 feeds and 1,231 cleaned articles, with no difference.
+- **iPhone breaking news:** Apple drops an alert at 10 PM on the phone's clock. A phone that was off could show one near midnight. Android has done this since 3.9.0. The morning edition is unchanged.
+
+### Removed
+- The four Android signing secrets on GitHub. Nothing used them. The key is on the Mac, in `android/ClearNews/keystore/` and `~/.secrets/android/`.
+
 ## [3.9.0] - 2026-12-30 - Alerts for Android phones; the privacy page covers Android (#426)
 
 For ClearNews for Android 2.2.0, which is not on Google Play yet (#503). The iPhone's requests, tables and logs are unchanged.
