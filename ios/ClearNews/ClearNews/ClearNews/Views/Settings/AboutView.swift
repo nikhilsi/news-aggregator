@@ -19,7 +19,7 @@ struct AboutView: View {
             }
 
             Section {
-                Text("A personal news aggregator that pulls from multiple sources into one clean, filterable interface. No clickbait, no ad overload, no political noise.")
+                Text("ClearNews brings news from about 50 sources into one app. It has no ads and no account.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } header: {
