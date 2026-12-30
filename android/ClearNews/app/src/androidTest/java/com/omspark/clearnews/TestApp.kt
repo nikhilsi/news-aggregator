@@ -44,9 +44,10 @@ object TestApp {
         alerts: FakeAlerts = FakeAlerts(available = false),
         intent: Intent = Intent(context, MainActivity::class.java),
         talkBack: Boolean = false,
+        at: Instant = NOON,
     ): ActivityScenario<MainActivity> {
         app.api = api
-        time = NOON
+        time = at
         app.now = { time }
         app.talkBack = { talkBack }
         app.settings.setAppearance(theme)
