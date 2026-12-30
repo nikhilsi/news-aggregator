@@ -1,12 +1,13 @@
-ClearNews is a news reader that fetches articles from publicly available RSS feeds through our server at getclearnews.com. No account or login is required; every feature works immediately.
+ClearNews is a news reader. It gets articles from publicly available RSS feeds through our server at getclearnews.com. No account is needed. Every feature works right away.
 
-New in 2.1:
-• Today (the first tab): a brief of about ten stories, rebuilt every hour. Tap "Covered by N outlets" under a story to see other outlets' headlines; each opens in the reader.
-• Notifications, both off by default, in Settings > Notifications:
-  - Morning edition: set Time to 2 or 3 minutes from now and keep the switch on. The server sends Today's top story at that time; tapping it opens the story in the reader.
-  - Breaking news: sent only when five or more outlets cover one important story within a few hours, at most once a day and never between 10 PM and 7 AM. One may not arrive during review.
-• A one-time offer to turn on the morning edition appears at the end of Today.
+New in 2.2:
+• Topics under Today (the first tab). Scroll below the ten stories to see them. "Edit topics" changes the topics and their order.
+• A "New" mark on stories published since the last visit. It appears after the app has been closed for more than 30 minutes. A first launch shows none.
 
-The reader view extracts article text on our server. Some publishers block extraction; the app then says why and offers the original article. This is expected.
+Notifications are off by default. They are in Settings, Notifications:
+• Morning edition: turn it on and set the time to 2 or 3 minutes from now. The server sends Today's top story at that time. Tapping it opens the story in the reader.
+• Breaking news: it is sent only when five or more outlets cover one important story within a few hours. It comes at most once a day. It never comes between 10 PM and 7 AM. One may not arrive during review.
 
-When notifications are on, the app sends a push token, the chosen time and the time zone to our server. They are used only to send notifications and are deleted when notifications are turned off. No other personal data is collected.
+The reader view gets the article text on our server. Some publishers block this. The app then says why and offers the original article. This is expected.
+
+When notifications are on, the app sends a push token, the chosen time and the time zone to our server. They are used only to send notifications. They are deleted when notifications are turned off. No other personal data is collected.

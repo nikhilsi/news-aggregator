@@ -1,6 +1,8 @@
-New in 2.1:
+You can now add topics below the top stories. You choose the topics and their order.
 
-• Today: a short brief of about ten stories, refreshed every hour. Tap "Covered by N outlets" to see how other outlets reported the same story.
-• Morning edition: Today's top story once a day, at the time you pick (Settings, Notifications).
-• Breaking news: one alert when many outlets cover a big story at once. Off until you turn it on.
-• A cleaner reader with styled captions and tables and pinch to zoom. When an article can't open, it says why.
+Stories published since your last visit now have a "New" mark.
+
+This version also fixes three problems:
+• Some tabs stopped at 20 stories.
+• The tabs stayed hidden after you opened the app offline.
+• A failed refresh replaced your stories with an error message.
