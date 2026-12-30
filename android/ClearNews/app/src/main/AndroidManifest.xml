@@ -31,10 +31,12 @@
             </intent-filter>
         </activity>
 
-        <!-- Google Analytics counts how the app is used. No ads: no advertising ID and nothing for ads. -->
-        <meta-data android:name="firebase_analytics_collection_enabled" android:value="${countUse}" />
+        <!-- Google Analytics counts how the app is used, once startCounting() turns it on. Nothing for ads, ever. -->
+        <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />
         <meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />
         <meta-data android:name="google_analytics_default_allow_ad_personalization_signals" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_storage" android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_user_data" android:value="false" />
 
         <!-- Alerts (docs/android-spec.md section 11). No phone is registered for them before a switch goes on. -->
         <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />

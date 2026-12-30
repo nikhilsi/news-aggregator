@@ -25,7 +25,7 @@ import java.time.Instant
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** Firebase itself. It sends Google nothing before a switch goes on: its automatic start is off in the manifest. */
+/** Firebase itself. It registers no phone for alerts before a switch goes on: its automatic start is off in the manifest. */
 class FirebasePush(private val context: Context) : AlertPush {
     /** Asked each time: Play services can be away for a moment while they update. */
     override val available: Boolean

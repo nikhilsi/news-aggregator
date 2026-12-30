@@ -26,10 +26,9 @@ android {
     defaultConfig {
         applicationId = "com.omspark.clearnews"
         manifestPlaceholders["appLabel"] = "@string/app_name"
-        manifestPlaceholders["countUse"] = "true"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
+        versionCode = 2
         versionName = "2.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -51,8 +50,6 @@ android {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             manifestPlaceholders["appLabel"] = "ClearNews (test)"
-            // Tests are not readers.
-            manifestPlaceholders["countUse"] = "false"
         }
         release {
             isMinifyEnabled = true

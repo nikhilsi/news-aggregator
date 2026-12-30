@@ -51,6 +51,7 @@ class ClearNewsApplication : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         settings.applyToSystem()
+        startCounting(this)
     }
 }
 

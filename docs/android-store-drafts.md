@@ -21,4 +21,4 @@
 | Approximate location | Yes: the country and city Analytics works out from the internet address, for analytics |
 | In-app search history, web browsing history | Not kept: they reach the server to answer the request, and its logs leave them out. Read Google's definition at the form |
 | Encrypted on the way | Yes |
-| Can people ask for deletion | Turning both notifications off deletes that data at once. For the rest, by email |
+| Can people ask for deletion | Turning both notifications off deletes that data at once. The counts can't be deleted for one person: the app never shows its random number. Google deletes them by itself (privacy page) |
