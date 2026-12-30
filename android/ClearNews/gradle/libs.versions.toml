@@ -13,8 +13,12 @@ coil = "3.7.0"
 okhttp = "5.5.1"
 coroutines = "1.11.0"
 firebaseMessaging = "26.0.3"
+firebaseAnalytics = "24.0.0"
 fragment = "1.9.2"
-errorproneAnnotations = "2.30.0"
+errorproneAnnotations = "2.54.0"
+guava = "33.8.0-android"
+checkerQual = "3.33.0"
+j2objcAnnotations = "3.1"
 # Tests only; none ships in the app.
 junit = "4.13.2"
 testRunner = "1.7.0"
@@ -39,6 +43,10 @@ coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp"
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 androidx-fragment = { group = "androidx.fragment", name = "fragment", version.ref = "fragment" }
 errorprone-annotations = { group = "com.google.errorprone", name = "error_prone_annotations", version.ref = "errorproneAnnotations" }
+guava = { group = "com.google.guava", name = "guava", version.ref = "guava" }
+checker-qual = { group = "org.checkerframework", name = "checker-qual", version.ref = "checkerQual" }
+j2objc-annotations = { group = "com.google.j2objc", name = "j2objc-annotations", version.ref = "j2objcAnnotations" }
+firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics", version.ref = "firebaseAnalytics" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging", version.ref = "firebaseMessaging" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }

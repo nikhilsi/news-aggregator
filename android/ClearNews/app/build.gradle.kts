@@ -26,6 +26,7 @@ android {
     defaultConfig {
         applicationId = "com.omspark.clearnews"
         manifestPlaceholders["appLabel"] = "@string/app_name"
+        manifestPlaceholders["countUse"] = "true"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
@@ -50,6 +51,8 @@ android {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
             manifestPlaceholders["appLabel"] = "ClearNews (test)"
+            // Tests are not readers.
+            manifestPlaceholders["countUse"] = "false"
         }
         release {
             isMinifyEnabled = true
@@ -140,6 +143,8 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.okhttp)
     implementation(libs.firebase.messaging)
+    // How many people use the app, how often and which version. Its automatic counts only.
+    implementation(libs.firebase.analytics)
 
     // The UI test libraries need a newer copy than AndroidX alone would settle on, and the two must match.
     constraints {
@@ -149,6 +154,10 @@ dependencies {
         // Firebase asks for a 2019 fragment library. Nothing here uses fragments; the pin keeps it current.
         implementation(libs.androidx.fragment)
         implementation(libs.errorprone.annotations)
+        // Analytics brings Guava from 2022, older than the test libraries need.
+        implementation(libs.guava)
+        implementation(libs.checker.qual)
+        implementation(libs.j2objc.annotations)
     }
 
     // Tests on the Mac (app/src/test).

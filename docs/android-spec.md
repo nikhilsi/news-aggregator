@@ -245,6 +245,10 @@ All additive. The iPhone's requests, answers, tables and logs stay as they are.
 
 The Firebase project (Analytics off), two Android apps in it (`com.omspark.clearnews` and `.debug`), `google-services.json`, and a service account that can only manage messaging (role "Firebase Cloud Messaging API Admin"), not Firebase's default full-access one. Both files go in `~/.secrets/firebase/`. If Google refuses to create the key, that is an organization policy, and we stop and look.
 
+### 11.4 Counting use (Nikhil, Dec 30, 2026)
+
+The Android app has Google Analytics, through the same Firebase project. Only its automatic counts: installs, openings, time in the app, app version, phone type, country, and alerts received or tapped. Not which stories or searches. The advertising ID and everything for ads are off, and the ad permissions are taken out of the app. The test copy counts nothing. The privacy page, the store text and the data safety form say so.
+
 ## 12. Look and access
 
 - Every tap area is at least 48 dp. Every icon button has a label. Switches, tabs and "Covered by" say their state to TalkBack.
