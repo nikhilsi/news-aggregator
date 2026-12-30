@@ -1,6 +1,6 @@
 # iOS App — ClearNews (SwiftUI)
 
-Native iOS client for ClearNews. Zero external dependencies. Deployment target: iOS 17.0. Version 2.1 (build 6, with the morning edition and breaking news) has been on the App Store since Nov 10, 2026. Store text and screenshots: `appstore/`.
+Native iOS client for ClearNews. Zero external dependencies. Deployment target: iOS 17.0. Version 2.1 (build 6, with the morning edition and breaking news) has been on the App Store since Nov 10, 2026. Version 2.2 (build 7: topic sections, new-story marks, three loading bugs fixed) is built and not released yet. Store text and screenshots: `appstore/`.
 
 ## Quick Start
 
@@ -9,6 +9,10 @@ Native iOS client for ClearNews. Zero external dependencies. Deployment target: 
 3. Build and run (Cmd+R)
 
 The app connects to `https://getclearnews.com` by default (see `Utilities/Constants.swift`).
+
+## Tests
+
+`ios/tests/run.sh` compiles the app's own loading, topic and visit files on the Mac with a stand-in for the server. No simulator, no network, about 10 seconds. Run it after any change in `Services/`. Simulators for looking at the app are named `CN ...`; the other apps have their own.
 
 ## Release
 
@@ -20,6 +24,8 @@ The app connects to `https://getclearnews.com` by default (see `Utilities/Consta
 ## Features
 
 - **Today** (2.1, #425): on the first tab, the hourly brief as numbered compact rows with the date, story count and edition time, "Covered by N outlets" (each outlet's headline opens in the reader), Fox and NPR marks on US politics stories, and "You're all caught up" with the next edition's time. Without a brief, the first tab shows cards
+- **Your topics** (2.2, #501): under Today, up to four stories from each topic the reader picks, none that Today already shows. "See all" opens the topic's tab. "Edit topics" picks them and sets their order, kept on the phone. Rules shared with Android: `docs/android-spec.md` section 9
+- **New since your last visit** (2.2, #502): a "New" mark on stories published since the last visit ended, and a count in Today's header. A visit starts after 30 minutes away. Kept on the phone
 - **Article feed**: Cards with hero images, infinite scroll, pull-to-refresh (force cache bypass), shimmer skeleton loading
 - **Category filtering**: Horizontal scroll capsule pills, fetched dynamically from API
 - **Search**: `.searchable` with 400ms debounce, composes with category filter
@@ -49,8 +55,12 @@ ios/ClearNews/ClearNews/ClearNews/
 │
 ├── Services/
 │   ├── APIClient.swift         # Singleton URLSession wrapper, get<T> and a JSON post for 204 answers, ISO 8601 date decoding
-│   ├── ArticleService.swift    # @Observable — fetch, loadMore, selectCategory, updateSearch, stale request tracking
-│   ├── CategoryService.swift   # @Observable — fetches categories from API
+│   ├── StoryAPI.swift          # The two calls Home makes, so the tests can answer them
+│   ├── HomeModel.swift         # @Observable — which tab or search shows, and when lists load again; owns the ones below
+│   ├── ArticleService.swift    # @Observable — one list: first page, next pages, refresh. Home has two: Today, and the rest
+│   ├── CategoryService.swift   # @Observable — the tabs, asked for until they are there
+│   ├── TopicSections.swift     # @Observable — the topics under Today: picks, loads, what each shows
+│   ├── Visits.swift            # @Observable — when the last visit ended, and what is new since
 │   └── NotificationService.swift # @Observable — the morning edition: permission, sign-up sync, tap routing; AppDelegate (#435)
 │
 ├── Settings/
@@ -65,7 +75,9 @@ ios/ClearNews/ClearNews/ClearNews/
 │   │   ├── ArticleListView.swift   # LazyVGrid (1 col iPhone, 2 col iPad), 4 states, infinite scroll sentinel; Today on the first tab
 │   │   ├── TodayView.swift         # Today: header, numbered rows, caught-up line (2.1)
 │   │   ├── ArticleCardView.swift   # Hero image (AsyncImage), title, summary, source + relative time
-│   │   └── CategoryTabsView.swift  # Horizontal ScrollView, capsule pill buttons
+│   │   ├── CategoryTabsView.swift  # Horizontal ScrollView, capsule pill buttons
+│   │   ├── TopicSectionsView.swift # "Your topics" under Today (2.2)
+│   │   └── EditTopicsView.swift    # Picks the topics and their order (2.2)
 │   │
 │   ├── Reader/
 │   │   ├── ReaderView.swift        # Hero image, metadata, content area (loading/error/webview), toolbar
@@ -80,7 +92,8 @@ ios/ClearNews/ClearNews/ClearNews/
 │       ├── ErrorView.swift         # Icon + message + optional retry button (accessibility combined)
 │       ├── RelativeTimeText.swift  # "just now", "5m ago", "2h ago", "3d ago", "Feb 8"
 │       ├── SkeletonView.swift      # Shimmer animation skeleton cards
-│       └── StoryBits.swift         # Fox/NPR marks, "Covered by N outlets", thumbnail (2.1)
+│       ├── StoryRow.swift          # One story in Today or a topic section (2.2)
+│       └── StoryBits.swift         # Fox/NPR marks, "Covered by N outlets", the "New" mark, thumbnail
 │
 └── Assets.xcassets/
     ├── AccentColor.colorset/
