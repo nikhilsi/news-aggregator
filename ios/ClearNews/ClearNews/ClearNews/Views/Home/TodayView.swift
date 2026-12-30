@@ -61,6 +61,10 @@ struct TodayView: View {
         .sheet(isPresented: $editingTopics) {
             EditTopicsView(topics: home.topics, tabs: home.tabs.categories)
         }
+        // A tapped notification opens its story, which this sheet would hold back.
+        .onChange(of: notifications.openTarget) { _, target in
+            if target != nil { editingTopics = false }
+        }
         // After each load of Today, when the tabs arrive, and when the picks change.
         .onChange(of: TopicsKey(loads: home.today.loads, tabs: home.tabs.categories, picked: home.topics.picked), initial: true) { _, key in
             home.topics.update(todayLoads: key.loads, tabs: key.tabs)

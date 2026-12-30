@@ -61,7 +61,10 @@ struct StoryRow: View {
         Text(article.sourceName)
             .fontWeight(.medium)
         if let publishedAt = article.publishedAt {
-            Text(RelativeTimeText.format(publishedAt))
+            // Stays true while the app sits open, like Today's header.
+            TimelineView(.everyMinute) { _ in
+                Text(RelativeTimeText.format(publishedAt))
+            }
         }
         if isNew { NewMark() }
     }

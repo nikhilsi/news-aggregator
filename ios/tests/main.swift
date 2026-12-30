@@ -248,6 +248,26 @@ await test("a server without a feed yet is asked again, and never empties a list
     check(home.today.articles.count == 10 && home.message == "Failed to process server response", "the list stays")
 }
 
+await test("a server that stays without a feed shows an error, and coming back tries again") {
+    let (api, home, _, _) = fresh()
+    api.answer = { _ in FakeAPI.list([], complete: false) }
+    await home.cameToFront()
+    check(home.today.error != nil && home.today.loads == 0, "an error with Retry, not an empty list")
+    api.answer = { FakeAPI.page($0) }
+    await home.cameToFront()
+    check(home.today.articles.count == 10 && home.today.error == nil, "then the stories")
+}
+
+await test("Today without an edition starts at the top on a new visit") {
+    let (api, home, clock, _) = fresh()
+    api.answer = { _ in FakeAPI.list([FakeAPI.story("a")]) }
+    await home.cameToFront()
+    let list = home.today.listId
+    clock.pass(minutes: 45)
+    await home.cameToFront()
+    check(home.today.loads == 2 && home.today.listId != list, "a new list")
+}
+
 await test("Today reloads on a new visit or when its edition is over an hour old, not before") {
     let (api, home, clock, _) = fresh()
     await home.cameToFront()

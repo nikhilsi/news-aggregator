@@ -90,7 +90,7 @@ final class HomeModel {
         let isOld = since.map { now().timeIntervalSince($0) > Self.editionInterval } ?? true
         guard isOld || visitSinceToday || today.error != nil else { return }
         let loads = today.loads
-        await today.refresh()
+        await today.refresh(fromTheTop: visitSinceToday)
         if today.loads != loads { visitSinceToday = false }
     }
 }

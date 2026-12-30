@@ -55,6 +55,8 @@ final class ArticleService {
                     // The server has no feed yet, right after a start.
                     try await Task.sleep(for: partialWait)
                     answer = try await first(refresh: false)
+                    // Still none: an error with Retry. An empty list would count as loaded.
+                    if answer.complete == false { throw APIError.notReady }
                 }
                 try Task.checkCancellation()
                 show(answer)
