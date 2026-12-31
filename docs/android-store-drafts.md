@@ -17,7 +17,7 @@
 |-|-|
 | Collects or shares data | Yes, collects. Shares nothing: Google delivers alerts and counts use for us, as a service provider |
 | Device or other IDs | Yes: the Firebase installation ID and the Analytics app ID. For app functions (alerts) and analytics |
-| App interactions | Yes: openings and time in the app, for analytics |
+| App interactions | Yes: openings, time in the app, and from 2.3.0 the tabs and stories opened (topic and outlet, never the headline), for analytics |
 | Approximate location | Yes: the country and city Analytics works out from the internet address, for analytics |
 | In-app search history, web browsing history | Not kept: they reach the server to answer the request, and its logs leave them out. Read Google's definition at the form |
 | Encrypted on the way | Yes |

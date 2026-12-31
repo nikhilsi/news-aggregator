@@ -62,3 +62,4 @@ logs/
 
 # Firebase (docs/android-spec.md 4.2): the values stay out of this public repo
 google-services.json
+GoogleService-Info.plist

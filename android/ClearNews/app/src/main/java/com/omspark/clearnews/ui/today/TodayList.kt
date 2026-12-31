@@ -23,7 +23,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,9 +40,12 @@ import com.omspark.clearnews.feed.TopicSection
 import com.omspark.clearnews.feed.isNew
 import com.omspark.clearnews.model.Article
 import com.omspark.clearnews.model.ReaderTarget
+import com.omspark.clearnews.model.StoryPlace
+import com.omspark.clearnews.model.TODAY
 import com.omspark.clearnews.theme.LocalNewsColors
 import com.omspark.clearnews.ui.common.rememberNow
 import com.omspark.clearnews.ui.story.StoryRow
+import kotlinx.coroutines.flow.filterNotNull
 import java.time.Instant
 import java.util.Date
 
@@ -60,15 +66,32 @@ fun TodayList(
     onOpen: (ReaderTarget) -> Unit,
     onSeeAll: (String) -> Unit,
     onEditTopics: () -> Unit,
+    onCaughtUp: () -> Unit,
     /** The one-time offer of the morning edition. */
     offer: @Composable (Modifier) -> Unit,
 ) {
     val now by rememberNow()
+    val currentOnCaughtUp by rememberUpdatedState(onCaughtUp)
     val column = Modifier
         .widthIn(max = READING_WIDTH)
         .fillMaxWidth()
+    val list = rememberLazyListState()
+    val finishLine = stories.size + 1
+    // Again with each new edition, so a return visit counts too.
+    LaunchedEffect(briefAt, finishLine) {
+        var first = true
+        snapshotFlow { list.layoutInfo.visibleItemsInfo.lastOrNull()?.let { it.index >= finishLine } }
+            .filterNotNull()
+            .collect { reached ->
+                // There from the start, in a list that is scrolled down: the last visit left it there, not this
+                // reader. It counts once they have been away from it.
+                val leftThere = first && reached && list.canScrollBackward
+                first = false
+                if (reached && !leftThere) currentOnCaughtUp()
+            }
+    }
     LazyColumn(
-        state = rememberLazyListState(),
+        state = list,
         horizontalAlignment = Alignment.CenterHorizontally,
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         modifier = Modifier
@@ -80,7 +103,8 @@ fun TodayList(
         itemsIndexed(stories, key = { index, story -> "$index ${story.url}" }) { index, story ->
             Column(column) {
                 HorizontalDivider()
-                StoryRow(story, now, onOpen, number = index + 1, isNew = isNew(story.publishedAt, newSince))
+                val place = StoryPlace(StoryPlace.TODAY_LIST, story.mainTopic, index + 1, TODAY)
+                StoryRow(story, now, onOpen, place, number = index + 1, isNew = isNew(story.publishedAt, newSince))
             }
         }
         item(key = "end") { CaughtUp(briefAt, now, column) }

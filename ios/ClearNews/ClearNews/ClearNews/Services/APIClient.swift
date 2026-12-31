@@ -8,6 +8,10 @@ enum APIError: LocalizedError {
     /// The server has no stories yet, right after a start.
     case notReady
 
+    var isTimeout: Bool {
+        if case .networkError(let error) = self { (error as NSError).code == NSURLErrorTimedOut } else { false }
+    }
+
     var errorDescription: String? {
         switch self {
         case .invalidURL:

@@ -31,18 +31,23 @@ struct ArticleListView: View {
         }
     }
 
+    private func place(of article: Article, at index: Int) -> StoryPlace {
+        StoryPlace(home.search.isEmpty ? .tab : .search, topic: article.mainTopic, position: index + 1, tab: home.category)
+    }
+
     private var articleList: some View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 16) {
-                ForEach(list.articles) { article in
+                ForEach(Array(list.articles.enumerated()), id: \.element.id) { index, article in
                     ArticleCardView(article: article, isNew: home.visits.isNew(article))
                         .onTapGesture {
                             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            onOpen(ReaderTarget(article))
+                            onOpen(ReaderTarget(article, place(of: article, at: index)))
                         }
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.isButton)
                         .accessibilityHint("Opens reader view")
+                        .accessibilityIdentifier("story")
                 }
 
                 if list.loadMoreFailed {

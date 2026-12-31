@@ -1,8 +1,1 @@
-You can now add topics below the top stories. You choose the topics and their order.
-
-Stories published since your last visit now have a "New" mark.
-
-This version also fixes three problems:
-• Some tabs stopped at 20 stories.
-• The tabs stayed hidden after you opened the app offline.
-• A failed refresh replaced your stories with an error message.
+The app now counts how it is used, with Google Analytics. The counts show us how to get you caught up in fewer taps. They don't include the headlines you read or what you search for.

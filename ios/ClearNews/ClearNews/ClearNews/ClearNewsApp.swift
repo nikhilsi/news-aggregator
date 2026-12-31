@@ -5,10 +5,11 @@ struct ClearNewsApp: App {
     /// Receives the push token and taps on notifications (#435).
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
-    @State private var home = HomeModel()
+    @State private var home = HomeModel(count: GoogleAnalytics.send)
     @State private var appSettings = AppSettings()
 
     init() {
+        GoogleAnalytics.start()
         // Larger URL cache so AsyncImage keeps images in memory (reduces flicker on scroll-back)
         URLCache.shared = URLCache(
             memoryCapacity: 100_000_000,  // 100 MB in-memory

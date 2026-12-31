@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -65,6 +65,7 @@ import com.omspark.clearnews.feed.More
 import com.omspark.clearnews.feed.TopicSections
 import com.omspark.clearnews.feed.isNew
 import com.omspark.clearnews.model.ReaderTarget
+import com.omspark.clearnews.model.StoryPlace
 import com.omspark.clearnews.model.asTarget
 import com.omspark.clearnews.ui.alerts.MorningOffer
 import com.omspark.clearnews.ui.common.EmptyContent
@@ -157,7 +158,9 @@ fun HomeScreen(
                             val sections = remember(feed.stories, topics, tabs, lists) {
                                 if (tabs.isEmpty()) null else TopicSections.sections(feed.stories, topics, tabs, lists)
                             }
-                            TodayList(feed.stories, briefAt, sections, newSince, onOpen, home::selectTab, onEditTopics) {
+                            // Again with each load, so a return visit counts too.
+                            LaunchedEffect(feed.loadedAt) { home.counts.today() }
+                            TodayList(feed.stories, briefAt, sections, newSince, onOpen, home::selectTab, onEditTopics, home.counts::caughtUp) {
                                 MorningOffer(home.alerts, it)
                             }
                         } else {
@@ -241,14 +244,15 @@ private fun StoryGrid(feed: FeedState, loader: FeedLoader, newSince: Instant?, o
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        items(stories, key = { it.url }) { article ->
+        val from = if (feed.search.isEmpty()) StoryPlace.TAB else StoryPlace.SEARCH
+        itemsIndexed(stories, key = { _, story -> story.url }) { index, article ->
             ArticleCard(
                 article = article,
                 now = now,
                 isNew = isNew(article.publishedAt, newSince),
                 onClick = {
                     haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                    onOpen(article.asTarget())
+                    onOpen(article.asTarget(StoryPlace(from, article.mainTopic, index + 1, feed.tab)))
                 },
             )
         }

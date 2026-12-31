@@ -7,8 +7,8 @@
 | | Since | How |
 |-|-|-|
 | Website | Dec 31, 2026 (3.11.0) | Google's script, started by `web/src/lib/analytics.ts` |
-| Android | 2.2.0 has Google's automatic counts only | The six counts come next |
-| iPhone | Nothing yet | The six counts come next |
+| Android | 2.3.0. Version 2.2.0 has Google's automatic counts only | Firebase Analytics: `Counts.kt` counts, `Counting.kt` sends |
+| iPhone | 2.3 (build 8). Earlier versions count nothing | Firebase Analytics 13.3.0, the build without the advertising parts: `Counts.swift` counts, `GoogleAnalytics.swift` sends |
 
 All of it goes to one Google Analytics property, `clearnews-963db` (login nikhil@omspark.com). The website's stream is `G-E4EFWLZB1L`.
 
@@ -25,10 +25,10 @@ The names are the same on the website and in the apps.
 | `caught_up` | "You're all caught up" comes on the screen. Once a visit | `taps`, `stories_opened`, `seconds` |
 | `tab_open` | Another tab is chosen, or "See all" | `tab` |
 
-- **A visit** ends after 30 minutes away, as for the "New" marks. A reload stays in the same visit.
+- **A visit** ends after 30 minutes away, as for the "New" marks. A reload, or closing and opening the app, stays in the same visit.
 - **`caught_up`** needs the reader to get to the line. Coming back to a page that was left at the end doesn't count.
-- **`opened_from`**: `today`, `coverage` (another outlet's headline under "Covered by"), `topics` (the sections under Today), `tab`, `search`, or `link` (a shared story).
-- **`outlet`**: the outlet's name. For a shared story it is the site, like `npr.org`.
+- **`opened_from`**: `today`, `coverage` (another outlet's headline under "Covered by"), `topics` (the sections under Today), `tab`, `search`, `link` (a shared story, on the website) or `alert` (a tapped notification, in the apps).
+- **`outlet`**: the outlet's name. For a shared story or an alert that names none, it is the site, like `npr.org`.
 - **`topic`**: the story's main topic from the server, or its tab when it has none.
 - **`position`**: the story's place in its list, from 1.
 - **`tab`**: the tab's id. The first tab is `today`.
@@ -46,7 +46,7 @@ On a phone that is locked in the middle of a story, `story_close` may never come
 
 - A story's headline or address. The page address is sent without what follows the `?`.
 - The words of a search.
-- Anything from a device whose time zone is in Europe, where a site or an app has to ask first. The website also counts nothing on UTC, which says nothing about the place and is where most robots run. The lists: `analytics.ts`, and Android's `Counting.kt`, which doesn't have the French overseas regions or UTC yet.
+- Anything from a device whose time zone is in Europe, where a site or an app has to ask first. UTC counts as Europe: it says nothing about the place, and most robots run on it. The same list is in `analytics.ts`, `Counting.kt` and `GoogleAnalytics.swift`. Change all three.
 - Anything for ads. Google signals and ad personalization are off.
 
 The feed doesn't learn from any of this (#414). The privacy page says all of the above. Change it together with the counts.
@@ -57,11 +57,29 @@ The feed doesn't learn from any of this (#414). The privacy page says all of the
 - Enhanced measurement is off for the website. Its scroll and click counts would add noise, and its click count sends the article's address.
 - Google keeps single events for 2 months.
 
+## The apps' settings files
+
+The apps get their Google settings from files that aren't in this public repo: `android/ClearNews/app/google-services.json` and `ios/ClearNews/ClearNews/ClearNews/GoogleService-Info.plist`. The copies are in `~/.secrets/firebase/`. Without them the apps build and run, and count nothing. The upload script and `bundleRelease` stop when the file is missing. Test builds never send anything to Google.
+
 ## Checking it
+
+**Website**
 
 ```
 cd web && NEXT_PUBLIC_API_URL=/api/v1 npx next build
 cd ../worker && scripts/dev.sh start && node scripts/count-walk.mjs; scripts/dev.sh stop
 ```
 
-It walks the site like a reader on a phone and prints each count. Nothing reaches Google. Run it after any change to the counts, Today, the tabs or the reader.
+It walks the site like a reader on a phone and prints each count. Nothing reaches Google.
+
+**Android**
+
+- The rules: `./gradlew testDebugUnitTest` (`CountsTest`).
+- The screens: `android/scripts/ui-tests.sh CountsWalkTest` on the emulator.
+
+**iPhone**
+
+- The rules: `ios/tests/run.sh`.
+- The screens: `ios/tests/walk.sh` on a simulator, with the live stories.
+
+Run them after any change to the counts, Today, the tabs or the reader. To see what a release build really sends: on Android `adb shell setprop log.tag.FA-SVC VERBOSE`, on the iPhone the launch argument `-FIRAnalyticsDebugEnabled`. Both write each count to the log. That visit does reach Google.

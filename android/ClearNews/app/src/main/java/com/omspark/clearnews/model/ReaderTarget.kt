@@ -1,5 +1,6 @@
 package com.omspark.clearnews.model
 
+import kotlinx.serialization.Serializable
 import java.time.Instant
 
 /**
@@ -12,8 +13,30 @@ data class ReaderTarget(
     val outlet: String? = null,
     val imageUrl: String? = null,
     val publishedAt: Instant? = null,
+    val place: StoryPlace = StoryPlace(StoryPlace.ALERT),
 )
 
-fun Article.asTarget() = ReaderTarget(url, title, sourceName, imageUrl, publishedAt)
+/** Where a story was opened from, for the counts (docs/analytics.md). */
+@Serializable
+data class StoryPlace(
+    val openedFrom: String,
+    val topic: String? = null,
+    /** Its place in the list, from 1. */
+    val position: Int? = null,
+    val tab: String? = null,
+) {
+    companion object {
+        const val TODAY_LIST = "today"
+        const val COVERAGE = "coverage"
+        const val TOPICS = "topics"
+        const val TAB = "tab"
+        const val SEARCH = "search"
+        const val ALERT = "alert"
+    }
+}
 
-fun Coverage.asTarget() = ReaderTarget(url, title, sourceName)
+fun Article.asTarget(place: StoryPlace) = ReaderTarget(url, title, sourceName, imageUrl, publishedAt, place)
+
+/** Another outlet's headline, under a story at [place]. */
+fun Coverage.asTarget(place: StoryPlace) =
+    ReaderTarget(url, title, sourceName, place = place.copy(openedFrom = StoryPlace.COVERAGE))

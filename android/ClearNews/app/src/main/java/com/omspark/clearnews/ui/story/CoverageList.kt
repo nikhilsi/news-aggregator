@@ -40,12 +40,13 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.omspark.clearnews.model.Article
 import com.omspark.clearnews.model.ReaderTarget
+import com.omspark.clearnews.model.StoryPlace
 import com.omspark.clearnews.model.asTarget
 import com.omspark.clearnews.theme.LocalNewsColors
 
 /** "Covered by N outlets": opens to each other outlet's own headline, and each opens in the reader. */
 @Composable
-fun CoverageList(article: Article, onOpen: (ReaderTarget) -> Unit) {
+fun CoverageList(article: Article, place: StoryPlace, onOpen: (ReaderTarget) -> Unit) {
     val others = article.coverage.orEmpty()
     if (others.isEmpty()) return
     var open by rememberSaveable(article.url) { mutableStateOf(false) }
@@ -109,7 +110,7 @@ fun CoverageList(article: Article, onOpen: (ReaderTarget) -> Unit) {
                         contentAlignment = Alignment.CenterStart,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(role = Role.Button, onClickLabel = "Open in reader view") { onOpen(other.asTarget()) }
+                            .clickable(role = Role.Button, onClickLabel = "Open in reader view") { onOpen(other.asTarget(place)) }
                             .heightIn(min = 48.dp)
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                     ) {

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ReaderView: View {
     let target: ReaderTarget
+    let counts: Counts
     @Environment(\.dismiss) private var dismiss
     @Environment(AppSettings.self) private var settings
 
@@ -9,6 +10,16 @@ struct ReaderView: View {
     @State private var isLoading = true
     @State private var error: String?
     @State private var webViewHeight: CGFloat = 300
+    @State private var story: Counts.Story?
+    @State private var seen = Seen()
+
+    /// How far down the reader got. Not observed: scrolling redraws nothing.
+    private final class Seen {
+        var viewport: CGFloat = 0
+        var deepest: CGFloat = 0
+        var height: CGFloat = 0
+        var share: Double { height > 0 ? min(1, deepest / height) : 0 }
+    }
 
     /// The photo above the title holds this height while it loads, so the text never moves when it arrives.
     private static let heroHeight: CGFloat = 230
@@ -34,7 +45,10 @@ struct ReaderView: View {
                     }
                     .padding()
                 }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("reader")) } action: { look(at: $0) }
             }
+            .coordinateSpace(.named("reader"))
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { seen.viewport = $0 }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -70,6 +84,19 @@ struct ReaderView: View {
         .task {
             await loadContent()
         }
+        .onAppear {
+            if story == nil { story = counts.story(target) }
+        }
+        .onDisappear {
+            story?.closed(share: seen.share, readMinutes: readerContent?.estimatedReadTime ?? 0)
+        }
+    }
+
+    /// Once the text is there: the lowest point that has been on screen, and the full length.
+    private func look(at page: CGRect) {
+        guard readerContent?.isOk == true else { return }
+        seen.deepest = max(seen.deepest, seen.viewport - page.minY)
+        seen.height = page.height
     }
 
     // MARK: - Subviews
@@ -241,8 +268,11 @@ struct ReaderView: View {
                 "/articles/reader",
                 queryItems: [URLQueryItem(name: "url", value: target.url)]
             )
+            if let content = readerContent, !content.isOk { story?.failed(content.reason ?? "unknown") }
         } catch {
             self.error = error.localizedDescription
+            // Closing the reader cancels the request. That is not a story that failed.
+            if !Task.isCancelled { story?.failed((error as? APIError)?.isTimeout == true ? "timeout" : "network") }
         }
 
         isLoading = false

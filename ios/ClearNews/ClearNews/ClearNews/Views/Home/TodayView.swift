@@ -30,11 +30,16 @@ struct TodayView: View {
                 // By position: the brief is ordered. The id resets a row (its open outlet list)
                 // when another story moves into its place.
                 ForEach(Array(articles.enumerated()), id: \.offset) { index, article in
-                    StoryRow(number: index + 1, article: article, isNew: home.visits.isNew(article), onOpen: onOpen)
+                    let place = StoryPlace(.today, topic: article.mainTopic, position: index + 1, tab: Category.today)
+                    StoryRow(number: index + 1, article: article, place: place, isNew: home.visits.isNew(article), onOpen: onOpen)
                         .id(article.url)
                     Divider()
                 }
                 caughtUp
+                    // Only when it comes on screen: a list that was left at the end says nothing until it is scrolled.
+                    .onGeometryChange(for: Bool.self) { Self.isOnScreen($0) } action: { onScreen in
+                        if onScreen, home.isToday { home.counts.caughtUp() }
+                    }
                 if !notifications.offerDone && !notifications.isOn {
                     morningOffer
                 }
@@ -45,7 +50,7 @@ struct TodayView: View {
                         ),
                         isNew: home.visits.isNew,
                         onOpen: onOpen,
-                        onSeeAll: { id in Task { await home.show(category: id) } },
+                        onSeeAll: { id in Task { await home.choose(tab: id) } },
                         onEdit: { editingTopics = true }
                     )
                 }
@@ -69,6 +74,12 @@ struct TodayView: View {
         .onChange(of: TopicsKey(loads: home.today.loads, tabs: home.tabs.categories, picked: home.topics.picked), initial: true) { _, key in
             home.topics.update(todayLoads: key.loads, tabs: key.tabs)
         }
+    }
+
+    /// Whether the words are in the part of the list that shows, above the bar at the bottom.
+    private nonisolated static func isOnScreen(_ line: GeometryProxy) -> Bool {
+        guard let visible = line.bounds(of: .scrollView) else { return false }
+        return visible.maxY - line.safeAreaInsets.bottom > line.size.height / 2
     }
 
     private var header: some View {
@@ -159,6 +170,7 @@ struct TodayView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 28)
             .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("caughtUp")
         }
     }
 }

@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.omspark.clearnews.model.Article
 import com.omspark.clearnews.model.ReaderTarget
+import com.omspark.clearnews.model.StoryPlace
 import com.omspark.clearnews.model.asTarget
 import com.omspark.clearnews.util.relativeTime
 import java.time.Instant
@@ -44,6 +45,8 @@ fun StoryRow(
     article: Article,
     now: Instant,
     onOpen: (ReaderTarget) -> Unit,
+    /** Where the row is, for the counts. */
+    place: StoryPlace,
     modifier: Modifier = Modifier,
     number: Int? = null,
     isNew: Boolean = false,
@@ -52,7 +55,7 @@ fun StoryRow(
     val haptics = LocalHapticFeedback.current
     fun open() {
         haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-        onOpen(article.asTarget())
+        onOpen(article.asTarget(place))
     }
     Row(
         modifier = modifier
@@ -99,7 +102,7 @@ fun StoryRow(
                 }
                 BalanceMarks(article)
             }
-            CoverageList(article, onOpen)
+            CoverageList(article, place, onOpen)
         }
         if (photo && article.imageUrl != null) Thumb(article.imageUrl, onClick = ::open)
     }

@@ -73,6 +73,7 @@ struct BalanceMarks: View {
 /// "Covered by N outlets": opens to each other outlet's own headline, each readable in the reader.
 struct CoverageList: View {
     let article: Article
+    let place: StoryPlace
     var onOpen: (ReaderTarget) -> Void
     @State private var expanded = false
 
@@ -112,7 +113,7 @@ struct CoverageList: View {
                         // By position: one story can list the same URL under two outlets.
                         ForEach(Array(others.enumerated()), id: \.offset) { _, other in
                             Button {
-                                onOpen(ReaderTarget(other))
+                                onOpen(ReaderTarget(other, place))
                             } label: {
                                 Text(Self.line(other))
                                     .font(.subheadline)

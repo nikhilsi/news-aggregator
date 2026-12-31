@@ -27,6 +27,7 @@ class HomeViewModel(application: Application, private val saved: SavedStateHandl
     val sections = TopicSections(app.api, viewModelScope, feed, topics)
     val visits = Visits(app.visits, app.now)
     val alerts = app.alerts
+    val counts = app.counts
 
     /** An alert was tapped: Today, with [story] open over it if the alert had one. */
     data class Tap(val story: ReaderTarget?)
@@ -37,7 +38,7 @@ class HomeViewModel(application: Application, private val saved: SavedStateHandl
 
     /** Only the address counts. Any app can start this one with made-up words, and only web addresses open. */
     fun alertTapped(url: String?) {
-        goToToday()
+        showToday()
         val scheme = url?.substringBefore("://", "")?.lowercase()
         _tapped.value = Tap(if (scheme == "https" || scheme == "http") ReaderTarget(url) else null)
     }
@@ -66,6 +67,7 @@ class HomeViewModel(application: Application, private val saved: SavedStateHandl
     fun onShown() {
         alerts.look()
         val newVisit = visits.arrive()
+        counts.shown(newVisit)
         if (shownBefore) feed.comeBack(newVisit) else if (newVisit) feed.startAtTheTop()
         shownBefore = true
         onScreen?.cancel()
@@ -80,9 +82,13 @@ class HomeViewModel(application: Application, private val saved: SavedStateHandl
     fun onHidden() {
         onScreen?.cancel()
         visits.stillHere()
+        counts.hidden()
     }
 
-    fun selectTab(tab: String) = show(tab, feed.state.value.search)
+    fun selectTab(tab: String) {
+        if (tab != feed.state.value.tab) counts.tab(tab)
+        show(tab, feed.state.value.search)
+    }
 
     fun typeSearch(text: String) {
         _searchText.value = text
@@ -101,6 +107,11 @@ class HomeViewModel(application: Application, private val saved: SavedStateHandl
 
     /** Back from another tab or a search. */
     fun goToToday() {
+        if (feed.state.value.tab != TODAY) counts.tab(TODAY)
+        showToday()
+    }
+
+    private fun showToday() {
         typing?.cancel()
         _searchText.value = ""
         show(TODAY, "")

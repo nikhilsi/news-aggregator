@@ -8,8 +8,8 @@ class CountingTest {
     fun `nothing is counted in Europe`() {
         val zones = listOf(
             "Europe/Paris", "Europe/London", "Europe/Zurich", "Atlantic/Canary", "Atlantic/Reykjavik", "Asia/Nicosia",
-            "America/Los_Angeles", "Asia/Kolkata", "Atlantic/Bermuda", "Africa/Cairo", "UTC",
+            "America/Martinique", "UTC", "America/Los_Angeles", "Asia/Kolkata", "Atlantic/Bermuda", "Africa/Cairo",
         )
-        assertEquals(zones.take(6), zones.filter(::inEurope))
+        assertEquals(zones.take(8), zones.filter(::inEurope))
     }
 }

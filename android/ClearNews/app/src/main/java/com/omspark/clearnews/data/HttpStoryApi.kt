@@ -112,7 +112,7 @@ class HttpStoryApi(
                         when {
                             e is UnknownHostException || e is NoRouteToHostException || e.isUnreachable() ->
                                 "No internet connection"
-                            e is InterruptedIOException -> "Request timed out"
+                            e is InterruptedIOException -> StoryApiException.TIMED_OUT
                             else -> "Network error: ${e.message}"
                         },
                     ),

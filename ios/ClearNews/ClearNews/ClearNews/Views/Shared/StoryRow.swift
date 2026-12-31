@@ -5,6 +5,8 @@ struct StoryRow: View {
     /// Its place in Today. The sections have none.
     var number: Int?
     let article: Article
+    /// Where the row is, for the counts.
+    let place: StoryPlace
     var isNew = false
     var photo = true
     var onOpen: (ReaderTarget) -> Void
@@ -45,8 +47,9 @@ struct StoryRow: View {
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint("Opens reader view")
+                .accessibilityIdentifier("story")
 
-                CoverageList(article: article, onOpen: onOpen)
+                CoverageList(article: article, place: place, onOpen: onOpen)
             }
 
             if photo, let imageUrl = article.imageUrl, let url = URL(string: imageUrl) {
@@ -71,6 +74,6 @@ struct StoryRow: View {
 
     private func open() {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        onOpen(ReaderTarget(article))
+        onOpen(ReaderTarget(article, place))
     }
 }

@@ -247,6 +247,8 @@ Done Dec 30, 2026. The Firebase project (Analytics on, 11.4), two Android apps i
 
 ### 11.4 Counting use (Nikhil, Dec 30, 2026)
 
+**From 2.3.0 the app also sends six counts of its own (Nikhil, Dec 31, 2026): [analytics.md](analytics.md).** This is what 2.2.0 does:
+
 The Android app has Google Analytics, through the same Firebase project. Only its automatic counts: installs, openings, time in the app, app version, phone type, country, and alerts received or tapped. Not which stories or searches. The advertising ID and everything for ads are off, and the ad permissions are taken out of the app. The test copy counts nothing. Neither does a phone whose time zone is in Europe, where an app has to ask first (`Counting.kt`). Google deletes events after 2 months and a copy's number 14 months after its last use (Analytics, Data retention). Google signals is off. The privacy page, the store text and the data safety form say so.
 
 ## 12. Look and access

@@ -12,6 +12,6 @@ ClearNews is free. It has no ads. You don't need an account.
 
 The headlines, stories and photos belong to their publishers. Every story links to the original.
 
-The app uses Google Analytics to count how many people use it. Google Analytics doesn't learn what you read or search for. You can read the privacy policy at getclearnews.com/privacy.
+The app uses Google Analytics to count how people use it. Google Analytics doesn't learn the headlines you read or what you search for. You can read the privacy policy at getclearnews.com/privacy.
 
 Do you have a question or a problem? Write to support@getclearnews.com.

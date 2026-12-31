@@ -1,1 +1,1 @@
-First release on Google Play.
+The app now counts how it is used, with Google Analytics. The counts show us how to get you caught up in fewer taps. They don't include the headlines you read or what you search for.

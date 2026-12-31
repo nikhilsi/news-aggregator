@@ -13,4 +13,8 @@ interface StoryApi {
     suspend fun reader(url: String): ReaderContent
 }
 
-class StoryApiException(override val message: String) : Exception(message)
+class StoryApiException(override val message: String) : Exception(message) {
+    companion object {
+        const val TIMED_OUT = "Request timed out"
+    }
+}

@@ -33,6 +33,9 @@ object TestApp {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
+    /** What the app counted since it was opened. */
+    var counts = FakeCounts()
+
     /** The app's time. A test can move it while the app is open. */
     var time: Instant = NOON
 
@@ -57,6 +60,8 @@ object TestApp {
         app.visits.base = null
         // Never the real Firebase, whatever this build holds.
         app.alerts = alerts.make(scope) { time }
+        counts = FakeCounts()
+        app.counts = counts.make { time }
         return ActivityScenario.launch(intent)
     }
 }

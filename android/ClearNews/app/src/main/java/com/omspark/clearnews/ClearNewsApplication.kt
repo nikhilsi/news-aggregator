@@ -30,7 +30,9 @@ class ClearNewsApplication : Application(), SingletonImageLoader.Factory {
     var api: StoryApi = server
     var now: () -> Instant = Instant::now
     val settings by lazy { AppSettings(this) }
-    val visits: VisitStore by lazy { PhoneVisits(this) }
+    private val phoneVisits by lazy { PhoneVisits(this) }
+    val visits: VisitStore get() = phoneVisits
+    var counts: Counts by lazyVar { Counts(GoogleCounts(this), phoneVisits) { now() } }
 
     /** The calls that keep the server and Firebase in step with the switches outlive any screen. */
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)

@@ -9,6 +9,6 @@ OUT="$IOS/build/tests"
 mkdir -p "$OUT"
 swiftc -swift-version 5 -default-isolation MainActor -o "$OUT/tests" \
   "$APP"/Models/*.swift "$APP"/Utilities/Constants.swift \
-  "$APP"/Services/{APIClient,StoryAPI,ArticleService,CategoryService,TopicSections,Visits,HomeModel}.swift \
+  "$APP"/Services/{APIClient,StoryAPI,ArticleService,CategoryService,TopicSections,Visits,Counts,HomeModel}.swift \
   "$IOS"/tests/main.swift
 "$OUT/tests"

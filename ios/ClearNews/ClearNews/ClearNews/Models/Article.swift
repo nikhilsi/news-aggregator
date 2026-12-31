@@ -21,6 +21,9 @@ struct Article: Codable, Identifiable, Hashable {
     /// A story mainly about US politics: the ones that get the Fox News and NPR News marks.
     var isUSPolitics: Bool { topics?.first == "us_politics" }
 
+    /// The main topic, or the tab when the server hasn't labeled it. For the counts.
+    var mainTopic: String { topics?.first ?? category }
+
     private enum CodingKeys: String, CodingKey {
         case title, summary, url, imageUrl, sourceId, sourceName, sourceType, category, sentiment, publishedAt, topics, coverage
     }

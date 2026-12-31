@@ -47,6 +47,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -104,7 +105,7 @@ fun ReaderScreen(settings: AppSettings, onBack: () -> Unit, reader: ReaderViewMo
         val html = answer?.takeIf { it.isOk }?.contentHtml?.takeIf { it.isNotBlank() }
         if (html != null && talkBack) {
             val fontScale by settings.readerFontScale.collectAsStateWithLifecycle()
-            Shell(header, photo, below) { SpokenStory(html, fontScale) }
+            Shell(header, photo, below, onSeen = { reader.seen = it }) { SpokenStory(html, fontScale) }
         } else if (html != null && crashes < 2 && pages < MOST_PAGES && canShowPages) {
             Page(
                 reader, header, html, photo, settings,
@@ -209,6 +210,7 @@ private fun Page(
                 photo = reader::photoBytes,
                 place = { place },
                 onPlace = { place = it },
+                onSeen = { reader.seen = it },
                 onShown = {
                     shown = it
                     everShown = everShown || it
@@ -235,9 +237,27 @@ private fun Color.css(): String = "#%06x".format(toArgb() and 0xFFFFFF)
 
 /** The photo, the headline and the source line, laid out as the page lays them out, with [body] below. */
 @Composable
-private fun Shell(header: ReaderHeader, photo: ReaderPhoto, modifier: Modifier, body: @Composable ColumnScope.() -> Unit) {
+private fun Shell(
+    header: ReaderHeader,
+    photo: ReaderPhoto,
+    modifier: Modifier,
+    /** The lowest point that has been on screen, as a share of the whole. */
+    onSeen: ((Float) -> Unit)? = null,
+    body: @Composable ColumnScope.() -> Unit,
+) {
+    val scroll = rememberScrollState()
+    if (onSeen != null) {
+        LaunchedEffect(scroll) {
+            var deepest = 0
+            snapshotFlow { scroll.value + scroll.viewportSize to scroll.maxValue }.collect { (bottom, below) ->
+                deepest = maxOf(deepest, bottom)
+                // Before it is laid out the room below is endless.
+                if (below != Int.MAX_VALUE) onSeen((deepest.toFloat() / (below + scroll.viewportSize)).coerceAtMost(1f))
+            }
+        }
+    }
     Column(
-        modifier = modifier.verticalScroll(rememberScrollState()),
+        modifier = modifier.verticalScroll(scroll),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(

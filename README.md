@@ -19,7 +19,7 @@ Every major news source is drowning in ads, clickbait, and political rage. Clear
 - Two-tier sorting in Latest: a varied top section (a mix of sources and categories), then newest first
 - Keyword search, infinite scroll, dark mode
 - Feeds refresh every minute in the background; pages and the apps read stored results, so they load in milliseconds
-- No accounts and no ads. The website and the Android app count how they are used (Google Analytics, no headlines and no searches); the iPhone app counts nothing. With notifications on, the apps send an address for them, a time and a time zone
+- No accounts and no ads. The website and the apps count how they are used (Google Analytics, no headlines and no searches): [docs/analytics.md](docs/analytics.md). With notifications on, the apps send an address for them, a time and a time zone
 
 ## Download
 
@@ -36,7 +36,7 @@ Every major news source is drowning in ads, clickbait, and political rage. Clear
 | API and feed refresh | TypeScript / Hono on a Cloudflare Worker, Cron Trigger, Durable Object |
 | Storage | Workers KV |
 | Web | Next.js 16 (React 19) static export / Tailwind CSS v4 |
-| iOS | SwiftUI (zero external packages) |
+| iOS | SwiftUI (one outside package: Google Analytics) |
 | Android | Kotlin / Jetpack Compose / Material 3 |
 | Hosting | Cloudflare Workers |
 

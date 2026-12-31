@@ -10,6 +10,7 @@ final class HomeModel {
     let tabs: CategoryService
     let topics: TopicSections
     let visits: Visits
+    let counts: Counts
 
     private(set) var category = Category.today
     /// The search that was sent, not what is being typed.
@@ -26,7 +27,10 @@ final class HomeModel {
     static let editionInterval: TimeInterval = 60 * 60
 
     /// The tests pass their own server, store and clock.
-    init(api: StoryAPI? = nil, store: UserDefaults = .standard, now: @escaping () -> Date = Date.init, partialWait: Duration = .seconds(3)) {
+    init(
+        api: StoryAPI? = nil, store: UserDefaults = .standard, now: @escaping () -> Date = Date.init,
+        partialWait: Duration = .seconds(3), count: @escaping Counts.Send = { _, _ in }
+    ) {
         let api = api ?? APIClient.shared
         self.now = now
         today = ArticleService(api: api, now: now, partialWait: partialWait)
@@ -34,6 +38,7 @@ final class HomeModel {
         tabs = CategoryService(api: api)
         topics = TopicSections(api: api, store: store)
         visits = Visits(store: store, now: now)
+        counts = Counts(store: store, now: now, send: count)
     }
 
     var isToday: Bool { category == Category.today && search.isEmpty }
@@ -49,6 +54,12 @@ final class HomeModel {
         } else {
             await other.open(category: category, search: search)
         }
+    }
+
+    /// The reader chose a tab, in the row of tabs or with "See all".
+    func choose(tab: String, search: String = "") async {
+        if tab != category { counts.tab(tab) }
+        await show(category: tab, search: search)
     }
 
     func retry() async {
@@ -70,6 +81,7 @@ final class HomeModel {
     /// The app came to the front. The first time everything loads; after that, only what is old does, and quietly.
     func cameToFront() async {
         let newVisit = visits.arrive()
+        counts.shown(newVisit: newVisit)
         tabs.fetchIfMissing()
         guard started else {
             started = true
@@ -82,6 +94,11 @@ final class HomeModel {
         } else if newVisit, !other.isLoading, !other.isRefreshing {
             await other.refresh(fromTheTop: true)
         }
+    }
+
+    func wentAway() {
+        visits.stillHere()
+        counts.hidden()
     }
 
     private func refreshTodayIfOld() async {

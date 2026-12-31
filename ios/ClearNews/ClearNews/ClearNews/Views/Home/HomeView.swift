@@ -1,5 +1,11 @@
 import SwiftUI
 
+/// Whether the reader sees Today's edition, and which load of it.
+private struct TodayOnScreen: Equatable {
+    let shows: Bool
+    let loads: Int
+}
+
 struct HomeView: View {
     let home: HomeModel
     @Environment(\.scenePhase) private var scenePhase
@@ -17,7 +23,7 @@ struct HomeView: View {
                 // Category pills — only show once loaded
                 if !home.tabs.categories.isEmpty {
                     CategoryTabsView(categories: home.tabs.categories, selected: home.category) { id in
-                        Task { await home.show(category: id, search: home.search) }
+                        Task { await home.choose(tab: id, search: home.search) }
                     }
                 }
 
@@ -39,7 +45,7 @@ struct HomeView: View {
             .searchable(text: $searchText, prompt: "Search articles")
         }
         .sheet(item: $selectedTarget) { target in
-            ReaderView(target: target)
+            ReaderView(target: target, counts: home.counts)
         }
         .task(id: searchText) {
             // Skip if search hasn't changed (e.g., on initial appear)
@@ -62,8 +68,12 @@ struct HomeView: View {
             if phase == .active {
                 Task { await home.cameToFront() }
             } else if old == .active {
-                home.visits.stillHere()
+                home.wentAway()
             }
+        }
+        // Again with each load, so a return visit counts too.
+        .onChange(of: TodayOnScreen(shows: home.isToday && home.today.briefAt != nil && selectedTarget == nil, loads: home.today.loads), initial: true) { _, today in
+            if today.shows { home.counts.today() }
         }
         .task(id: scenePhase) {
             // Noted each minute on screen, in case the app is closed without a word.

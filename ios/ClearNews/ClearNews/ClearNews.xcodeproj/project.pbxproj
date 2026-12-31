@@ -6,7 +6,22 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		C0A715010000000000000001 /* FirebaseAnalyticsCore in Frameworks */ = {isa = PBXBuildFile; productRef = C0A715010000000000000002 /* FirebaseAnalyticsCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C0A715010000000000000010 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 940A3DD92F3D4DD00080FBD0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 940A3DE02F3D4DD00080FBD0;
+			remoteInfo = ClearNews;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
+		C0A715010000000000000011 /* ClearNewsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ClearNewsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		940A3DE12F3D4DD00080FBD0 /* ClearNews.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ClearNews.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -16,6 +31,11 @@
 			path = ClearNews;
 			sourceTree = "<group>";
 		};
+		C0A715010000000000000012 /* ClearNewsUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ClearNewsUITests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -23,6 +43,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C0A715010000000000000001 /* FirebaseAnalyticsCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -33,6 +54,7 @@
 			isa = PBXGroup;
 			children = (
 				940A3DE32F3D4DD00080FBD0 /* ClearNews */,
+				C0A715010000000000000012 /* ClearNewsUITests */,
 				940A3DE22F3D4DD00080FBD0 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +63,7 @@
 			isa = PBXGroup;
 			children = (
 				940A3DE12F3D4DD00080FBD0 /* ClearNews.app */,
+				C0A715010000000000000011 /* ClearNewsUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -65,10 +88,30 @@
 			);
 			name = ClearNews;
 			packageProductDependencies = (
+				C0A715010000000000000002 /* FirebaseAnalyticsCore */,
 			);
 			productName = ClearNews;
 			productReference = 940A3DE12F3D4DD00080FBD0 /* ClearNews.app */;
 			productType = "com.apple.product-type.application";
+		};
+		C0A715010000000000000013 /* ClearNewsUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0A715010000000000000014 /* Build configuration list for PBXNativeTarget "ClearNewsUITests" */;
+			buildPhases = (
+				C0A715010000000000000015 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C0A715010000000000000016 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C0A715010000000000000012 /* ClearNewsUITests */,
+			);
+			name = ClearNewsUITests;
+			productName = ClearNewsUITests;
+			productReference = C0A715010000000000000011 /* ClearNewsUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
@@ -83,6 +126,10 @@
 					940A3DE02F3D4DD00080FBD0 = {
 						CreatedOnToolsVersion = 26.2;
 					};
+					C0A715010000000000000013 = {
+						CreatedOnToolsVersion = 27.3;
+						TestTargetID = 940A3DE02F3D4DD00080FBD0;
+					};
 				};
 			};
 			buildConfigurationList = 940A3DDC2F3D4DD00080FBD0 /* Build configuration list for PBXProject "ClearNews" */;
@@ -94,12 +141,16 @@
 			);
 			mainGroup = 940A3DD82F3D4DD00080FBD0;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C0A715010000000000000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 940A3DE22F3D4DD00080FBD0 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				940A3DE02F3D4DD00080FBD0 /* ClearNews */,
+				C0A715010000000000000013 /* ClearNewsUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -122,7 +173,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C0A715010000000000000015 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C0A715010000000000000016 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 940A3DE02F3D4DD00080FBD0 /* ClearNews */;
+			targetProxy = C0A715010000000000000010 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		940A3DEA2F3D4DD20080FBD0 /* Debug */ = {
@@ -253,10 +319,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ClearNews.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = F66D7QPY4N;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ClearNews;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -268,7 +335,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.2;
+				MARKETING_VERSION = 2.3;
+				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.nikhilsi.ClearNews;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -288,10 +356,11 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = ClearNews.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 7;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = F66D7QPY4N;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = ClearNews;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -303,7 +372,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.2;
+				MARKETING_VERSION = 2.3;
+				OTHER_LDFLAGS = "-ObjC";
 				PRODUCT_BUNDLE_IDENTIFIER = com.nikhilsi.ClearNews;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -313,6 +383,34 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C0A715010000000000000017 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = F66D7QPY4N;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nikhilsi.ClearNews.UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ClearNews;
+			};
+			name = Debug;
+		};
+		C0A715010000000000000018 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = F66D7QPY4N;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.nikhilsi.ClearNews.UITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ClearNews;
 			};
 			name = Release;
 		};
@@ -337,7 +435,35 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		C0A715010000000000000014 /* Build configuration list for PBXNativeTarget "ClearNewsUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0A715010000000000000017 /* Debug */,
+				C0A715010000000000000018 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C0A715010000000000000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = exactVersion;
+				version = 13.3.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C0A715010000000000000002 /* FirebaseAnalyticsCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C0A715010000000000000003 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalyticsCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 940A3DD92F3D4DD00080FBD0 /* Project object */;
 }

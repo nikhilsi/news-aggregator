@@ -46,7 +46,7 @@ sealed interface ReaderPhoto {
 }
 
 /** One opened story. Each has its own model, so a slow answer can never show under another story. */
-class ReaderViewModel(application: Application, saved: SavedStateHandle) : AndroidViewModel(application) {
+class ReaderViewModel(application: Application, private val saved: SavedStateHandle) : AndroidViewModel(application) {
     private val app = application as ClearNewsApplication
     private val images = SingletonImageLoader.get(application)
 
@@ -60,7 +60,13 @@ class ReaderViewModel(application: Application, saved: SavedStateHandle) : Andro
 
     private var loading: Job? = null
 
+    private val counted = app.counts.story(target, again = saved[COUNTED] ?: false)
+
+    /** How far down the story the reader got, as a share of its length. */
+    var seen = 0f
+
     init {
+        saved[COUNTED] = true
         load()
         target.imageUrl?.let { loadPhoto(it) }
     }
@@ -70,9 +76,12 @@ class ReaderViewModel(application: Application, saved: SavedStateHandle) : Andro
         loading?.cancel()
         loading = viewModelScope.launch {
             _state.value = try {
-                ReaderState.Answer(app.api.reader(target.url))
+                val content = app.api.reader(target.url)
+                if (!content.isOk) counted.failed(content.reason ?: "unknown")
+                ReaderState.Answer(content)
             } catch (e: StoryApiException) {
                 ensureActive()
+                counted.failed(if (e.message == StoryApiException.TIMED_OUT) "timeout" else "network")
                 ReaderState.NoAnswer(e.message)
             }
         }
@@ -81,6 +90,8 @@ class ReaderViewModel(application: Application, saved: SavedStateHandle) : Andro
     /** The reader closed. A page still waiting for the photo is told there is none, or its thread would wait for ever. */
     override fun onCleared() {
         _photo.compareAndSet(ReaderPhoto.Loading, ReaderPhoto.None)
+        val content = (state.value as? ReaderState.Answer)?.content
+        counted.closed(seen, content?.readMinutes?.takeIf { it > 0 })
     }
 
     /** The list's address first, then the server's resized copy. */
@@ -121,5 +132,6 @@ class ReaderViewModel(application: Application, saved: SavedStateHandle) : Andro
 
     private companion object {
         const val PHOTO_SIZE = 1600
+        const val COUNTED = "counted"
     }
 }

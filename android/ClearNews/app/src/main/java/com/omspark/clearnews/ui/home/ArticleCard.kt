@@ -35,7 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.omspark.clearnews.model.Article
-import com.omspark.clearnews.model.asTarget
+import com.omspark.clearnews.model.ReaderTarget
 import com.omspark.clearnews.ui.story.NewMark
 import com.omspark.clearnews.util.relativeTime
 import com.omspark.clearnews.util.shareArticle
@@ -146,7 +146,7 @@ fun ArticleCard(
                     }
 
                     IconButton(
-                        onClick = { shareArticle(context, article.asTarget()) },
+                        onClick = { shareArticle(context, ReaderTarget(article.url, article.title, article.sourceName, publishedAt = article.publishedAt)) },
                     ) {
                         Icon(
                             imageVector = Icons.Default.Share,

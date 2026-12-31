@@ -28,8 +28,8 @@ android {
         manifestPlaceholders["appLabel"] = "@string/app_name"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "2.2.0"
+        versionCode = 3
+        versionName = "2.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -140,7 +140,7 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.okhttp)
     implementation(libs.firebase.messaging)
-    // How many people use the app, how often and which version. Its automatic counts only.
+    // The six counts (docs/analytics.md), and how many people use the app and how often.
     implementation(libs.firebase.analytics)
 
     // The UI test libraries need a newer copy than AndroidX alone would settle on, and the two must match.

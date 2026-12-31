@@ -211,11 +211,11 @@ describe('the site', () => {
       expectSecurity(res);
     }
   });
-  it('the privacy page says what is counted and where: the website and the Android app', async () => {
+  it('the privacy page says what is counted and where', async () => {
     const html = await (await get('/privacy')).text();
     expect(html).not.toMatch(/financial news APIs/);
-    expect(html).toContain('Google Analytics counts how people use the website and the Android app.');
-    expect(html).toContain('The iPhone app has no analytics.');
+    expect(html).toContain('Google Analytics counts how people use the website and the apps.');
+    expect(html).toContain('The apps count tabs and stories from version 2.3.');
   });
   it('the headers let Google Analytics in', async () => {
     const csp = (await get('/')).headers.get('content-security-policy')!;

@@ -12,6 +12,8 @@ data class Article(
     val url: String,
     @SerialName("image_url") val imageUrl: String? = null,
     @SerialName("source_name") val sourceName: String,
+    /** The tab its outlet belongs to. */
+    val category: String? = null,
     @SerialName("published_at") @Serializable(with = InstantOrNull::class) val publishedAt: Instant? = null,
     /** The server's labels, main topic first. */
     @Serializable(with = TopicsOrNull::class) val topics: List<String>? = null,
@@ -20,6 +22,9 @@ data class Article(
 ) {
     /** Mainly about US politics: the stories that get the Fox and NPR marks. */
     val isUsPolitics: Boolean get() = topics?.firstOrNull() == "us_politics"
+
+    /** The main topic, or the tab when the server hasn't labeled it. For the counts. */
+    val mainTopic: String? get() = topics?.firstOrNull() ?: category
 }
 
 /** Another outlet's headline for the same story. */

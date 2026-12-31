@@ -21,6 +21,7 @@ import java.io.ByteArrayInputStream
  * and the app except the photo and the scroll place (docs/android-spec.md section 8).
  *
  * @param place how far down the page the reader is, as a share of its length. Restored after a reload.
+ * @param onSeen the lowest point of the page that has been on screen, as a share of its length.
  * @param onShown the page has drawn, at its place.
  * @param onGone the page's process ended, by a crash or because Android needed the memory; this view can't be used
  * again.
@@ -32,6 +33,7 @@ fun ReaderWebView(
     photo: () -> ByteArray?,
     place: () -> Float,
     onPlace: (Float) -> Unit,
+    onSeen: (Float) -> Unit,
     onShown: (Boolean) -> Unit,
     onGone: (crashed: Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -39,6 +41,7 @@ fun ReaderWebView(
     val currentPhoto by rememberUpdatedState(photo)
     val currentPlace by rememberUpdatedState(place)
     val currentOnPlace by rememberUpdatedState(onPlace)
+    val currentOnSeen by rememberUpdatedState(onSeen)
     val currentOnShown by rememberUpdatedState(onShown)
     val currentOnGone by rememberUpdatedState(onGone)
 
@@ -55,6 +58,7 @@ fun ReaderWebView(
                 val client = PageClient(
                     photo = { currentPhoto() },
                     place = { currentPlace() },
+                    onSeen = { currentOnSeen(it) },
                     onShown = { currentOnShown(true) },
                     onGone = { currentOnGone(it) },
                 )
@@ -63,6 +67,7 @@ fun ReaderWebView(
                     val length = pageLength()
                     // Only once the page shows: loading moves it too.
                     if (client.showing && length > 0) currentOnPlace(y / length)
+                    client.look(this)
                 }
             }
         },
@@ -85,6 +90,7 @@ private fun WebView.pageLength(): Float = contentHeight * scale
 private class PageClient(
     private val photo: () -> ByteArray?,
     private val place: () -> Float,
+    private val onSeen: (Float) -> Unit,
     private val onShown: () -> Unit,
     private val onGone: (crashed: Boolean) -> Unit,
 ) : WebViewClient() {
@@ -92,6 +98,19 @@ private class PageClient(
     var showing = false
         private set
     private var pages = 0L
+
+    /** The lowest point that has been on screen, in the page's own measure, which zooming doesn't change. */
+    private var deepest = 0f
+
+    @Suppress("DEPRECATION") // As in pageLength.
+    fun look(view: WebView) {
+        if (!showing || view.contentHeight <= 0) return
+        deepest = maxOf(deepest, (view.scrollY + view.height) / view.scale)
+        onSeen((deepest / view.contentHeight).coerceAtMost(1f))
+    }
+
+    /** Every picture is there now, so the page has its full length. */
+    override fun onPageFinished(view: WebView, url: String?) = look(view)
 
     fun newPage() {
         showing = false
@@ -109,6 +128,7 @@ private class PageClient(
                 view.postOnAnimation {
                     showing = true
                     onShown()
+                    look(view)
                     // Tells TalkBack that the text is there.
                     view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
                 }

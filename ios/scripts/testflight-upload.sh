@@ -19,6 +19,11 @@ TEAM=F66D7QPY4N
 LOGIN=(-authenticationKeyPath "$HOME/.secrets/apple/AuthKey_5R9VGXLC4T.p8" -authenticationKeyID 5R9VGXLC4T
   -authenticationKeyIssuerID 562ca730-1c40-4be0-b733-40ab7d8cc103)
 mkdir -p "$OUT"
+# Not in the public repo. Without it the app counts nothing (docs/analytics.md).
+if [ ! -f "$(dirname "$PROJECT")/ClearNews/GoogleService-Info.plist" ]; then
+  echo "GoogleService-Info.plist is missing. Copy ~/.secrets/firebase/clearnews-GoogleService-Info.plist to ios/ClearNews/ClearNews/ClearNews/GoogleService-Info.plist"
+  exit 1
+fi
 
 settings=$(xcodebuild -project "$PROJECT" -scheme ClearNews -configuration Release -showBuildSettings 2>/dev/null)
 version=$(echo "$settings" | awk '/ MARKETING_VERSION = / {print $3; exit}')

@@ -1,8 +1,7 @@
 ClearNews is a news reader. It gets articles from publicly available RSS feeds through our server at getclearnews.com. No account is needed. Every feature works right away.
 
-New in 2.2:
-• Topics under Today (the first tab). Scroll below the ten stories to see them. "Edit topics" changes the topics and their order.
-• A "New" mark on stories published since the last visit. It appears after the app has been closed for more than 30 minutes. A first launch shows none.
+New in 2.3:
+• Google Analytics counts how the app is used: the tabs and stories opened, how long and how far people read, and whether they reach the end of Today. It gets a story's topic and outlet, not its headline or address. It uses the version of Google's library without the advertising parts. There is no advertising ID, and nothing is used for tracking. The app looks and works as before.
 
 Notifications are off by default. They are in Settings, Notifications:
 • Morning edition: turn it on and set the time to 2 or 3 minutes from now. The server sends Today's top story at that time. Tapping it opens the story in the reader.
@@ -10,4 +9,4 @@ Notifications are off by default. They are in Settings, Notifications:
 
 The reader view gets the article text on our server. Some publishers block this. The app then says why and offers the original article. This is expected.
 
-When notifications are on, the app sends a push token, the chosen time and the time zone to our server. They are used only to send notifications. They are deleted when notifications are turned off. No other personal data is collected.
+When notifications are on, the app sends a push token, the chosen time and the time zone to our server. They are used only to send notifications. They are deleted when notifications are turned off. Google Analytics keeps its counts under a random number. No other personal data is collected.

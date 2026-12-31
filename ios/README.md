@@ -1,6 +1,6 @@
 # iOS App — ClearNews (SwiftUI)
 
-Native iOS client for ClearNews. Zero external dependencies. Deployment target: iOS 17.0. Version 2.2 (build 7: topic sections, new-story marks, three loading bugs fixed) has been on the App Store since Dec 30, 2026. Version 2.1 (build 6: the morning edition and breaking news) went live on Nov 10, 2026. Store text and screenshots: `appstore/`.
+Native iOS client for ClearNews. One outside package: Google Analytics, in the build without its advertising parts. Deployment target: iOS 17.0. Version 2.2 (build 7: topic sections, new-story marks, three loading bugs fixed) has been on the App Store since Dec 30, 2026. Version 2.1 (build 6: the morning edition and breaking news) went live on Nov 10, 2026. Store text and screenshots: `appstore/`.
 
 ## Quick Start
 
@@ -12,7 +12,7 @@ The app connects to `https://getclearnews.com` by default (see `Utilities/Consta
 
 ## Tests
 
-`ios/tests/run.sh` compiles the app's own loading, topic and visit files on the Mac with a stand-in for the server. No simulator, no network, about 10 seconds. Run it after any change in `Services/`. Simulators for looking at the app are named `CN ...`; the other apps have their own.
+`ios/tests/run.sh` compiles the app's own loading, topic and visit files on the Mac with a stand-in for the server. No simulator, no network, about 10 seconds. Run it after any change in `Services/`. `ios/tests/walk.sh` walks the app on a simulator with the live stories and checks the counts it makes (docs/analytics.md). Simulators for looking at the app are named `CN ...`; the other apps have their own.
 
 ## Release
 
@@ -37,7 +37,8 @@ The app connects to `https://getclearnews.com` by default (see `Utilities/Consta
 - **Dynamic Type**: All text uses semantic fonts, padding/sizes scale via `@ScaledMetric`
 - **Haptic feedback**: Light impact on article card tap and category selection
 - **Accessibility**: Labels on all interactive controls, combined elements on error/empty states
-- **Privacy manifest**: PrivacyInfo.xcprivacy (UserDefaults CA92.1, no tracking, no collected data)
+- **Privacy manifest**: PrivacyInfo.xcprivacy (UserDefaults CA92.1, no tracking; the push token and what Google Analytics counts)
+- **Counts** (2.3, #805): the same six as on the website and Android, in Google Analytics. [docs/analytics.md](../docs/analytics.md). They need `ClearNews/GoogleService-Info.plist`, which isn't in the repo
 
 ## Folder Structure
 

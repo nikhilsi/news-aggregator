@@ -4,6 +4,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import com.omspark.clearnews.model.ReaderTarget
+import com.omspark.clearnews.model.StoryPlace
 import kotlinx.serialization.Serializable
 import java.time.Instant
 
@@ -27,12 +28,22 @@ data class ReaderRoute(
     val outlet: String? = null,
     val imageUrl: String? = null,
     val publishedAt: String? = null,
+    val openedFrom: String = StoryPlace.ALERT,
+    val topic: String? = null,
+    /** 0 when it wasn't in a list: a route has no way to leave a number out. */
+    val position: Int = 0,
+    val tab: String? = null,
 ) {
-    constructor(target: ReaderTarget) :
-        this(target.url, target.title, target.outlet, target.imageUrl, target.publishedAt?.toString())
+    constructor(target: ReaderTarget) : this(
+        target.url, target.title, target.outlet, target.imageUrl, target.publishedAt?.toString(),
+        target.place.openedFrom, target.place.topic, target.place.position ?: 0, target.place.tab,
+    )
 
     val target: ReaderTarget
-        get() = ReaderTarget(url, title, outlet, imageUrl, publishedAt?.let(Instant::parse))
+        get() = ReaderTarget(
+            url, title, outlet, imageUrl, publishedAt?.let(Instant::parse),
+            StoryPlace(openedFrom, topic, position.takeIf { it > 0 }, tab),
+        )
 }
 
 /** Opens a screen from a tap on [from]. Only while that screen is active, so a double tap opens one screen. */

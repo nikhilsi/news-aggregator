@@ -48,7 +48,8 @@ struct TopicSectionsView: View {
                 case .loaded(let stories):
                     ForEach(Array(stories.enumerated()), id: \.element.url) { index, story in
                         if index > 0 { Divider() }
-                        StoryRow(article: story, isNew: isNew(story), photo: false, onOpen: onOpen)
+                        let place = StoryPlace(.topics, topic: section.id, position: index + 1, tab: Category.today)
+                        StoryRow(article: story, place: place, isNew: isNew(story), photo: false, onOpen: onOpen)
                     }
                 }
             }

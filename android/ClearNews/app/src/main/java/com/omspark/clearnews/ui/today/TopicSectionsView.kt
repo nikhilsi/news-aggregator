@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.omspark.clearnews.feed.TopicSection
 import com.omspark.clearnews.feed.isNew
 import com.omspark.clearnews.model.ReaderTarget
+import com.omspark.clearnews.model.StoryPlace
+import com.omspark.clearnews.model.TODAY
 import com.omspark.clearnews.ui.story.StoryRow
 import java.time.Instant
 
@@ -89,7 +91,8 @@ fun LazyListScope.topicSections(
             else -> itemsIndexed(stories, key = { index, story -> "${section.id} $index ${story.url}" }) { index, story ->
                 Column(column) {
                     if (index > 0) HorizontalDivider()
-                    StoryRow(story, now, onOpen, isNew = isNew(story.publishedAt, newSince), photo = false)
+                    val place = StoryPlace(StoryPlace.TOPICS, section.id, index + 1, TODAY)
+                    StoryRow(story, now, onOpen, place, isNew = isNew(story.publishedAt, newSince), photo = false)
                 }
             }
         }

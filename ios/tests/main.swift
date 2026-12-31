@@ -381,5 +381,102 @@ await test("sections load after Today, again with each reload, and keep their st
     check(TopicSections(api: api, store: store).picked == ["local", "ai", "space"], "the picks are kept")
 }
 
+// MARK: - The six counts (docs/analytics.md)
+
+final class Sent { var lines: [String] = [] }
+
+func counting(_ store: UserDefaults? = nil, _ clock: Clock = Clock()) -> (Counts, Sent, Clock, UserDefaults) {
+    let store = store ?? fresh().3
+    let sent = Sent()
+    let counts = Counts(store: store, now: { clock.now }) { name, facts in
+        sent.lines.append(([name] + facts.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }).joined(separator: " "))
+    }
+    return (counts, sent, clock, store)
+}
+func seconds(_ n: Double) -> Double { n / 60 }
+let labeled: Article = {
+    var story = FakeAPI.story("one")
+    story["topics"] = ["space", "ai"]
+    return FakeAPI.list([story]).articles[0]
+}()
+let first = ReaderTarget(labeled, StoryPlace(.today, topic: labeled.mainTopic, position: 1, tab: "all"))
+
+await test("counts: a visit from Today to the end") {
+    let (counts, sent, clock, _) = counting()
+    counts.shown(newVisit: true)
+    counts.today()
+    clock.pass(minutes: seconds(5))
+    let story = counts.story(first)
+    clock.pass(minutes: seconds(42))
+    story.closed(share: 0.876, readMinutes: 3)
+    story.closed(share: 1, readMinutes: 3)
+    clock.pass(minutes: seconds(3))
+    counts.caughtUp()
+    counts.tab("space")
+    let facts = "opened_from=today outlet=S"
+    check(sent.lines == [
+        "today_open",
+        "story_open \(facts) position=1 tab=today topic=space",
+        "story_close opened_from=today outlet=S percent=88 position=1 read_minutes=3 seconds=42 tab=today topic=space",
+        "caught_up seconds=50 stories_opened=1 taps=2",
+        "tab_open tab=space",
+    ], "\(sent.lines)")
+}
+
+await test("counts: Today and the end once a visit, and again in the next one") {
+    let (counts, sent, _, _) = counting()
+    counts.shown(newVisit: true)
+    for _ in 0..<2 { counts.today(); counts.caughtUp() }
+    check(sent.lines == ["today_open", "caught_up seconds=0 stories_opened=0 taps=0"], "\(sent.lines)")
+    counts.hidden()
+    counts.shown(newVisit: true)
+    counts.today()
+    counts.caughtUp()
+    check(sent.lines.count == 4, "\(sent.lines)")
+}
+
+await test("counts: time in the background doesn't count, and closing the app keeps the visit") {
+    let (counts, sent, clock, store) = counting()
+    counts.shown(newVisit: true)
+    counts.today()
+    let story = counts.story(first)
+    clock.pass(minutes: seconds(10))
+    counts.hidden()
+    clock.pass(minutes: 10)
+    counts.shown(newVisit: false)
+    clock.pass(minutes: seconds(5))
+    story.closed(share: 0, readMinutes: 0)
+    check(sent.lines.last?.contains("percent=0 position=1 seconds=15 ") == true, "\(sent.lines)")
+    counts.hidden()
+    let (again, after, _, _) = counting(store, clock)
+    again.shown(newVisit: false)
+    again.today()
+    again.caughtUp()
+    check(after.lines == ["caught_up seconds=15 stories_opened=1 taps=2"], "\(after.lines)")
+}
+
+await test("counts: a tapped notification's story, opened before the app is on screen") {
+    let (counts, sent, _, _) = counting()
+    let story = counts.story(ReaderTarget(url: "https://www.npr.org/2026/secret-words?q=1", title: "A headline", sourceName: ""))
+    story.failed("forbidden")
+    check(sent.lines.isEmpty, "not before the visit is known: \(sent.lines)")
+    counts.shown(newVisit: true)
+    check(sent.lines == ["story_open opened_from=alert outlet=npr.org", "story_failed opened_from=alert outlet=npr.org reason=forbidden"], "\(sent.lines)")
+    counts.caughtUp()
+    check(sent.lines.last == "caught_up seconds=0 stories_opened=1 taps=1", "it belongs to the new visit: \(sent.lines)")
+}
+
+await test("counts: a chosen tab, not the one that already shows or one the app opens itself") {
+    let sent = Sent()
+    let store = fresh().3
+    let home = HomeModel(api: FakeAPI(), store: store, partialWait: .milliseconds(5)) { name, facts in sent.lines.append("\(name) \(facts["tab"] ?? "")") }
+    await home.cameToFront()
+    await home.choose(tab: "ai")
+    await home.choose(tab: "ai")
+    await home.choose(tab: "all")
+    await home.show(category: "space")
+    check(sent.lines == ["tab_open ai", "tab_open today"], "\(sent.lines)")
+}
+
 print("\(checks) checks, \(failures) failed")
 exit(failures == 0 ? 0 : 1)
