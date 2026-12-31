@@ -14,8 +14,12 @@ const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 /** Reads saved theme from localStorage, falls back to OS preference. */
 function getInitialTheme(): Theme {
   if (typeof window === 'undefined') return 'light';
-  const saved = localStorage.getItem('theme') as Theme | null;
-  if (saved === 'light' || saved === 'dark') return saved;
+  try {
+    const saved = localStorage.getItem('theme');
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    // Storage off (blocked site data): follow the device.
+  }
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
@@ -38,7 +42,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     } else {
       root.classList.remove('dark');
     }
-    localStorage.setItem('theme', theme);
+    try {
+      localStorage.setItem('theme', theme);
+    } catch {
+      // As above: the choice lasts until the page closes.
+    }
   }, [theme, mounted]);
 
   function toggleTheme() {
