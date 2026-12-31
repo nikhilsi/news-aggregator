@@ -1,8 +1,8 @@
 # Current State
 
-**Last Updated**: December 30, 2026
+**Last Updated**: December 31, 2026
 
-## Status: Live on Cloudflare at getclearnews.com | iOS v2.1 on App Store, v2.2 in Apple's review | Android v2.2.0 in Google Play's review | 51 sources across 15 categories
+## Status: Live on Cloudflare at getclearnews.com | iOS v2.2 on the App Store | Android v2.2.0 on Google Play | 51 sources across 15 categories
 
 ### Move to Cloudflare (Nov 1, 2026, task #400)
 
@@ -32,16 +32,17 @@ Decisions made with the move (Nikhil): Google Analytics removed (it never worked
 - Google Analytics removed. The API base is `/api/v1` on the same origin.
 - `/privacy` and `/support` are static pages in `web/public/` (opened from both apps).
 
-### iOS App (SwiftUI): v2.1 on the App Store
-- 2.1 (build 6, #425) has been live on the App Store since Nov 10, 2026, 9:21 AM PT, released by Apple on approval (submitted Nov 9). Build 3 (Nov 5) brought the Today screen with "Covered by N outlets" and the Fox and NPR marks, the reader display fixes and the About text; builds 4 to 6 (Nov 9) added the morning edition (a Settings switch and time, a one-time offer at the end of Today, a tap that opens the story; #435) and breaking news (#487). Checked with the decoder sweep and a simulator run against production, then on TestFlight by Nikhil and Urmila (Family Testers; uploads with `ios/scripts/testflight-upload.sh`). Store text and screenshots: `appstore/`. Full feature list in [ios/README.md](ios/README.md).
-- 2.2 (build 7) went to Apple's review on Dec 30, 2026: topic sections, new-story marks and three loading fixes. See CHANGELOG.
+### iOS App (SwiftUI): v2.2 on the App Store
+- 2.2 (build 7) has been live since Dec 30, 2026, 9:23 PM PT, released by Apple on approval. It adds topic sections, new-story marks and three loading fixes. See CHANGELOG.
+- 2.1 (build 6, #425) went live on Nov 10, 2026, 9:21 AM PT. Build 3 (Nov 5) brought the Today screen with "Covered by N outlets" and the Fox and NPR marks, the reader display fixes and the About text; builds 4 to 6 (Nov 9) added the morning edition (a Settings switch and time, a one-time offer at the end of Today, a tap that opens the story; #435) and breaking news (#487). Checked with the decoder sweep and a simulator run against production, then on TestFlight by Nikhil and Urmila (Family Testers; uploads with `ios/scripts/testflight-upload.sh`). Store text and screenshots: `appstore/`. Full feature list in [ios/README.md](ios/README.md).
 - Phones still on 2.0 (user agent `ClearNews/2`) keep working against the same API.
 
-### Android App (Kotlin + Jetpack Compose): v2.2.0, in Google Play's review since Dec 30, 2026
-- Built up from the March 2026 code (1.0.0), step by step: [docs/android-spec.md](docs/android-spec.md). An old signed APK sits on GitHub Releases. It was never publicized and isn't a channel. The public can't get ClearNews on Google Play yet.
-- It has everything in iPhone 2.1, plus topic sections and "new since your last visit". Alerts come through Firebase and work with the live server (Dec 30, 2026). Google Analytics counts use, its automatic counts only, nothing in Europe.
+### Android App (Kotlin + Jetpack Compose): v2.2.0 on Google Play
+- Live on [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews) since Dec 30, 2026, 8:07 PM PT, in every country. It is the first public release.
+- Built up from the March 2026 code (1.0.0), step by step: [docs/android-spec.md](docs/android-spec.md). An old signed APK sits on GitHub Releases. It was never publicized and isn't a channel.
+- It has the same features as iPhone 2.2. Alerts come through Firebase and work with the live server (Dec 30, 2026). Google Analytics counts use, its automatic counts only, nothing in Europe.
 - 106 UI tests pass, 56 on Android 17 and 50 on Android 8 (Dec 30). They run with a stand-in for Firebase. The real alerts were checked by hand on both.
-- #426 brings the app level with iPhone 2.1, and #503 puts it on Google Play as a new app, `com.omspark.clearnews`, in the OmSpark LLC organization account. Google Play is the only channel. Comparison: [docs/reviews/2026-12-28-android-vs-iphone-2.1.md](docs/reviews/2026-12-28-android-vs-iphone-2.1.md).
+- It is a new app, `com.omspark.clearnews`, in the OmSpark LLC organization account (#426, #503). Google Play is the only channel. Comparison: [docs/reviews/2026-12-28-android-vs-iphone-2.1.md](docs/reviews/2026-12-28-android-vs-iphone-2.1.md).
 - The `clearnews` key (RSA 2048, valid to 2053) is the Google Play upload key. It is backed up in `~/.secrets/android/` since Nov 10.
 
 ### API Endpoints

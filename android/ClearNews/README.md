@@ -1,6 +1,6 @@
 # ClearNews for Android
 
-The Android app, in Kotlin with Jetpack Compose. Package `com.omspark.clearnews`. It ships on Google Play only.
+The Android app, in Kotlin with Jetpack Compose. Package `com.omspark.clearnews`. It ships on Google Play only. Version 2.2.0 has been [live there](https://play.google.com/store/apps/details?id=com.omspark.clearnews) since Dec 30, 2026.
 
 - The plan for 2.2 and how each part works: [docs/android-spec.md](../../docs/android-spec.md)
 - The API it reads: [docs/cloudflare-architecture.md](../../docs/cloudflare-architecture.md)

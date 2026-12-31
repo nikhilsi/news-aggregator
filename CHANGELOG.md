@@ -1,24 +1,8 @@
 # Changelog
 
-## [3.10.1] - 2026-12-30 - The App Store badge on the website
+## [iOS 2.2] - 2026-12-30 - On the App Store (#799, #501, #502)
 
-- Apple's badge is at the end of Today, in the footer of every page and on the About page. The words say that Android is coming soon.
-- The About page no longer links to the old Android file on GitHub.
-- When ClearNews is on Google Play: add Google's badge in `web/src/components/AppBadge.tsx` and take out the "coming soon" words (TodayView, the footer in `layout.tsx`, the About page).
-
-## [3.10.0] - 2026-12-30 - Five sources replaced (#417)
-
-### Changed
-- Positive News, Kotaku and Frommer's answered 403 and had no stories. The Optimist Daily, Eurogamer and Go World Travel replace them.
-- The A.V. Club and Times of India refused the reader. IndieWire and The Indian Express replace them. The Indian Express shows at most 15 stories. Its live blogs are skipped.
-- A story's photo is looked for in the first 256 KB of its page, not only the first 15,000 characters. IndieWire names it late.
-- The reader ends a story where the site's own extras begin: a "Live Blog" list, a list of games, a membership or newsletter pitch. The 1,241 saved article pages come out the same as before.
-
-Tests of 91 feeds: `docs/reviews/2026-12-30-source-replacements.md`. The apps need no update.
-
-## [iOS 2.2] - 2026-12-30 - Sent to Apple's review (#799, #501, #502)
-
-No server change. Build 7. It skips TestFlight, on Nikhil's word.
+No server change. Build 7 went live at 9:23 PM PT, released by Apple on approval. It was submitted at 1:24 PM and skipped TestFlight, on Nikhil's word.
 
 ### Added
 - **Topics under Today.** Up to four stories from each topic the reader picks. "Edit topics" sets the topics and their order. "See all" opens the tab.
@@ -36,6 +20,33 @@ No server change. Build 7. It skips TestFlight, on Nikhil's word.
 - `ios/tests/run.sh` tests the app's own loading, topic and visit files on the Mac.
 - The privacy page is rewritten in short sentences.
 
+## [Android 2.2.0] - 2026-12-30 - On Google Play (#426, #503)
+
+The first public Android release: [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews). It went live at 8:07 PM PT, in every country. It was sent for review at 12:18 PM. Package `com.omspark.clearnews`, versionCode 2, from the OmSpark LLC account.
+
+- The March 2026 app with the reader, the navigation and the story loading rebuilt.
+- It has the same features as iPhone 2.2: Today, topic sections, "New" marks, the reader, the morning edition and breaking news.
+- Alerts come through Firebase. The server side is 3.9.0.
+- Google Analytics counts use, its automatic counts only, and nothing in Europe.
+
+How it was built: `docs/android-spec.md`.
+
+## [3.10.1] - 2026-12-30 - The App Store badge on the website
+
+- Apple's badge is at the end of Today, in the footer of every page and on the About page. The words say that Android is coming soon.
+- The About page no longer links to the old Android file on GitHub.
+- When ClearNews is on Google Play: add Google's badge in `web/src/components/AppBadge.tsx` and take out the "coming soon" words (TodayView, the footer in `layout.tsx`, the About page).
+
+## [3.10.0] - 2026-12-30 - Five sources replaced (#417)
+
+### Changed
+- Positive News, Kotaku and Frommer's answered 403 and had no stories. The Optimist Daily, Eurogamer and Go World Travel replace them.
+- The A.V. Club and Times of India refused the reader. IndieWire and The Indian Express replace them. The Indian Express shows at most 15 stories. Its live blogs are skipped.
+- A story's photo is looked for in the first 256 KB of its page, not only the first 15,000 characters. IndieWire names it late.
+- The reader ends a story where the site's own extras begin: a "Live Blog" list, a list of games, a membership or newsletter pitch. The 1,241 saved article pages come out the same as before.
+
+Tests of 91 feeds: `docs/reviews/2026-12-30-source-replacements.md`. The apps need no update.
+
 ## [3.9.1] - 2026-12-30 - Current packages; iPhone breaking news stops at 10 PM
 
 ### Changed
@@ -47,7 +58,7 @@ No server change. Build 7. It skips TestFlight, on Nikhil's word.
 
 ## [3.9.0] - 2026-12-30 - Alerts for Android phones; the privacy page covers Android (#426)
 
-For ClearNews for Android 2.2.0, which is not on Google Play yet (#503). The iPhone's requests, tables and logs are unchanged.
+For ClearNews for Android 2.2.0, which went live on Google Play later that day (#503). The iPhone's requests, tables and logs are unchanged.
 
 ### Added
 - **Android alerts.** `POST /api/v1/notifications` also takes `"platform": "android"` with a Firebase installation ID. Android phones have their own tables and their own two calls in the cron, which start after the iPhone's two are done. They get the same morning edition and breaking news, by the same rules, through Firebase (secret `FCM_SERVICE_ACCOUNT`). Rules: `docs/android-spec.md` section 11.2.

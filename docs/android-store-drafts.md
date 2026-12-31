@@ -1,10 +1,10 @@
 # Google Play: the store entry
 
-**Status:** Nikhil approved the store text on Dec 30, 2026 (#503).
+**Status:** live on Google Play since Dec 30, 2026 with the first approved text. Nikhil approved a second version the same day. It is in `playstore/metadata/` and still has to go into Play Console (#503).
 
 ## 1. Files
 
-- Text: `playstore/metadata/`, written new on Dec 30, 2026 in plain sentences. The first draft followed the App Store's text, and Nikhil turned it down as AI-sounding. The App Store still has that older text.
+- Text: `playstore/metadata/`, written new on Dec 30, 2026 in plain sentences. The first draft followed the App Store's text, and Nikhil turned it down as AI-sounding. The App Store has the same new wording since iPhone 2.2 (Dec 30, 2026).
 - Icon and banner: `playstore/app-icon-512.png`, `playstore/feature-graphic-1024x500.png`.
 - Pictures: `playstore/screenshots/`, taken by `android/scripts/store-shots.sh` from real stories picked by hand: no other company's logo, no known faces, and NASA's own story in the reader.
 - The privacy page: `web/public/privacy.html`.

@@ -1,6 +1,6 @@
 # iOS App — ClearNews (SwiftUI)
 
-Native iOS client for ClearNews. Zero external dependencies. Deployment target: iOS 17.0. Version 2.1 (build 6, with the morning edition and breaking news) has been on the App Store since Nov 10, 2026. Version 2.2 (build 7: topic sections, new-story marks, three loading bugs fixed) went to Apple's review on Dec 30, 2026. Store text and screenshots: `appstore/`.
+Native iOS client for ClearNews. Zero external dependencies. Deployment target: iOS 17.0. Version 2.2 (build 7: topic sections, new-story marks, three loading bugs fixed) has been on the App Store since Dec 30, 2026. Version 2.1 (build 6: the morning edition and breaking news) went live on Nov 10, 2026. Store text and screenshots: `appstore/`.
 
 ## Quick Start
 

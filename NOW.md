@@ -1,26 +1,22 @@
 # NOW: Current Priorities
 
-**Last Updated**: December 30, 2026
+**Last Updated**: December 31, 2026
 
 Shipped work lives in CHANGELOG.md; this file looks forward only.
 
 ## Now
 
-Nothing is being built. Both apps wait for the stores.
+Both apps are live. Nothing is being built.
 
-| What | Where it stands (Dec 30, 2026) | Tasks |
-|-|-|-|
-| Android 2.2.0 | In Google's review since 12:18 PM PT. Goes live by itself, in every country. Up to 7 days | #426, #503 |
-| iPhone 2.2 | In Apple's review since 1:24 PM PT. Goes live by itself | #799, #501, #502 |
-| Website and server | Live, 3.10.1 | none |
+| What | Where it stands (Dec 31, 2026) |
+|-|-|
+| iPhone 2.2 | Live on the App Store since Dec 30, 9:23 PM PT |
+| Android 2.2.0 | Live on [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews) since Dec 30, 8:07 PM PT |
+| Website and server | Live, 3.10.1 |
 
-**To do, in order**
-1. Dec 31, after 7:00 AM PT: run `node scripts/alerts-log.mjs` in `worker/` and compare the iPhone's `morning edition` lines with the five mornings before (4:00 AM: due 1, sent 1; 7:00 AM: due 3, sent 3).
-2. When Android is live: Google's badge on the website in place of "coming soon" (`web/src/components/AppBadge.tsx`), the link in the README, and the new text from `playstore/metadata/` in Play Console (Nikhil approved it). Close #426 and #503.
-3. When iPhone 2.2 is live: close #799, #501 and #502.
-4. After both: the version and status in CURRENT_STATE.md and in the cards product-status, app-store-accounts and clearnews-behavior.
-
-If Google rejects the reader view, Android opens stories in the browser. Then resubmit (Nikhil, Dec 28).
+**Left to do (#503)**
+1. The website still says "Android is coming soon". Google's badge replaces those words in four places: `web/src/components/AppBadge.tsx`, `TodayView.tsx`, the footer in `layout.tsx` and the About page. It needs a deploy.
+2. The new store text from `playstore/metadata/` goes into Play Console. Nikhil approved it on Dec 30. Google Play still shows the first version.
 
 ## Ruled decisions that govern next steps
 

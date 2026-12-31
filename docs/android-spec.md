@@ -1,6 +1,6 @@
 # ClearNews for Android 2.2: spec
 
-**Status:** version 2, Dec 28, 2026. Two independent reviews answered in [reviews/2026-12-28-android-spec-review.md](reviews/2026-12-28-android-spec-review.md). Nikhil gave the go-ahead for steps 1 to 9 on Dec 28, 2026, commits and pushes included.  
+**Status:** version 2, Dec 28, 2026. Two independent reviews answered in [reviews/2026-12-28-android-spec-review.md](reviews/2026-12-28-android-spec-review.md). Nikhil gave the go-ahead for steps 1 to 9 on Dec 28, 2026, commits and pushes included. All 12 steps are done: 2.2.0 (versionCode 2) went live on Google Play on Dec 30, 2026, 8:07 PM PT.  
 **Tasks:** #426 (the app), #503 (Google Play)  
 **Read with it:** [the comparison with iPhone 2.1](reviews/2026-12-28-android-vs-iphone-2.1.md) (features, bugs, Google Play's rules), [435-notifications-design.md](435-notifications-design.md) (alerts), [cloudflare-architecture.md](cloudflare-architecture.md) (the API).
 
