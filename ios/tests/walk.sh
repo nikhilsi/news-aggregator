@@ -12,5 +12,5 @@ mkdir -p "$IOS/build"
 status=0
 xcodebuild test -project "$IOS/ClearNews/ClearNews/ClearNews.xcodeproj" -scheme ClearNews \
   -destination "platform=iOS Simulator,name=$DEVICE" -parallel-testing-enabled NO -derivedDataPath "$IOS/build/walk" >"$LOG" 2>&1 || status=$?
-grep -E "error:|Test case .*(passed|failed)|\*\* TEST" "$LOG" | sort -u || true
+grep -iE "error:|Test case .*(passed|failed)|\*\* TEST" "$LOG" | sort -u || true
 exit "$status"
