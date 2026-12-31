@@ -12,10 +12,11 @@
 
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useState, useEffect, Suspense } from 'react';
+import { useStoryCounts } from '@/hooks/useStoryCounts';
 import { failureMessage, readMinutes, readerHtml } from '@/lib/reader';
 import { fetchReaderContent } from '@/lib/api';
 import { ReaderResponse } from '@/lib/types';
-import { timeAgo } from '@/lib/utils';
+import { siteOf, timeAgo } from '@/lib/utils';
 
 function ReaderContent() {
   const searchParams = useSearchParams();
@@ -30,6 +31,8 @@ function ReaderContent() {
   const [reader, setReader] = useState<ReaderResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  // The site, never the name in the address: anyone can write anything there.
+  useStoryCounts(articleUrl ? { opened_from: 'link', outlet: siteOf(articleUrl) } : null, reader, error);
   const [hasHistory] = useState(() => typeof window !== 'undefined' && document.referrer !== '');
 
   useEffect(() => {

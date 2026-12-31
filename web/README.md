@@ -20,7 +20,7 @@ The site is a static export (`output: 'export'`) served by the Cloudflare Worker
 | `/article` | Reader | Standalone reader view (shared links: `/article?url=...`) |
 | `/about` | About | Static page |
 
-`/privacy` and `/support` are plain HTML in `public/` (opened from the apps' About screens). There is no analytics.
+`/privacy` and `/support` are plain HTML in `public/` (opened from the apps' About screens). Google Analytics counts six things (`src/lib/analytics.ts`): [docs/analytics.md](../docs/analytics.md).
 
 ## Folder Structure
 

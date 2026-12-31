@@ -1,5 +1,19 @@
 /* Utility functions. */
 
+import { Article } from './types';
+
+/** A story's main topic, or its tab when it has no label yet. */
+export const topicOf = (a: Article): string => a.topics?.[0] ?? a.category;
+
+/** The site an address is on, like "npr.org". */
+export function siteOf(address: string): string {
+  try {
+    return new URL(address).hostname.replace(/^www\./, '');
+  } catch {
+    return 'unknown';
+  }
+}
+
 /**
  * Format an ISO date string as a relative time (e.g., "2h ago", "3d ago").
  * Falls back to a short date if the input is invalid.

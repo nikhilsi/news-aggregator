@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Analytics from '@/components/Analytics';
 import AppBadges from '@/components/AppBadges';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
@@ -181,6 +182,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100 flex flex-col min-h-screen`}
       >
+        <Analytics />
         <ThemeProvider>
           <div className="flex-1">{children}</div>
 

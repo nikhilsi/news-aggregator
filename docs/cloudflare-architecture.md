@@ -164,7 +164,7 @@ The trafilatura fallback is not ported. Locally the JS extractor got more text t
 ## 7. The site
 
 - **Next.js 16.4.3** (the fix floor for the Oct 14, 2026 advisories is 16.4.1; research 6), `output: 'export'`, `images.unoptimized` as today, `export const dynamic = 'force-static'` in `robots.ts` and `sitemap.ts`, `NEXT_PUBLIC_API_URL=/api/v1` at build so `workers.dev` calls its own API. The fallback in `web/src/lib/api.ts` changes from `http://localhost:8000/api/v1` to `/api/v1` (R16).
-- **Google Analytics removed** (decision 1): the gtag block leaves `layout.tsx`. The privacy page keeps "We do not use analytics".
+- **Google Analytics removed** (decision 1; back since Dec 31, 2026, #805, see [analytics.md](analytics.md)): the gtag block leaves `layout.tsx`. The privacy page kept "We do not use analytics" until then.
 - **`/privacy` and `/support`:** `deployment/static/privacy.html` and `support.html` move to `web/public/`. The one line on each page that says the app uses financial news APIs is corrected to RSS feeds, and the privacy page's "Last updated" date changes with it (R16). Served at the extensionless paths by `html_handling`.
 - **Copy:** "41 sources across 13 categories" in `layout.tsx`, `about/page.tsx` and `public/social-card.html` updated to the final count once the finance list is approved. The shipped iOS and Android About screens still say "financial news APIs" until their next release; that text is out of scope here (no app release, per the approval line).
 - **Not served:** `public/social-card.html` and `public/.gitkeep`, through `.assetsignore` (research 5).

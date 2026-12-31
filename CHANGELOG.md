@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.11.0] - 2026-12-31 - Six counts on the website (#805)
+
+The aim, agreed with Nikhil: the reader is caught up, in as few taps and minutes as possible. These counts show how close we are.
+
+### Added
+- **Google Analytics on the website**, in the same property as the Android app. Six counts: Today opened, a story opened, a story closed (how long, how far), a story that failed, "You're all caught up" reached (with the taps it took), and a tab opened. What each one means: `docs/analytics.md`.
+- No headline, article address or search words go to Google. Nothing is counted on a device set to a European time zone. The feed doesn't learn from any of it.
+- `worker/scripts/count-walk.mjs` walks the local site like a reader on a phone and checks every count. It sends nothing.
+
+### Changed
+- The site's headers let Google's script and its counts through. `verify.mjs` checks that and the ID.
+- The privacy page says what is counted on the website and on Android.
+
+### Fixed
+- The site stayed empty in a browser that blocks its storage.
+
+An independent review found eight problems before the deploy. The main one: coming back to a page left at the end counted as "caught up" with no taps. All are fixed, except that reading after the browser's Back to a shared story isn't counted.
+
 ## [3.10.3] - 2026-12-31 - "No tracking" comes off the website
 
 - The About page, the site's description and the share picture no longer say "no tracking". The Android app has Google Analytics, and Nikhil wants better analytics everywhere.

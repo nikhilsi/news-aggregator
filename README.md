@@ -19,7 +19,7 @@ Every major news source is drowning in ads, clickbait, and political rage. Clear
 - Two-tier sorting in Latest: a varied top section (a mix of sources and categories), then newest first
 - Keyword search, infinite scroll, dark mode
 - Feeds refresh every minute in the background; pages and the apps read stored results, so they load in milliseconds
-- No accounts and no ads. The Android app counts how much it is used (Google Analytics); the website and the iPhone app count nothing. With notifications on, the apps send an address for them, a time and a time zone
+- No accounts and no ads. The website and the Android app count how they are used (Google Analytics, no headlines and no searches); the iPhone app counts nothing. With notifications on, the apps send an address for them, a time and a time zone
 
 ## Download
 

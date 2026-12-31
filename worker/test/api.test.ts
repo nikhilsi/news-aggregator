@@ -211,14 +211,16 @@ describe('the site', () => {
       expectSecurity(res);
     }
   });
-  it('the privacy page says what is counted and where: the Android app only', async () => {
+  it('the privacy page says what is counted and where: the website and the Android app', async () => {
     const html = await (await get('/privacy')).text();
     expect(html).not.toMatch(/financial news APIs/);
-    expect(html).toContain('Google Analytics counts how many people use the Android app');
-    expect(html).toContain('The website and the iPhone app have no analytics.');
+    expect(html).toContain('Google Analytics counts how people use the website and the Android app.');
+    expect(html).toContain('The iPhone app has no analytics.');
   });
-  it('no Google Analytics anywhere in the home page', async () => {
-    expect(await (await get('/')).text()).not.toContain('googletagmanager');
+  it('the headers let Google Analytics in', async () => {
+    const csp = (await get('/')).headers.get('content-security-policy')!;
+    expect(csp).toContain("script-src 'self' 'unsafe-inline' https://www.googletagmanager.com;");
+    expect(csp).toMatch(/connect-src 'self' https:\/\/www\.googletagmanager\.com https:\/\/\*\.google-analytics\.com https:\/\/\*\.google\.com$/);
   });
   it('unknown page: the export 404 page with status 404 and no-store', async () => {
     const res = await get('/no-such-page');

@@ -17,13 +17,14 @@ import ReaderModal from '@/components/ReaderModal';
 import TodayView from '@/components/TodayView';
 import { useArticles } from '@/hooks/useArticles';
 import { useCategories } from '@/hooks/useCategories';
+import { count, StoryFacts, StoryPlace } from '@/lib/analytics';
 import { ReaderTarget } from '@/lib/types';
 import { onNewVisit, useVisitBase } from '@/lib/visits';
 
 export default function HomePage() {
   const [category, setCategory] = useState('all');
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<ReaderTarget | null>(null);
+  const [selected, setSelected] = useState<{ target: ReaderTarget; story: StoryFacts } | null>(null);
   // Bumped by the refresh button so the topic sections reload too.
   const [refreshToken, setRefreshToken] = useState(0);
 
@@ -44,14 +45,18 @@ export default function HomePage() {
     setSearch(query);
   }, []);
 
+  // For the counts the first tab goes by its name, not its id ("all").
+  const tab = category === 'all' ? 'today' : category;
+
   const handleSelectCategory = useCallback((id: string) => {
+    if (id !== category) count('tab_open', { tab: id === 'all' ? 'today' : id });
     setCategory(id);
     window.scrollTo({ top: 0 });
-  }, []);
+  }, [category]);
 
-  const handleOpen = useCallback((target: ReaderTarget) => {
-    setSelected(target);
-  }, []);
+  const handleOpen = useCallback((target: ReaderTarget, place: StoryPlace) => {
+    setSelected({ target, story: { ...place, outlet: target.source_name, tab } });
+  }, [tab]);
 
   const handleCloseReader = useCallback(() => {
     setSelected(null);
@@ -99,6 +104,7 @@ export default function HomePage() {
               loadMore={loadMore}
               newSince={newSince}
               onArticleClick={handleOpen}
+              searching={search !== ''}
               onRetry={refreshAll}
             />
           </>
@@ -106,7 +112,7 @@ export default function HomePage() {
       </main>
 
       {/* Reader overlay: renders on top when a story is selected */}
-      {selected && <ReaderModal article={selected} onClose={handleCloseReader} />}
+      {selected && <ReaderModal article={selected.target} story={selected.story} onClose={handleCloseReader} />}
     </div>
   );
 }

@@ -10,6 +10,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { StoryPlace } from '@/lib/analytics';
 import { Article, ReaderTarget } from '@/lib/types';
 import { isNew } from '@/lib/visits';
 import ArticleCard from './ArticleCard';
@@ -22,7 +23,9 @@ interface ArticleGridProps {
   loadMore: () => void;
   /** Stories published after this (ms) get a "New" mark; null on a first visit. */
   newSince: number | null;
-  onArticleClick: (target: ReaderTarget) => void;
+  onArticleClick: (target: ReaderTarget, place: StoryPlace) => void;
+  /** Whether the list is a search result, for the counts. */
+  searching: boolean;
   onRetry: () => void;
 }
 
@@ -34,6 +37,7 @@ export default function ArticleGrid({
   loadMore,
   newSince,
   onArticleClick,
+  searching,
   onRetry,
 }: ArticleGridProps) {
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -128,6 +132,8 @@ export default function ArticleGrid({
             key={`${article.url}-${index}`}
             article={article}
             isNew={isNew(article.published_at, newSince)}
+            position={index + 1}
+            openedFrom={searching ? 'search' : 'tab'}
             onOpen={onArticleClick}
           />
         ))}

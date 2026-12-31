@@ -8,21 +8,26 @@
  */
 
 import { memo } from 'react';
+import { StoryPlace } from '@/lib/analytics';
 import { Article, ReaderTarget } from '@/lib/types';
-import { timeAgo } from '@/lib/utils';
+import { timeAgo, topicOf } from '@/lib/utils';
 import { BalanceMarks, CoverageList, isPolitics, NewMark } from './StoryBits';
 
 interface ArticleCardProps {
   article: Article;
   isNew: boolean;
-  onOpen: (target: ReaderTarget) => void;
+  /** Its place in the list, from 1. */
+  position: number;
+  openedFrom: 'tab' | 'search';
+  onOpen: (target: ReaderTarget, place: StoryPlace) => void;
 }
 
-function ArticleCard({ article, isNew, onOpen }: ArticleCardProps) {
+function ArticleCard({ article, isNew, position, openedFrom, onOpen }: ArticleCardProps) {
   const politics = isPolitics(article);
+  const place: StoryPlace = { opened_from: openedFrom, topic: topicOf(article), position };
   return (
     <article className="flex flex-col overflow-hidden rounded-lg border border-gray-200 bg-white transition-shadow hover:shadow-md dark:border-gray-700 dark:bg-gray-800">
-      <button type="button" onClick={() => onOpen(article)} className="group flex flex-1 flex-col text-left">
+      <button type="button" onClick={() => onOpen(article, place)} className="group flex flex-1 flex-col text-left">
         {/* Thumbnail: a gradient when there is no image or it fails */}
         <div className="relative h-48 w-full overflow-hidden bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800">
           {article.image_url && (
@@ -71,7 +76,7 @@ function ArticleCard({ article, isNew, onOpen }: ArticleCardProps) {
         )}
         {!!article.coverage?.length && (
           <div className="mt-2">
-            <CoverageList article={article} onOpen={onOpen} />
+            <CoverageList article={article} onOpen={(t) => onOpen(t, { ...place, opened_from: 'coverage' })} />
           </div>
         )}
       </div>

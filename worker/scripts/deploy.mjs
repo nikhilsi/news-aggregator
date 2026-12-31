@@ -43,8 +43,8 @@ function files(dir) {
 
 /**
  * Refuses an upload that could leak a secret or call the wrong API. The
- * localhost and GA checks apply to the site only: library comments in the
- * Worker bundle mention localhost (Hono's docs).
+ * localhost check applies to the site only: library comments in the Worker
+ * bundle mention localhost (Hono's docs).
  */
 function scan(dir, label, site) {
   const bad = [
@@ -53,7 +53,6 @@ function scan(dir, label, site) {
     ...(site
       ? [
           [/localhost:\d+/, 'a localhost URL (web/.env.local baked in?)'],
-          [/googletagmanager/, 'the Google Analytics tag (removed, decision 1)'],
         ]
       : []),
   ];

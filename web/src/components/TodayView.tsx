@@ -6,8 +6,10 @@
  * stories; every headline and summary shown is the publisher's own.
  */
 
+import { useEffect, useRef } from 'react';
+import { countToday, StoryPlace, watchCaughtUp } from '@/lib/analytics';
 import { Article, Category, ReaderTarget } from '@/lib/types';
-import { timeAgo } from '@/lib/utils';
+import { timeAgo, topicOf } from '@/lib/utils';
 import { isNew } from '@/lib/visits';
 import { BalanceMarks, CoverageList, NewMark, Thumb } from './StoryBits';
 import AppBadges from './AppBadges';
@@ -17,6 +19,9 @@ import TopicSections from './TopicSections';
 const EDITION_MS = 60 * 60e3;
 const WORDS_PER_MINUTE = 200;
 
+/** Where a story of the brief is opened from, for the counts. */
+const placeOf = (a: Article, i: number): StoryPlace => ({ opened_from: 'today', topic: topicOf(a), position: i + 1 });
+
 interface TodayViewProps {
   articles: Article[];
   briefAt: string;
@@ -25,7 +30,7 @@ interface TodayViewProps {
   categories: Category[];
   newSince: number | null;
   refreshToken: number;
-  onOpen: (t: ReaderTarget) => void;
+  onOpen: (t: ReaderTarget, place: StoryPlace) => void;
   onSelectCategory: (id: string) => void;
 }
 
@@ -37,6 +42,13 @@ export default function TodayView({ articles, briefAt, now, categories, newSince
   const date = new Date(now).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const nextAt = new Date(next).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   const shown = new Set(articles.flatMap((a) => [a.url, ...(a.coverage ?? []).map((c) => c.url)]));
+  const caughtUp = useRef<HTMLParagraphElement>(null);
+
+  // Runs again with each new list (`now`), so a return visit counts too.
+  useEffect(() => {
+    countToday();
+    return caughtUp.current ? watchCaughtUp(caughtUp.current) : undefined;
+  }, [now]);
 
   return (
     <div className="mx-auto max-w-3xl">
@@ -71,7 +83,7 @@ export default function TodayView({ articles, briefAt, now, categories, newSince
               <h2 className="text-[17px] font-semibold leading-snug">
                 <button
                   type="button"
-                  onClick={() => onOpen(a)}
+                  onClick={() => onOpen(a, placeOf(a, i))}
                   className="text-left text-gray-900 hover:text-blue-700 dark:text-gray-100 dark:hover:text-blue-400"
                 >
                   {a.title}
@@ -88,12 +100,12 @@ export default function TodayView({ articles, briefAt, now, categories, newSince
               </div>
               {!!a.coverage?.length && (
                 <div className="mt-1.5">
-                  <CoverageList article={a} onOpen={onOpen} />
+                  <CoverageList article={a} onOpen={(t) => onOpen(t, { ...placeOf(a, i), opened_from: 'coverage' })} />
                 </div>
               )}
             </div>
             {a.image_url ? (
-              <button type="button" onClick={() => onOpen(a)} tabIndex={-1} aria-hidden="true" className="self-start">
+              <button type="button" onClick={() => onOpen(a, placeOf(a, i))} tabIndex={-1} aria-hidden="true" className="self-start">
                 <Thumb src={a.image_url} className="h-16 w-16 sm:h-20 sm:w-28" />
               </button>
             ) : (
@@ -104,7 +116,7 @@ export default function TodayView({ articles, briefAt, now, categories, newSince
       </ol>
 
       <div className="py-8 text-center">
-        <p className="font-semibold text-green-700 dark:text-green-400">You&apos;re all caught up.</p>
+        <p ref={caughtUp} className="font-semibold text-green-700 dark:text-green-400">You&apos;re all caught up.</p>
         <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
           {next > now ? `The next edition is due around ${nextAt}.` : 'The next edition is due shortly.'}
         </p>

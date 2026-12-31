@@ -8,6 +8,8 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { useStoryCounts } from '@/hooks/useStoryCounts';
+import { StoryFacts } from '@/lib/analytics';
 import { failureMessage, readMinutes, readerHtml } from '@/lib/reader';
 import { ReaderResponse, ReaderTarget } from '@/lib/types';
 import { fetchReaderContent } from '@/lib/api';
@@ -15,15 +17,18 @@ import { timeAgo } from '@/lib/utils';
 
 interface ReaderModalProps {
   article: ReaderTarget;
+  /** Where it was opened, for the counts. */
+  story: StoryFacts;
   onClose: () => void;
 }
 
-export default function ReaderModal({ article, onClose }: ReaderModalProps) {
+export default function ReaderModal({ article, story, onClose }: ReaderModalProps) {
   const [reader, setReader] = useState<ReaderResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  useStoryCounts(story, reader, error, modalRef);
 
   // Fetch reader content on mount
   useEffect(() => {

@@ -29,7 +29,7 @@ Decisions made with the move (Nikhil): Google Analytics removed (it never worked
 - Static files only (`output: 'export'`), served by the Worker. No Next server runs.
 - **Today page** (#414 step 3, 3.4.0): the hourly brief as numbered rows with a finish line, "Covered by N outlets" lists, Fox and NPR marks on US politics stories, "New" marks since your last visit, and topic sections you pick (kept in the browser). Without a brief the first tab shows the full list with a note.
 - Every other tab: card grid with infinite scroll (cards carry the same marks and outlet lists), category tabs (one scrolling row on phones), debounced search, reader modal with DOMPurify (links open in a new tab, long links wrap, a message per failure reason), dark mode, `/article?url=` for shared links, `/about`.
-- Google Analytics removed. The API base is `/api/v1` on the same origin.
+- Google Analytics counts six things since Dec 31, 2026 (#805): [docs/analytics.md](docs/analytics.md). The API base is `/api/v1` on the same origin.
 - `/privacy` and `/support` are static pages in `web/public/` (opened from both apps).
 
 ### iOS App (SwiftUI): v2.2 on the App Store

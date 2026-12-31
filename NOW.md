@@ -6,13 +6,13 @@ Shipped work lives in CHANGELOG.md; this file looks forward only.
 
 ## Now
 
-Both apps are live. Nothing is being built.
+Both apps are live. Analytics is being added (#805): it is on the website, the apps come next.
 
 | What | Where it stands (Dec 31, 2026) |
 |-|-|
 | iPhone 2.2 | Live on the App Store since Dec 30, 9:23 PM PT |
 | Android 2.2.0 | Live on [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews) since Dec 30, 8:07 PM PT |
-| Website and server | Live, 3.10.3 |
+| Website and server | Live, 3.11.0, with the six counts |
 
 **Waiting on Google (#503)**
 - The second version of the Google Play text was sent for review on Dec 31, 2026. It goes live by itself on approval. Then #503 closes.
@@ -23,9 +23,9 @@ Both apps are live. Nothing is being built.
 - A source whose stories don't open in the reader goes, and gets a replacement that does (Nikhil, Nov 5): "its a stupid experience to have sources that dont show the story." Every candidate is tested through production's reader first.
 - General keeps a balance of right- and left-leaning outlets (Fox News and NPR News today).
 - Hindi and other non-Latin headlines stay hidden in every tab.
-- Privacy is not a design driver (Nikhil, Nov 1): don't lead with privacy or tracking arguments; when a feature changes what the privacy page or terms say, update them. The Android app has Google Analytics, its automatic counts only (Dec 30). The website and the iPhone app have none.
+- Privacy is not a design driver (Nikhil, Nov 1): don't lead with privacy or tracking arguments; when a feature changes what the privacy page or terms say, update them. The Android app has Google Analytics, its automatic counts only (Dec 30).
 - The aim (agreed with Nikhil, Dec 31): the reader is caught up, in as few taps and minutes as possible. "Not waste their time clicking. Do MORE with LESS."
-- Better anonymous analytics are wanted, to see how close we are to that aim (Nikhil, Dec 31, idea #805). The main number: visits that end with "You're all caught up", and the taps it took. What gets built is not agreed yet.
+- Better anonymous analytics are wanted, to see how close we are to that aim (Nikhil, Dec 31, idea #805). The main number: visits that end with "You're all caught up", and the taps it took. The six counts are in `docs/analytics.md`: the website first, then both apps. "Baby steps."
 - Personalization is explicit (topics the reader picks), not learned from clicks (#414).
 - No AI-written text on screen: AI groups, labels and ranks; every word shown is the publisher's.
 - Today is an hourly edition. Deals, betting, quizzes, listicles and celebrity items are dropped from every tab; how-to, opinion and features stay in tabs but never reach Today.

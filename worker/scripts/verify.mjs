@@ -123,7 +123,13 @@ for (const path of ['/', '/about', '/article?url=https%3A%2F%2Fexample.com', '/p
   check(`${path} 200 html`, r.status === 200 && (r.headers.get('content-type') ?? '').includes('text/html'), r.status);
   for (const h of SECURITY) check(`${path} ${h}`, r.headers.has(h));
   check(`${path} no unsafe-eval`, !(r.headers.get('content-security-policy') ?? '').includes('unsafe-eval'));
-  if (path === '/') check('no GA tag', !(await r.text()).includes('googletagmanager'));
+  check(`${path} lets Google Analytics in`, /connect-src[^;]*google-analytics\.com/.test(r.headers.get('content-security-policy') ?? ''));
+}
+{
+  const html = await (await get('/')).text();
+  const files = [...new Set(html.match(/\/_next\/static\/[^"\\]+\.js/g) ?? [])];
+  const code = await Promise.all(files.map(async (f) => (await get(f)).text()));
+  check('the site has its Google Analytics ID', code.some((c) => c.includes('G-E4EFWLZB1L')), `${files.length} files`);
 }
 {
   const r = await get('/no-such-page');

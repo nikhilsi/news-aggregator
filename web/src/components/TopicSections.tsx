@@ -7,6 +7,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { StoryPlace } from '@/lib/analytics';
 import { fetchArticles } from '@/lib/api';
 import { DEFAULT_TOPICS, saveTopics, useTopics } from '@/lib/topics';
 import { Article, Category, ReaderTarget } from '@/lib/types';
@@ -24,7 +25,7 @@ interface TopicSectionsProps {
   exclude: ReadonlySet<string>;
   newSince: number | null;
   refreshToken: number;
-  onOpen: (t: ReaderTarget) => void;
+  onOpen: (t: ReaderTarget, place: StoryPlace) => void;
   onSelectCategory: (id: string) => void;
 }
 
@@ -123,11 +124,11 @@ export default function TopicSections({ categories, exclude, newSince, refreshTo
               <p className="py-3 text-sm text-gray-500 dark:text-gray-400">Nothing beyond what Today shows.</p>
             ) : (
               <ul className="divide-y divide-gray-200 dark:divide-gray-800">
-                {s.rows.map((a) => (
+                {s.rows.map((a, i) => (
                   <li key={a.url} className="py-3">
                     <button
                       type="button"
-                      onClick={() => onOpen(a)}
+                      onClick={() => onOpen(a, { opened_from: 'topics', topic: s.id, position: i + 1 })}
                       className="text-left text-[15px] font-medium leading-snug text-gray-900 hover:text-blue-700 dark:text-gray-100 dark:hover:text-blue-400"
                     >
                       {a.title}
@@ -140,7 +141,10 @@ export default function TopicSections({ categories, exclude, newSince, refreshTo
                     </div>
                     {!!a.coverage?.length && (
                       <div className="mt-1.5">
-                        <CoverageList article={a} onOpen={onOpen} />
+                        <CoverageList
+                          article={a}
+                          onOpen={(t) => onOpen(t, { opened_from: 'coverage', topic: s.id, position: i + 1 })}
+                        />
                       </div>
                     )}
                   </li>
