@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.10.3] - 2026-12-31 - "No tracking" comes off the website
+
+- The About page, the site's description and the share picture no longer say "no tracking". The Android app has Google Analytics, and Nikhil wants better analytics everywhere.
+- The privacy page is unchanged. It already says what each app counts.
+
 ## [3.10.2] - 2026-12-31 - Google's badge on the website (#503)
 
 - Google's badge is next to Apple's at the end of Today, in the footer and on the About page. "Android is coming soon" is gone.

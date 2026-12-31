@@ -33,8 +33,8 @@ export default function AboutPage() {
 
         <p className="mb-4 leading-relaxed">
           ClearNews is a personal news reader. 51 sources across 15 categories.
-          RSS-driven, no clickbait, no tracking, no feed that learns from you. Read what you
-          want, in your own order.
+          RSS-driven, no clickbait, no feed that learns from you. Read what you want, in your
+          own order.
         </p>
 
         <p className="mb-4 leading-relaxed">

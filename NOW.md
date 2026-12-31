@@ -12,7 +12,7 @@ Both apps are live. Nothing is being built.
 |-|-|
 | iPhone 2.2 | Live on the App Store since Dec 30, 9:23 PM PT |
 | Android 2.2.0 | Live on [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews) since Dec 30, 8:07 PM PT |
-| Website and server | Live, 3.10.2 |
+| Website and server | Live, 3.10.3 |
 
 **Waiting on Google (#503)**
 - The second version of the Google Play text was sent for review on Dec 31, 2026. It goes live by itself on approval. Then #503 closes.
@@ -24,6 +24,7 @@ Both apps are live. Nothing is being built.
 - General keeps a balance of right- and left-leaning outlets (Fox News and NPR News today).
 - Hindi and other non-Latin headlines stay hidden in every tab.
 - Privacy is not a design driver (Nikhil, Nov 1): don't lead with privacy or tracking arguments; when a feature changes what the privacy page or terms say, update them. The Android app has Google Analytics, its automatic counts only (Dec 30). The website and the iPhone app have none.
+- Better anonymous analytics are wanted (Nikhil, Dec 31): "to understand user behavior and improve" the app. "every ap in the world does it." The plan is not agreed yet.
 - Personalization is explicit (topics the reader picks), not learned from clicks (#414).
 - No AI-written text on screen: AI groups, labels and ranks; every word shown is the publisher's.
 - Today is an hourly edition. Deals, betting, quizzes, listicles and celebrity items are dropped from every tab; how-to, opinion and features stay in tabs but never reach Today.
