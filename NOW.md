@@ -12,11 +12,10 @@ Both apps are live. Nothing is being built.
 |-|-|
 | iPhone 2.2 | Live on the App Store since Dec 30, 9:23 PM PT |
 | Android 2.2.0 | Live on [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews) since Dec 30, 8:07 PM PT |
-| Website and server | Live, 3.10.1 |
+| Website and server | Live, 3.10.2 |
 
-**Left to do (#503)**
-1. The website still says "Android is coming soon". Google's badge replaces those words in four places: `web/src/components/AppBadge.tsx`, `TodayView.tsx`, the footer in `layout.tsx` and the About page. It needs a deploy.
-2. The new store text from `playstore/metadata/` goes into Play Console. Nikhil approved it on Dec 30. Google Play still shows the first version.
+**Waiting on Google (#503)**
+- The second version of the Google Play text was sent for review on Dec 31, 2026. It goes live by itself on approval. Then #503 closes.
 
 ## Ruled decisions that govern next steps
 

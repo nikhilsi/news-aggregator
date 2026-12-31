@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.10.2] - 2026-12-31 - Google's badge on the website (#503)
+
+- Google's badge is next to Apple's at the end of Today, in the footer and on the About page. "Android is coming soon" is gone.
+- The footer's badges are 40 pixels high, Apple's minimum. They were 32.
+- The second version of the Google Play text (`playstore/metadata/`) was sent for Google's review the same day. The short description no longer says "No ads", because Google may not promote an app whose short description does.
+
+Deployed as Worker f1890b53. Live checks: 78 of 78.
+
 ## [iOS 2.2] - 2026-12-30 - On the App Store (#799, #501, #502)
 
 No server change. Build 7 went live at 9:23 PM PT, released by Apple on approval. It was submitted at 1:24 PM and skipped TestFlight, on Nikhil's word.

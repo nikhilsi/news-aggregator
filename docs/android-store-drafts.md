@@ -1,6 +1,6 @@
 # Google Play: the store entry
 
-**Status:** live on Google Play since Dec 30, 2026 with the first approved text. Nikhil approved a second version the same day. It is in `playstore/metadata/` and still has to go into Play Console (#503).
+**Status:** live on Google Play since Dec 30, 2026 with the first approved text. Nikhil approved a second version the same day. It is in `playstore/metadata/` and went to Google for review on Dec 31, 2026 (#503).
 
 ## 1. Files
 
