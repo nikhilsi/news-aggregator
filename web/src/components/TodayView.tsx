@@ -10,7 +10,7 @@ import { Article, Category, ReaderTarget } from '@/lib/types';
 import { timeAgo } from '@/lib/utils';
 import { isNew } from '@/lib/visits';
 import { BalanceMarks, CoverageList, NewMark, Thumb } from './StoryBits';
-import AppBadge from './AppBadge';
+import AppBadges from './AppBadges';
 import TopicSections from './TopicSections';
 
 /** The server rebuilds the brief hourly (worker/src/ai/brief.ts). */
@@ -109,9 +109,9 @@ export default function TodayView({ articles, briefAt, now, categories, newSince
           {next > now ? `The next edition is due around ${nextAt}.` : 'The next edition is due shortly.'}
         </p>
         <p className="mb-3 mt-6 text-balance text-sm text-gray-600 dark:text-gray-300">
-          ClearNews is also an app for iPhone. Android is coming soon.
+          ClearNews is also an app for iPhone and Android.
         </p>
-        <AppBadge />
+        <AppBadges />
       </div>
 
       <TopicSections

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import AppBadge from '@/components/AppBadge';
+import AppBadges from '@/components/AppBadges';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -43,12 +43,12 @@ export default function AboutPage() {
         </p>
 
         <p className="mb-4 leading-relaxed">
-          ClearNews is also an app for iPhone. It adds a morning edition and
-          breaking news alerts. Android is coming soon.
+          ClearNews is also an app for iPhone and Android. It adds a morning
+          edition and breaking news alerts.
         </p>
 
         <p className="mb-6">
-          <AppBadge />
+          <AppBadges />
         </p>
 
         <p className="mb-10 leading-relaxed">
