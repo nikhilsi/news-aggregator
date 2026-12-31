@@ -8,13 +8,16 @@ private struct TodayOnScreen: Equatable {
 
 struct HomeView: View {
     let home: HomeModel
+    /// Whether this tab shows, and not Settings.
+    let isShowing: Bool
     @Environment(\.scenePhase) private var scenePhase
     @State private var searchText = ""
     @State private var selectedTarget: ReaderTarget?
     private var notifications = NotificationService.shared
 
-    init(home: HomeModel) {
+    init(home: HomeModel, isShowing: Bool) {
         self.home = home
+        self.isShowing = isShowing
     }
 
     var body: some View {
@@ -72,7 +75,7 @@ struct HomeView: View {
             }
         }
         // Again with each load, so a return visit counts too.
-        .onChange(of: TodayOnScreen(shows: home.isToday && home.today.briefAt != nil && selectedTarget == nil, loads: home.today.loads), initial: true) { _, today in
+        .onChange(of: TodayOnScreen(shows: isShowing && home.isToday && home.today.briefAt != nil && selectedTarget == nil, loads: home.today.loads), initial: true) { _, today in
             if today.shows { home.counts.today() }
         }
         .task(id: scenePhase) {

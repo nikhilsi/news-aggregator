@@ -28,25 +28,25 @@ The names are the same on the website and in the apps.
 - **A visit** ends after 30 minutes away, as for the "New" marks. A reload, or closing and opening the app, stays in the same visit.
 - **`caught_up`** needs the reader to get to the line. Coming back to a page that was left at the end doesn't count.
 - **`opened_from`**: `today`, `coverage` (another outlet's headline under "Covered by"), `topics` (the sections under Today), `tab`, `search`, `link` (a shared story, on the website) or `alert` (a tapped notification, in the apps).
-- **`outlet`**: the outlet's name. For a shared story or an alert that names none, it is the site, like `npr.org`.
+- **`outlet`**: the outlet's name. For a shared story or a tapped alert it is the site, like `npr.org`.
 - **`topic`**: the story's main topic from the server, or its tab when it has none.
 - **`position`**: the story's place in its list, from 1.
 - **`tab`**: the tab's id. The first tab is `today`.
 - **`seconds`**: time on the screen. Time in the background doesn't count.
-- **`percent`**: the lowest point of the page the reader got to. A long story read to the end is 100. One that was opened and closed shows the first screen, often 10 to 30.
+- **`percent`**: the lowest point of the page the reader got to. A long story read to the end is 100. One that was opened and closed shows the first screen, often 10 to 30. Turning the phone in the middle of a story can move it a little.
 - **`read_minutes`**: the length the reader shows ("4 min read").
 - **`reason`**: the server's word (`forbidden`, `timeout`, `video`, `extraction_empty`, `error`), or `network`.
 - **`taps`**: stories opened, stories closed and tabs changed so far in the visit.
 
 A headline-only visit is a `today_open` and a `caught_up` with no `story_open` between them.
 
-On a phone that is locked in the middle of a story, `story_close` may never come. Google's own `user_engagement` count still has the time. The browser's Back to a shared story shows the page as it was left, and what is read after that isn't counted.
+On a phone that is locked in the middle of a story, `story_close` may never come. Google's own `user_engagement` count still has the time. The browser's Back to a shared story shows the page as it was left, and what is read after that isn't counted. When Android closes the app under an open story and brings it back, the story's seconds start again.
 
 ## What never goes to Google
 
 - A story's headline or address. The page address is sent without what follows the `?`.
 - The words of a search.
-- Anything from a device whose time zone is in Europe, where a site or an app has to ask first. UTC counts as Europe: it says nothing about the place, and most robots run on it. The same list is in `analytics.ts`, `Counting.kt` and `GoogleAnalytics.swift`. Change all three.
+- Anything from a device whose time zone is in Europe, where a site or an app has to ask first. UTC and GMT count as Europe: they say nothing about the place, and most robots run on them. The same list is in `analytics.ts`, `Counting.kt` and `GoogleAnalytics.swift`. Change all three.
 - Anything for ads. Google signals and ad personalization are off.
 
 The feed doesn't learn from any of this (#414). The privacy page says all of the above. Change it together with the counts.

@@ -9,7 +9,9 @@ struct ReaderView: View {
     @State private var readerContent: ReaderContent?
     @State private var isLoading = true
     @State private var error: String?
-    @State private var webViewHeight: CGFloat = 300
+    /// The text's height, once the page has told it.
+    @State private var webViewHeight = Self.unknownHeight
+    private static let unknownHeight: CGFloat = 300
     @State private var story: Counts.Story?
     @State private var seen = Seen()
 
@@ -94,7 +96,7 @@ struct ReaderView: View {
 
     /// Once the text is there: the lowest point that has been on screen, and the full length.
     private func look(at page: CGRect) {
-        guard readerContent?.isOk == true else { return }
+        guard readerContent?.isOk == true, webViewHeight != Self.unknownHeight else { return }
         seen.deepest = max(seen.deepest, seen.viewport - page.minY)
         seen.height = page.height
     }

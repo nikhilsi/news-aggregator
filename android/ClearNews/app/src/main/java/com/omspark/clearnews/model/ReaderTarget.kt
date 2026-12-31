@@ -1,6 +1,5 @@
 package com.omspark.clearnews.model
 
-import kotlinx.serialization.Serializable
 import java.time.Instant
 
 /**
@@ -17,7 +16,6 @@ data class ReaderTarget(
 )
 
 /** Where a story was opened from, for the counts (docs/analytics.md). */
-@Serializable
 data class StoryPlace(
     val openedFrom: String,
     val topic: String? = null,

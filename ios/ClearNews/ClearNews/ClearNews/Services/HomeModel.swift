@@ -38,7 +38,7 @@ final class HomeModel {
         tabs = CategoryService(api: api)
         topics = TopicSections(api: api, store: store)
         visits = Visits(store: store, now: now)
-        counts = Counts(store: store, now: now, send: count)
+        counts = Counts(store: store, clock: { ProcessInfo.processInfo.systemUptime }, send: count)
     }
 
     var isToday: Bool { category == Category.today && search.isEmpty }

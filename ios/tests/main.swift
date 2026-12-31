@@ -388,7 +388,7 @@ final class Sent { var lines: [String] = [] }
 func counting(_ store: UserDefaults? = nil, _ clock: Clock = Clock()) -> (Counts, Sent, Clock, UserDefaults) {
     let store = store ?? fresh().3
     let sent = Sent()
-    let counts = Counts(store: store, now: { clock.now }) { name, facts in
+    let counts = Counts(store: store, clock: { clock.now.timeIntervalSince1970 }) { name, facts in
         sent.lines.append(([name] + facts.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }).joined(separator: " "))
     }
     return (counts, sent, clock, store)
@@ -464,6 +464,35 @@ await test("counts: a tapped notification's story, opened before the app is on s
     check(sent.lines == ["story_open opened_from=alert outlet=npr.org", "story_failed opened_from=alert outlet=npr.org reason=forbidden"], "\(sent.lines)")
     counts.caughtUp()
     check(sent.lines.last == "caught_up seconds=0 stories_opened=1 taps=1", "it belongs to the new visit: \(sent.lines)")
+}
+
+await test("counts: a tapped notification's story, with the app still in memory") {
+    for newVisit in [false, true] {
+        let (counts, sent, clock, _) = counting()
+        counts.shown(newVisit: true)
+        counts.today()
+        clock.pass(minutes: seconds(10))
+        counts.hidden()
+        let story = counts.story(ReaderTarget(url: "https://www.npr.org/a", title: "A headline", sourceName: "NPR News"))
+        check(sent.lines.count == 1, "waits until the visit is known: \(sent.lines)")
+        counts.shown(newVisit: newVisit)
+        counts.today()
+        clock.pass(minutes: seconds(4))
+        story.closed(share: 1, readMinutes: 0)
+        counts.caughtUp()
+        check(sent.lines.filter { $0 == "today_open" }.count == (newVisit ? 2 : 1), "\(sent.lines)")
+        check(sent.lines.last == "caught_up seconds=\(newVisit ? 4 : 14) stories_opened=1 taps=2", "\(sent.lines)")
+    }
+}
+
+await test("counts: Control Center over the app changes nothing") {
+    let (counts, sent, _, _) = counting()
+    counts.shown(newVisit: true)
+    counts.hidden()
+    counts.today()
+    counts.shown(newVisit: false)
+    counts.today()
+    check(sent.lines == ["today_open"], "\(sent.lines)")
 }
 
 await test("counts: a chosen tab, not the one that already shows or one the app opens itself") {

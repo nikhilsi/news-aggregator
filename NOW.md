@@ -6,13 +6,21 @@ Shipped work lives in CHANGELOG.md; this file looks forward only.
 
 ## Now
 
-Both apps are live. Analytics is being added (#805): it is on the website, the apps come next.
+Both apps are live. Analytics is being added (#805): it is on the website, and version 2.3 of both apps is built.
 
 | What | Where it stands (Dec 31, 2026) |
 |-|-|
 | iPhone 2.2 | Live on the App Store since Dec 30, 9:23 PM PT |
 | Android 2.2.0 | Live on [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews) since Dec 30, 8:07 PM PT |
 | Website and server | Live, 3.11.0, with the six counts |
+
+**Version 2.3 of both apps (#805)**
+
+Built, tested and reviewed. Nothing has been sent to a store. In this order, on Nikhil's go:
+
+1. Deploy the website, for the privacy page that covers the apps' counts.
+2. iPhone 2.3 (build 8): `ios/scripts/testflight-upload.sh`, the new text from `appstore/metadata/`, and the App Privacy answers in App Store Connect (they have to match `PrivacyInfo.xcprivacy`: Device ID, Product Interaction and Coarse Location, for analytics, not linked, no tracking). Then submit.
+3. Android 2.3.0 (versionCode 3): the bundle, the new text from `playstore/metadata/`, and a look at the data safety form. Then submit.
 
 **Waiting on Google (#503)**
 - The second version of the Google Play text was sent for review on Dec 31, 2026. It goes live by itself on approval. Then #503 closes.

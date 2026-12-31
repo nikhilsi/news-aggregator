@@ -200,5 +200,5 @@ const EUROPE_ELSEWHERE = new Set([
   'Atlantic/Azores', 'Atlantic/Canary', 'Atlantic/Madeira', 'Atlantic/Reykjavik',
   'Arctic/Longyearbyen', 'Africa/Ceuta', 'Asia/Nicosia', 'Asia/Famagusta',
   'America/Cayenne', 'America/Guadeloupe', 'America/Marigot', 'America/Martinique',
-  'Indian/Mayotte', 'Indian/Reunion', 'UTC', 'Etc/UTC',
+  'Indian/Mayotte', 'Indian/Reunion', 'UTC', 'Etc/UTC', 'GMT',
 ]);

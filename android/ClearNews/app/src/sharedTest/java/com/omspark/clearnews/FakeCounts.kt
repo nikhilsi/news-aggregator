@@ -11,5 +11,5 @@ class FakeCounts : CountSink, VisitCountStore {
         sent += (listOf(name) + facts.map { (key, value) -> "$key=$value" }).joinToString(" ")
     }
 
-    fun make(now: () -> Instant) = Counts(this, this, now)
+    fun make(now: () -> Instant) = Counts(this, this) { now().toEpochMilli() / 1000.0 }
 }

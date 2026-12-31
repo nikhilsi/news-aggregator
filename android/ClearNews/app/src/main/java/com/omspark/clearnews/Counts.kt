@@ -4,8 +4,6 @@ import com.omspark.clearnews.model.ReaderTarget
 import com.omspark.clearnews.model.TODAY
 import com.omspark.clearnews.util.siteName
 import kotlinx.serialization.Serializable
-import java.time.Duration
-import java.time.Instant
 import kotlin.math.roundToInt
 
 /** Takes the counts away: Google Analytics in the app (Counting.kt), a list in the tests. */
@@ -32,27 +30,39 @@ interface VisitCountStore {
  * Six counts that say whether a reader got caught up without wasted taps. The names and what each one means are in
  * docs/analytics.md, and the website and the iPhone app use the same ones (web/src/lib/analytics.ts).
  */
-class Counts(private val sink: CountSink, private val store: VisitCountStore, private val now: () -> Instant) {
-    private var visit = VisitCounts()
+class Counts(
+    private val sink: CountSink,
+    private val store: VisitCountStore,
+    /** Seconds that only go up, whatever happens to the phone's time. */
+    private val clock: () -> Double,
+) {
+    /** Null until the app has been on screen once. */
+    private var known: VisitCounts? = null
+    private var visit: VisitCounts
+        get() = known ?: VisitCounts()
+        set(value) {
+            known = value
+        }
 
     /** Since when the app has been on screen; null while it isn't. */
-    private var since: Instant? = null
+    private var since: Double? = null
     private var before = 0.0
 
-    private fun sinceShown(): Double = since?.let { Duration.between(it, now()).toMillis() / 1000.0 } ?: 0.0
+    private fun sinceShown(): Double = since?.let { clock() - it } ?: 0.0
 
     /** Seconds the app has been on screen since it started. Time in the background doesn't count. */
     private fun onScreen(): Double = before + sinceShown()
 
     fun shown(newVisit: Boolean) {
-        visit = if (newVisit) VisitCounts() else store.counts
-        since = now()
+        visit = if (newVisit) VisitCounts() else known ?: store.counts
+        since = clock()
     }
 
     fun hidden() {
-        store.counts = visit.copy(seconds = visit.seconds + sinceShown())
+        visit = visit.copy(seconds = visit.seconds + sinceShown())
         before = onScreen()
         since = null
+        store.counts = visit
     }
 
     private fun tap(name: String, facts: Map<String, Any>) {

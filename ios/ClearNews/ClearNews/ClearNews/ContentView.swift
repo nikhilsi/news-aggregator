@@ -12,7 +12,7 @@ struct ContentView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            HomeView(home: home)
+            HomeView(home: home, isShowing: tab == .home)
                 .tabItem {
                     Label("Home", systemImage: "newspaper")
                 }

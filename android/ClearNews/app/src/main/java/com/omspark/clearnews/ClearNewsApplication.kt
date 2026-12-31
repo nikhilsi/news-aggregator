@@ -2,6 +2,7 @@ package com.omspark.clearnews
 
 import android.app.Application
 import android.os.Build
+import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -32,7 +33,7 @@ class ClearNewsApplication : Application(), SingletonImageLoader.Factory {
     val settings by lazy { AppSettings(this) }
     private val phoneVisits by lazy { PhoneVisits(this) }
     val visits: VisitStore get() = phoneVisits
-    var counts: Counts by lazyVar { Counts(GoogleCounts(this), phoneVisits) { now() } }
+    var counts: Counts by lazyVar { Counts(GoogleCounts(this), phoneVisits) { SystemClock.elapsedRealtime() / 1000.0 } }
 
     /** The calls that keep the server and Firebase in step with the switches outlive any screen. */
     private val background = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
