@@ -22,9 +22,6 @@ Built, tested and reviewed. Nothing has been sent to a store. In this order, on 
 2. iPhone 2.3 (build 8): `ios/scripts/testflight-upload.sh`, the new text from `appstore/metadata/`, and the App Privacy answers in App Store Connect (they have to match `PrivacyInfo.xcprivacy`: Device ID, Product Interaction and Coarse Location, for analytics, not linked, no tracking). Then submit.
 3. Android 2.3.0 (versionCode 3): the bundle, the new text from `playstore/metadata/`, and a look at the data safety form. Then submit.
 
-**Waiting on Google (#503)**
-- The second version of the Google Play text was sent for review on Dec 31, 2026. It goes live by itself on approval. Then #503 closes.
-
 ## Ruled decisions that govern next steps
 
 - No alert for sources that stop working (Nikhil, Dec 30, on #417): "no need for that. over engineering." `verify.mjs` shows it when run by hand.
