@@ -138,7 +138,7 @@ app.get('/api/v1/articles/reader', async (c) => {
   return c.json(await readCached(c.env.CACHE, url, meta, own, (p) => c.executionCtx.waitUntil(p), c.env.PHOTO_KEY));
 });
 
-// The morning edition sign-up (#435, docs/435-notifications-design.md 6.1). The app
+// The morning edition sign-up (#435, docs/notifications.md section 2). The app
 // sends its whole state; "morning": null turns it off. New and additive: the
 // published paths and fields are untouched.
 const TOKEN_RE = /^[0-9a-f]{64,200}$/i;
@@ -176,7 +176,7 @@ app.post('/api/v1/notifications', signUpBody, async (c) => {
   if (!android && b.platform !== 'ios') errors.push(bodyError('platform', "Input should be 'ios' or 'android'", b.platform, 'literal_error'));
   if (android) {
     if (typeof b.token !== 'string' || !ANDROID_ID_RE.test(b.token)) {
-      errors.push(bodyError('token', 'Input should be an installation ID: 16 to 1024 characters', b.token));
+      errors.push(bodyError('token', 'Input should be an installation ID: 16 to 64 characters', b.token));
     }
   } else if (typeof b.token !== 'string' || !TOKEN_RE.test(b.token)) {
     errors.push(bodyError('token', 'Input should be a push token: hex, 64 to 200 characters', b.token));
