@@ -19,7 +19,7 @@ Both apps are live. Analytics is being added (#805): it is on the website, and v
 | What | Where it stands (Dec 31, 2026) |
 |-|-|
 | iPhone 2.3 (build 8) | In Apple's review since 5:19 PM PT. Goes live by itself |
-| Android 2.3.0 (versionCode 3) | Sent to Google about 5:30 PM PT, with the new description. Goes live by itself |
+| Android 2.3.0 (versionCode 3) | Sent to Google about 5:22 PM PT, with the new description. Goes live by itself |
 
 When each is live:
 
