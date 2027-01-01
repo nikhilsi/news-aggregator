@@ -1,18 +1,20 @@
 # Archive
 
-Plans, designs and reviews whose work is done. They say what was true on their date, not today. The live docs are listed in the [README](../../README.md).
+Designs and measurements that the code or a live doc still points to. They say what was true on their date, not today.
 
-| Doc | What it was |
+| Doc | Why it is kept |
 |-|-|
-| [2026-02-project-design.md](2026-02-project-design.md) | The first design of ClearNews, with a Python server. Was `PROJECT.md` |
-| [2026-02-ios-plan.md](2026-02-ios-plan.md) | The plan for iPhone 1.0. Was `iosplan.md` |
-| [2026-02-app-store-first-submission.md](2026-02-app-store-first-submission.md) | The full App Store guide, with the one-time setup and every API body |
-| [2026-03-android-app.md](2026-03-android-app.md) | The first Android app |
-| [2026-11-cloudflare-move-spec.md](2026-11-cloudflare-move-spec.md) | The spec for the move to Cloudflare |
-| [2026-11-cloudflare-switchover.md](2026-11-cloudflare-switchover.md) | The gate, the switchover and its record |
-| [2026-11-414-today-design.md](2026-11-414-today-design.md) | Today: the design and the measurements behind its numbers |
-| [2026-11-435-notifications-design.md](2026-11-435-notifications-design.md) | Alerts: the design, the test of Apple's service, the sources |
-| [2026-11-ios-2.1-test-checklist.md](2026-11-ios-2.1-test-checklist.md) | The phone checklist for iPhone 2.1 |
-| [2026-12-android-2.2-spec.md](2026-12-android-2.2-spec.md) | The full spec for Android 2.2, with its decisions and steps |
-| [2026-12-android-store-entry.md](2026-12-android-store-entry.md) | The Google Play entry and the data safety answers |
-| [reviews/](reviews/) | Inventory, research and independent reviews, by date |
+| [2026-11-414-today-design.md](2026-11-414-today-design.md) | The measurements behind Today's numbers |
+| [2026-11-435-notifications-design.md](2026-11-435-notifications-design.md) | Why alerts work the way they do, and Apple's and Google's rules |
+| [reviews/2026-11-01-inventory.md](reviews/2026-11-01-inventory.md) | Codes such as "O8" and "inventory 2.7" in code comments |
+| [reviews/2026-11-01-spec-review.md](reviews/2026-11-01-spec-review.md) | Codes such as "R5" in code comments |
+| [reviews/2026-11-01-reader-investigation.md](reviews/2026-11-01-reader-investigation.md) | What `measure-reader.mjs` measures, and the first results |
+| [reviews/2026-11-01-sources-research.md](reviews/2026-11-01-sources-research.md) | How the sources were picked |
+| [reviews/2026-11-05-source-replacements.md](reviews/2026-11-05-source-replacements.md), [reviews/2026-12-30-source-replacements.md](reviews/2026-12-30-source-replacements.md) | Tested feeds, spares included |
+
+**Older ones are in git's history.** The commit `63dd0a1` still has them all: the first design (`PROJECT.md`), the plans for the first iPhone and Android apps, the Cloudflare move, the full Android 2.2 spec, the App Store guide for a first submission, and the other reviews. For example:
+
+```bash
+git show 63dd0a1:docs/archive/2026-02-app-store-first-submission.md
+git ls-tree -r --name-only 63dd0a1 docs/archive
+```

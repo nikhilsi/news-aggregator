@@ -63,7 +63,7 @@ Alerts work in TestFlight and App Store builds only. Builds from Xcode get none.
 | Any `410` | Deletes the phone |
 | `400 BadDeviceToken`, `400 DeviceTokenNotForTopic` | Deletes the phone, with a guard: when most of a minute's sends fail alike and two or more of those phones had a delivery before, they are kept |
 | `403 ExpiredProviderToken` | Signs a new login and tries once more |
-| Other `403`, `400 BadTopic`, `400 TopicDisallowed` | A setup problem. Stops this minute, logs an error, deletes nothing |
+| Other `403`, `400 BadTopic`, `400 TopicDisallowed`, `400 MissingTopic` | A setup problem. Stops this minute and logs an error. The phone is kept |
 | `429`, any `5xx` | Tries again 15 minutes later, inside the hour |
 | No answer in 5 seconds | Counts as sent, and stops this minute |
 | Anything else | Logs it and keeps the phone |
@@ -78,7 +78,7 @@ Apple's login is signed with `APNS_KEY`, kept in SQLite and renewed after 50 min
 - **The bar:** 5 outlets, the first article under 6 hours old, and at least one article labeled news with importance 4 or 5. The numbers are the variables `BREAKING_MIN_OUTLETS` and `BREAKING_MIN_IMPORTANCE` in `wrangler.jsonc`.
 - **The headline** is from the article with the highest importance, then the newest.
 - **Decided once.** The story's addresses are remembered for 3 days, so it doesn't alert twice. After 2 quiet days a story can count as new.
-- **Labels still missing:** the story waits. All there and none fits: it is skipped.
+- **No fitting article yet:** while some of its articles have no labels, the story waits. Once all have them, it is skipped.
 - **At night** nothing goes out. The morning edition has those stories. Apple and Google also drop a late breaking alert at 10 PM on the phone's clock.
 - **No second tries.** The story was that minute's.
 

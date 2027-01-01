@@ -29,13 +29,13 @@ The names are the same on the website and in the apps.
 - **`caught_up`** needs the reader to get to the line. Coming back to a page that was left at the end doesn't count.
 - **`opened_from`**: `today`, `coverage` (another outlet's headline under "Covered by"), `topics` (the sections under Today), `tab`, `search`, `link` (a shared story, on the website) or `alert` (a tapped notification, in the apps).
 - **`outlet`**: the outlet's name. For a shared story or a tapped alert it is the site, like `npr.org`.
-- **`topic`**: the story's main topic from the server, or its tab when it has none. For a story opened under "Your topics" it is that section.
+- **`topic`**: the story's main topic from the server, or its tab when it has none. For a story opened under "Your topics" it is that section. A shared story or a tapped alert has none.
 - **`position`**: the story's place in its list, from 1.
 - **`tab`**: the tab's id. The first tab is `today`.
 - **`seconds`**: time on the screen. Time in the background doesn't count.
 - **`percent`**: the lowest point of the page the reader got to. A long story read to the end is 100. One that was opened and closed shows the first screen, often 10 to 30. Turning the phone in the middle of a story can move it a little.
 - **`read_minutes`**: the length the reader shows ("4 min read").
-- **`reason`**: the server's word (`forbidden`, `timeout`, `video`, `extraction_empty`, `error`), or `network`. `timeout` is also when the phone or the browser stopped waiting. The website can send `unknown`.
+- **`reason`**: the server's word (`forbidden`, `timeout`, `video`, `extraction_empty`, `error`), or `network` for any other request that failed, our server's own errors included. `timeout` is also when the phone or the browser stopped waiting. `unknown` is an answer without a reason.
 - **`taps`**: stories opened, stories closed and tabs changed so far in the visit.
 
 A headline-only visit is a `today_open` and a `caught_up` with no `story_open` between them.

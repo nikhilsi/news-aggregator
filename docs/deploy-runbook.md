@@ -1,6 +1,6 @@
 # Deploy runbook: ClearNews on Cloudflare
 
-How to build, test, deploy, check and roll back the `clearnews` Worker. How it works: [cloudflare-architecture.md](cloudflare-architecture.md). The November 2026 move itself: [archive/2026-11-cloudflare-switchover.md](archive/2026-11-cloudflare-switchover.md).
+How to build, test, deploy, check and roll back the `clearnews` Worker. How it works: [cloudflare-architecture.md](cloudflare-architecture.md).
 
 ## Access
 
@@ -14,7 +14,11 @@ How to build, test, deploy, check and roll back the `clearnews` Worker. How it w
 
 ## Everyday
 
-All commands run from `worker/`.
+All commands run from `worker/`. The scripts load the token themselves. **A plain `npx wrangler` command doesn't,** and would use the Mac's default login, which is ParkPro's. Load it first, in the same shell:
+
+```bash
+set -a; source ~/.secrets/cloudflare/clearnews.env; set +a
+```
 
 | Step | Command | What it does |
 |-|-|-|
@@ -24,7 +28,7 @@ All commands run from `worker/`.
 | Brief replay | `node scripts/replay-brief.mjs [runs] [relabel]` | Before changing a label or editor prompt: rebuilds Today from production's stored data with the real models and the code on disk, writing nothing. `relabel` first relabels every stored article and lists what changed. |
 | Reader measurement | `node scripts/measure-reader.mjs run [per-source] [id,id]`, `report <run>`, `compare <older> <newer>` | Before and after a reader change (#436): the newest 5 articles of every enabled source through production's reader, paced under its rate limit, scored for text cut short, page junk, empty blocks, repeats and the photo shown twice, with a table per source. `run` compares with the previous run of the same shape. Read-only on production; runs are kept in `.fixtures/reader-runs/`. To try a change before deploying: `scripts/dev.sh start`, then `READER_BASE=http://localhost:8787 SAMPLE_FROM=<a production run> node scripts/measure-reader.mjs run` reads the same articles through the local Worker (pages come from this Mac, not Cloudflare). |
 | Local site | `scripts/dev.sh start` / `stop` | A local Worker on :8787 serving a copy of production's `feed` (read-only on production; written to local KV only). Build the site first. Logs and PID in `.wrangler/dev/`. |
-| Breaking news | Workers Logs, `msg` = `breaking story` | One line per story that crossed the bar: `decision` send or skip with `why`, outlets, age in minutes, headline, importance, and the phones it reached. The bar is the vars `BREAKING_MIN_OUTLETS` and `BREAKING_MIN_IMPORTANCE` in `wrangler.jsonc`; to test with a lower bar, `npx wrangler deploy --var BREAKING_MIN_OUTLETS:3 --var BREAKING_MIN_IMPORTANCE:3` (token loaded), then `npm run deploy` to restore it. |
+| Breaking news | Workers Logs, `msg` = `breaking story` | One line per story that crossed the bar: `decision` send or skip with `why`, outlets, age in minutes, headline, importance, and the phones it reached. The bar is the vars `BREAKING_MIN_OUTLETS` and `BREAKING_MIN_IMPORTANCE` in `wrangler.jsonc`. **Never lower it on production for a test:** every reader with breaking news on would get the alert. Test the rule in `test/breaking.test.ts`, and the sending with `fcm-test.mjs` (Android) or a TestFlight build. |
 | Morning edition | Workers Logs, `msg` = `morning edition` | One line per minute in which a device was due: sent, removed, retried, skipped (no fresh brief, no key) or stopped (time budget, a setup error from Apple), with each failure's status, reason and the token's first 8 characters. Logged as an error when nothing was sent and something failed. Devices sign up with `POST /api/v1/notifications` (#435). |
 | Android alerts | Workers Logs, `msg` = `android morning edition` or `android breaking story` | The same fields as the iPhone's lines. A breaking story is logged only when an Android phone had it due; the `breaking story` line has every decision. `stopped` starting with `setup` means Google refused our key, project or message, or gave no login in time; no phone was deleted for it. `android device list filling up` appears from 8,000 of 10,000 phones. |
 | What was sent | `node scripts/alerts-log.mjs` | The last 5 days of morning editions and breaking stories, iPhone and Android, from the server's logs. Read-only. |
@@ -46,6 +50,5 @@ swiftc -O $APP/Models/Article.swift $APP/Models/Category.swift $APP/Models/Reade
 
 ## Rollback
 
-- **Bad code:** `npx wrangler rollback` (or pick an earlier version under Workers & Pages, clearnews, Deployments). KV needs nothing: a version that cannot read the stored `state` does a full run and rebuilds it within a minute.
-- **A version with another `FEED_VERSION`** (`src/types.ts`) can't read the stored `feed`. The lists are then empty until the next article or label changes. Check `/api/v1/status` after such a deploy or rollback.
-- **Never run `cutover.mjs detach` or `rehearse`.** They point a hostname at the old droplet's address, which is no longer ours.
+- **Bad code:** load the token (above), then `npx wrangler rollback` (or pick an earlier version under Workers & Pages, clearnews, Deployments). KV needs nothing: a version that cannot read the stored `state` does a full run and rebuilds it within a minute.
+- **A version with another `FEED_VERSION` or `AI_VERSION`** (`src/types.ts`) can't read the stored `feed` or the labels ([architecture](cloudflare-architecture.md), section 2). The lists are then empty until the next article or label changes. Check `/api/v1/status` after such a deploy or rollback.

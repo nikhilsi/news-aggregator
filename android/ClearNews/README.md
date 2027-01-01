@@ -1,6 +1,6 @@
 # ClearNews for Android
 
-The Android app, in Kotlin with Jetpack Compose. Package `com.omspark.clearnews`. It ships on [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews) only. Live version: [CURRENT_STATE.md](../../CURRENT_STATE.md).
+The Android app, in Kotlin with Jetpack Compose. Package `com.omspark.clearnews`. It ships on [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews) only. Live version: [NOW.md](../../NOW.md).
 
 - How each part works: [docs/android-spec.md](../../docs/android-spec.md)
 - The API it reads: [docs/cloudflare-architecture.md](../../docs/cloudflare-architecture.md)
@@ -43,7 +43,7 @@ Without the Firebase file the app builds and runs, hides alerts and counts nothi
 - **Emulators:** `cn-api37-pixel8a` (Android 17), `cn-api26-pixel2` (Android 8) and `cn-api37-tablet`. ClearNews's names start with `cn-` and use port 5578. The scripts never touch a phone or another app's emulator. Never run `adb kill-server`.
 - The UI tests use stand-ins for the server, Firebase and Google Analytics.
 - `sweep.sh` needs ImageMagick (`magick`).
-- After a change to the topic sections, `android/scripts/compare-topics.mjs` compares them with the website's rules on live stories.
+- After a change to the topic sections, run `LiveTest` with `-Plive=true --rerun`, then `node ../scripts/compare-topics.mjs`. It compares them with the website's rules on the stories `LiveTest` just read.
 - GitHub runs the unit tests, lint and an unsigned release build on every push to main that touches the app (`.github/workflows/android-check.yml`).
 
 ## Release
@@ -51,7 +51,7 @@ Without the Firebase file the app builds and runs, hides alerts and counts nothi
 Submitting needs Nikhil's go.
 
 1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`. Every upload needs a new code.
-2. Run the unit tests, lint, and the UI tests on Android 17 and Android 8.
+2. Run the unit tests, lint, and the UI tests on Android 17 and Android 8. If the alerts changed, also send one to the signed release build on an emulator (`worker/scripts/fcm-test.mjs`, in the [runbook](../../docs/deploy-runbook.md)): the UI tests use a stand-in for Firebase.
 3. Update `playstore/metadata/`. Nikhil approves the text. The two stores share one wording.
 4. `./gradlew bundleRelease`. The bundle is `app/build/outputs/bundle/release/app-release.aab`.
 5. In Play Console (the OmSpark account), Production, Create new release: upload the bundle, paste `release_notes.txt` and save. A warning about debug symbols is normal.

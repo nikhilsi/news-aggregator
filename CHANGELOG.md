@@ -145,7 +145,7 @@ No server change. Build 6 went live at 9:21 AM PT, released by Apple on approval
 - Two API tests seeded articles dated Nov 1 and began failing on Nov 9, when those turned older than the 7-day limit. They now date articles relative to the day they run.
 
 ### Reviews
-- The design had an independent review (12 findings, all answered: `docs/archive/reviews/2026-11-09-notifications-design-review.md`). A probe Worker proved `fetch()` from a Durable Object reaches Apple over HTTP/2, then was deleted.
+- The design had an independent review (12 findings, all answered: in git, `63dd0a1`). A probe Worker proved `fetch()` from a Durable Object reaches Apple over HTTP/2, then was deleted.
 - A breaker pass on the built server found 14 problems (5 medium, 9 low), all fixed before deploy. Among them: overlapping runs could send twice, a timeout was retried though Apple may have delivered, time zone spellings could grow a cache, and the body was read before the size check. Its re-check of the fixes found 4 more (a connection failing at once marked every device sent; the deletion guard missed a case; real uninstalls could be held; nudging the time resent), also fixed. 155 tests.
 
 ---

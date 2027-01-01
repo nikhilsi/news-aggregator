@@ -1,157 +1,63 @@
-# Claude Code Development Guide
+# ClearNews
 
----
-**Last Updated**: December 30, 2026
-**Purpose**: Rules and workflow for working with this codebase
----
+A calm news reader: a website, an iPhone app and an Android app on one Cloudflare Worker. The aim is a reader who is caught up in as few taps and minutes as possible. Weigh every change against it.
 
-## 🎯 Starting a New Session
+It is a small project for a few readers, made with care. Prefer the simple way.
 
-**Read these docs in order:**
+Start with [NOW.md](NOW.md). The [README](README.md) lists every doc and what it answers. The CenterEye area is `clearnews`.
 
-1. **CLAUDE.md** (this file) - Rules & workflow
-2. **README.md** - Project overview
-3. **PROJECT.md** - Full architecture, tech stack, data model, API design, source registry
-4. **CURRENT_STATE.md** - What's built & current status
-5. **CHANGELOG.md** - Version history & recent changes
-6. **docs/cloudflare-architecture.md** - How the Worker, cron, storage and reader work; the API contract the apps rely on
-7. **web/README.md** - Pages, components, hooks
-8. **NOW.md** - What to work on next
-9. **`git log --oneline -10`** - Recent commits
+## Go ahead, or ask
 
-**Optional** (if relevant to task):
-- **ios/README.md** - SwiftUI app structure
-- **docs/android-spec.md** - Android app: structure, rules and the build steps
-- **worker/src/sources.ts** - News source configuration
+- Commit and push without asking. One logical change per commit, with the reason in the message.
+- These need Nikhil's go each time, because they reach readers or can't be taken back: deploys, store submissions, TestFlight builds for testers, DNS and mail records, secrets, and deleting data.
+- New text that readers see needs his OK first.
 
+## Commands
 
----
-
-## 🚨 Critical Rules
-
-### Critical Rules (Non-Negotiable)
-1. **Unauthorized commits** - NEVER commit without explicit approval
-2. **Unauthorized deploys** - NEVER deploy to production unless explicitly told
-3. **Over-engineering** - KISS principle always
-4. **Not reading requirements** - Full attention to specs, read PROJECT.md thoroughly
-5. **Being lazy** - Read ALL the docs before starting
-6. **Lying or pretending** - Say "I don't know" if unsure
-7. **Not thinking critically** - Question things that don't make sense
-
-### How to Be a True Partner
-- **Thoughtful design first** - Discuss before coding
-- **One piece at a time** - Complete, review, then proceed
-- **KISS principle** - Simple > clever
-- **Explicit permission** - Get approval before every commit
-- **Challenge bad ideas** - Don't just agree
-- **Ask clarifying questions** - Don't assume
-- **Think consequences** - Maintenance, performance, edge cases
-
----
-
-## 💻 Development Standards
-
-### Code Quality
-- **Python**: Type hints, async/await, proper error handling
-- **TypeScript**: NO `any` types, proper interfaces
-- **Frontend**: Follow Prettier (single quotes, semicolons)
-- **Testing**: Write tests before committing
-- **Documentation**: Keep docs current with code
-
-### Git Workflow
-- **Atomic commits** - One logical change per commit
-- **Clear messages** - Descriptive, explain the why
-- **NO attribution** - Never include "Generated with Claude"
-- **Working state** - Every commit leaves code functional
-
-### Core Development Principles
-1. **No Shortcuts** - Build properly from ground up
-2. **Work Slowly** - Understand before implementing
-3. **No Assumptions** - Verify against existing code
-4. **Production Mindset** - Build as if going to production
-
----
-
-## 🏗️ Architecture Summary
-
-**This is a personal news aggregator with three clients sharing one Cloudflare Worker.**
-
-```
-Next.js Web App    ──┐
-iOS SwiftUI App    ──┼──▶  Cloudflare Worker  ──▶  RSS feeds
-Android Compose App ─┘     (site, API, cron; KV)
-```
-
-**Key architectural decisions:**
-- **One Cloudflare Worker** (`worker/`) - serves the site (Next.js static export from `web/`), the API on `/api/v1/*` and `/health`, and a Cron Trigger. No user accounts. Three Worker secrets: `PHOTO_KEY` (reader photo addresses), `APNS_KEY` (Apple push key, #435) and `FCM_SERVICE_ACCOUNT` (Firebase sender, #426).
-- **Notifications** (#435, #487, #426) - the apps sign up with `POST /api/v1/notifications`; the device lists are tables in the Refresher Durable Object's SQLite storage, one for iPhones and one for Android; each minute the cron sends the morning edition and breaking news to Apple's push service (`docs/435-notifications-design.md`), then to Firebase (`docs/android-spec.md` section 11).
-- **Cron refresh** - Every minute the cron refetches sources whose last check is 15 minutes old (conditional GETs), looks up missing og:images, and writes the merged lists to Workers KV. Requests only read KV. Status per source: `GET /api/v1/status`.
-- **Fixed by the published apps** - The hostname, the `/api/v1` paths, every JSON field the iOS and Android apps decode, and `/article?url=` must not change (`docs/cloudflare-architecture.md`).
-- **Source registry** - All news sources defined in `worker/src/sources.ts`. Adding or removing a source is a one-line change plus a deploy.
-- **RSS only** - Free RSS feeds. FMP (financial API) was dropped in Nov 2026.
-- **Reader view** - Article extraction (Mozilla Readability) with SSRF checks on every redirect hop and allowlist HTML sanitization (sanitize-html)
-
-**Architecture on Cloudflare: `docs/cloudflare-architecture.md`. Older design history: PROJECT.md**
-
----
-
-## 🗄️ Tech Stack
-
-| Layer | Technology |
-|-|-|
-| API and cron | TypeScript / Hono on Cloudflare Workers |
-| Storage | Workers KV (written only by the Cron Trigger); the notification device list in the Refresher Durable Object's SQLite |
-| Web Frontend | Next.js (React) / Tailwind |
-| iOS App | Swift / SwiftUI |
-| Android App | Kotlin / Jetpack Compose / Material 3 |
-| Deployment | Cloudflare Workers, OmSpark account (ClearNews token) |
-
----
-
-## 🗄️ Environment Setup
-
-No API keys to set up locally. The deploy token lives in `~/.secrets/cloudflare/clearnews.env`; never use the Mac's default wrangler login. Worker secrets (`PHOTO_KEY`, `APNS_KEY`, `FCM_SERVICE_ACCOUNT`) live only in Cloudflare; the Apple keys are in `~/.secrets/apple/` and the Firebase files in `~/.secrets/firebase/` (`docs/deploy-runbook.md`). The Android signing key is in `android/ClearNews/keystore/` (gitignored), backed up in `~/.secrets/android/`.
-
-**Starting Dev:**
 ```bash
-# Site (static export), needed by the Worker tests and wrangler dev
+# The site. The Worker's tests need it built.
 cd web && NEXT_PUBLIC_API_URL=/api/v1 npx next build
 
-# Worker: tests, then a local server; GET /__scheduled runs the cron once
-cd worker && npm test && npm run dev
+# The Worker, from worker/
+npm test                                    # everything
+TZ=UTC npx vitest run test/api.test.ts      # one file
+npm run typecheck
+scripts/dev.sh start                        # the site with live stories on :8787; then: stop
+npm run deploy && npm run verify            # only on Nikhil's go
+
+# iPhone, from the repo's root
+ios/tests/run.sh                            # the rules, on the Mac
+ios/tests/walk.sh                           # the app, on a simulator
+
+# Android, from android/ClearNews
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home ANDROID_HOME=~/Library/Android/sdk
+./gradlew testDebugUnitTest lintDebug
+../scripts/emulator.sh start cn-api37-pixel8a; ../scripts/ui-tests.sh; ../scripts/emulator.sh stop
 ```
 
----
+## Easy to get wrong
 
-## 📚 Documentation Structure
+- **The published apps can't be updated quickly.** Paths, JSON fields, tab ids and the sign-up fields stay as they are. New fields are fine. The list is in `docs/cloudflare-architecture.md`, section 1. After a change to the API or the reader, run the decoder sweep (`docs/deploy-runbook.md`).
+- **Cloudflare's login.** The scripts load the ClearNews token. A plain `npx wrangler` command doesn't, and uses another company's login. Load the token first (`docs/deploy-runbook.md`).
+- **`npm run deploy` uploads the files on disk,** committed or not. Check `git status` first.
+- **Alerts reach real phones.** Never lower the breaking news bar on production for a test.
+- **This repo is public.** The keys and both Google files are ignored by git, with copies in `~/.secrets/`. Keep them out of commits, chat and logs.
+- **The website and the apps share their rules.** Loading, topic sections and "New" marks: `docs/android-spec.md`, sections 6 and 9. The six counts: `docs/analytics.md`. Change one, then check the other two.
+- **`defuddle` stays at 0.19.6.** Another version changes what the reader takes out of a page.
+- **Test devices:** only emulators named `cn-` (port 5578) and simulators named `CN`. Never Nikhil's phone. Never `adb kill-server`, since other apps' sessions share it.
 
-**Root Level:**
-- **CLAUDE.md** - Rules & workflow (this file)
-- **PROJECT.md** - Full architecture, design, API contracts, source registry
-- **README.md** - Project overview
-- **CURRENT_STATE.md** - What's built, feature status
-- **NOW.md** - Current priorities
-- **CHANGELOG.md** - Version history
+## Product rules
 
-**Folder READMEs:**
-- **docs/cloudflare-architecture.md** - Architecture on Cloudflare
-- **docs/deploy-runbook.md** - Deploy, checks, rollback
-- **web/README.md** - Pages, components, hooks, styling
-- **ios/README.md** - SwiftUI app structure
+- Every word of news on screen is the publisher's. AI only labels, groups and ranks.
+- A source whose stories don't open in the reader goes, and gets a replacement that does. Test each candidate through production's reader first.
+- General keeps a balance of right- and left-leaning outlets (Fox News and NPR News).
+- Headlines in Hindi and other non-Latin scripts stay hidden.
+- Readers pick their topics. Nothing is learned from clicks.
+- Alerts are off until the reader turns them on.
+- The website, the iPhone app and the Android app stay level with each other.
+- Store text is short, plain and about the reader. Both stores share it.
+- Android ships on Google Play only.
 
----
+## Docs
 
-## 📂 Build Order
-
-The recommended build sequence:
-
-1. **Backend** - FastAPI with a few RSS sources, caching, article endpoint. Get data flowing.
-2. **Web Frontend** - Next.js consuming the API. Feed rendering with category/sentiment filters.
-3. **iOS App** - SwiftUI consuming the same API. Full feature parity with web.
-
-Start with 3-5 sources, get end-to-end working, then expand.
-
----
-
-**Project**: News Aggregator
-**GitHub**: https://github.com/nikhilsi/news-aggregator
+They are written mainly for Claude, so fewer is better. Each fact has one home. Leave out what the code already shows. Change the doc in the same commit as the code. Finished work moves from NOW to the CHANGELOG, and finished plans are deleted, since git keeps them.

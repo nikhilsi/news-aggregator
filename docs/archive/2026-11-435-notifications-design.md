@@ -2,7 +2,7 @@
 
 # Notifications (#435): design
 
-**Status:** built and live. iPhones have it since iOS 2.1 (Nov 10, 2026). Android phones have it since 2.2.0 (Dec 30, 2026), as described in [android-spec.md](../android-spec.md) section 11. Ruled by Nikhil on Nov 9, 2026 (section 9). Revised the same day after an independent review: [reviews/2026-11-09-notifications-design-review.md](reviews/2026-11-09-notifications-design-review.md).  
+**Status:** built and live. iPhones have it since iOS 2.1 (Nov 10, 2026). Android phones have it since 2.2.0 (Dec 30, 2026), as described in [android-spec.md](../android-spec.md) section 11. Ruled by Nikhil on Nov 9, 2026 (section 9). Revised the same day after an independent review: reviews/2026-11-09-notifications-design-review.md (in git, `63dd0a1`).  
 **Task:** #435 (design), then the iOS client work in #425. Android is in #426.  
 **Research:** two research passes on current Apple, Google, Android and Cloudflare docs (Nov 9, 2026), with key claims rechecked at the source. Sources are listed at the end.
 

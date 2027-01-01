@@ -1,6 +1,6 @@
 # ClearNews for Android: how it works
 
-The rules the Android app follows, and its side of the server. The code cites these sections by number, and the iPhone app follows sections 6 and 9 too. That is why some numbers are missing: the finished parts (the goal, the decisions, the steps) are in [the full 2.2 spec](archive/2026-12-android-2.2-spec.md).
+The rules the Android app follows, and its side of the server. The code cites these sections by number, and the iPhone app follows sections 6 and 9 too, with a few differences ([ios/README.md](../ios/README.md)). That is why some numbers are missing: the finished parts (the goal, the decisions, the steps) are in git's history ([how to read them](archive/README.md)).
 
 Build, test and release: [the app's README](../android/ClearNews/README.md). The server and its API: [cloudflare-architecture.md](cloudflare-architecture.md). Alerts on both platforms: [notifications.md](notifications.md).
 
@@ -24,7 +24,7 @@ Build, test and release: [the app's README](../android/ClearNews/README.md). The
 
 ### 4.1 Versions
 
-The libraries and tools are in `gradle/libs.versions.toml`, each at its latest stable version. The SDK levels are in `app/build.gradle.kts`.
+The libraries and tools are in `gradle/libs.versions.toml`, each at its latest stable version on Dec 28, 2026. Gradle's own is in `gradle/wrapper/gradle-wrapper.properties`, and the SDK levels are in `app/build.gradle.kts`.
 
 ### 4.2 Build
 
@@ -134,7 +134,7 @@ Content is at most 700 dp wide, centered.
 | anything else | This article couldn't be loaded in reader view. | Read on {outlet} |
 
 11. **Top bar:** back, share, and "Original" with its icon. About tells people to tap "Original", so the word shows.
-12. **Keeping the place.** Rotation and resizing keep the same page. If the lines rewrap and the paragraph moves off screen, the page returns to the same share of its length. After a theme change or after Android closes the app, the page loads again and goes to that share before it shows, so it doesn't jump. Photos without a known size can shift it a little.
+12. **Keeping the place.** Rotation and resizing keep the same page. After a theme change or after Android closes the app, the page loads again and goes to the same share of its length before it shows, so it doesn't jump. Photos without a known size can shift it a little.
 13. **Safety.** Scripts are off for the whole page. No file access. Headline, outlet and author are escaped. The page sends no referrer. If the page's process ends, the reader builds a new page. A story that crashes it twice shows the last row of the table.
 14. **With TalkBack on,** the story is the app's own text instead of a web page: the same photo, headline, source line, headings, lists and links, a line per table row, and no pictures inside the story. Android's browser hid the whole page from TalkBack in 3 or 4 of 10 openings (version 145, Android 17 emulator, Dec 28, 2026), and Android 8's own browser always does. Reloading, waiting and turning scripts on didn't help. The app's own text was read in 12 of 12.
 
@@ -197,9 +197,9 @@ All additive. The iPhone's requests, answers, tables and logs stay as they are.
 | 200 | Delivered |
 | `UNREGISTERED` (404): the app is gone, alerts are off, or the ID never was one | Deletes the phone |
 | 400 that names `message.fid`, `SENDER_ID_MISMATCH` (403) | Deletes the phone, with a guard: when two or more phones, and most of the run, fail alike, all of them are kept |
-| Any other 400 (a message that is too long, too) or 403 | A setup problem. Puts the phone back for 15 minutes, stops the run, logs an error |
+| Any other 400 (a message that is too long, too) or 403 | A setup problem. Stops the run and logs an error. A morning edition is tried again after 15 minutes |
 | 401 | One new login per run, then tries once more, then as a setup problem |
-| 429, 5xx | Tries again 15 minutes later, inside the hour |
+| 429, 5xx | A morning edition is tried again 15 minutes later, inside its hour. A breaking story isn't: it was that minute's |
 | No answer in 10 seconds | Counts as sent. Starts no new sends this run |
 
    Checked against Google's live answers on Dec 30, 2026 (`worker/scripts/fcm-test.mjs answers`). A bad ID gets 404 `UNREGISTERED`. A message over 4 KB gets a 400 that names no field.

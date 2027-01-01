@@ -2,7 +2,7 @@
 
 How the server works today, and what the published apps rely on. Commands, checks and rollback: [deploy-runbook.md](deploy-runbook.md). Alerts: [notifications.md](notifications.md). Analytics: [analytics.md](analytics.md).
 
-Code comments cite this file as "the spec", by section number. Codes such as "O8", "R5" and "inventory 2.7" come from the November 2026 move: the [inventory](archive/reviews/2026-11-01-inventory.md), the [spec review](archive/reviews/2026-11-01-spec-review.md) and the [full spec](archive/2026-11-cloudflare-move-spec.md).
+Code comments cite this file as "the spec", by section number. Codes such as "O8" and "inventory 2.7" are in the [inventory](archive/reviews/2026-11-01-inventory.md), and "R5" in the [spec review](archive/reviews/2026-11-01-spec-review.md), both from the November 2026 move.
 
 ## 1. What can't change
 
@@ -11,7 +11,8 @@ The apps in the stores can't be updated quickly, and old versions stay in use. T
 - The hostname `https://getclearnews.com`.
 - The paths `/api/v1/articles`, `/api/v1/articles/reader`, `/api/v1/categories`, `/api/v1/notifications`, `/health`, `/privacy` and `/support`.
 - The web route `/article?url=`, used by Android's share links.
-- Every JSON field name and type the apps decode (section 3), and dates as `YYYY-MM-DDTHH:MM:SSZ`.
+- Every JSON field name and type the apps decode (section 3), and `published_at` as `YYYY-MM-DDTHH:MM:SSZ`.
+- The ids of the tabs and topics. Both apps know `all`, `latest` and `us_politics` by name, start with `ai`, `physical_ai`, `space`, `local`, `india` and `finance` as the reader's topics, and keep what the reader picked. `all` comes first.
 - The sign-up fields `platform`, `token`, `tz`, `morning` and `breaking`.
 - What a tapped alert carries: `url`, `title` and `source` on iPhone, `kind` and `url` on Android.
 
@@ -38,6 +39,7 @@ Cron, every minute ──> Refresher (Durable Object, Western North America)
 - **One Worker** serves the site, the API and the cron. One deploy, one config (`worker/wrangler.jsonc`), one set of headers.
 - **The Worker sees every request first** (`run_worker_first`), so the `www` redirect and the headers live in code.
 - **A page can't go down because of header code (R13).** If that step throws, the plain file goes out. `/privacy` and `/support`, opened from both apps, stay up.
+- **The flag `global_fetch_strictly_public`** keeps the Worker's own calls on the public internet. It backs up the reader's address checks (section 6).
 - **Workers Caching stays off.** Its key leaves out the hostname, so a cached `www` redirect could loop (R13).
 
 **Bindings**
@@ -63,7 +65,13 @@ Secrets: `PHOTO_KEY`, `APNS_KEY` and `FCM_SERVICE_ACCOUNT` (the runbook has each
 | `ai` | Labels and embeddings by article address, and the Today brief | The cron |
 | `reader:v6:<hash>` | One cleaned article | The reader, and the cron for Today's stories |
 
-Each value carries a version. One with another version counts as missing. A missing `state` makes the next cron run fetch everything.
+Each value carries a version (`types.ts`, and `VERSION` in `reader/cache.ts`). One with another version counts as missing:
+
+- **`state` missing:** the next cron run fetches everything.
+- **`feed` missing:** the lists are empty until the next change.
+- **`ai` missing:** every label is made again. Until Today is rebuilt it shows the full list, and no morning edition goes out.
+
+KV can answer with a value up to about 60 seconds old. That is safe for the cron only because a run fetches every source that is due, with no limit per run.
 
 **Logs** are on, and leave out everything after the `?` in an address, so searches and opened articles aren't in them.
 
@@ -111,9 +119,9 @@ Base: `https://getclearnews.com/api/v1`. GET (and HEAD) unless noted.
       "coverage": [{ "source_name": "Fox News", "title": "Their headline", "url": "https://example.com/theirs" }]
     }
   ],
-  "pagination": { "page": 1, "per_page": 20, "total": 142, "total_pages": 8 },
+  "pagination": { "page": 1, "per_page": 20, "total": 10, "total_pages": 1 },
   "complete": true,
-  "brief_at": "2026-12-31T20:02:00Z"
+  "brief_at": "2026-12-31T20:02:00.123Z"
 }
 ```
 
@@ -123,13 +131,15 @@ Base: `https://getclearnews.com/api/v1`. GET (and HEAD) unless noted.
 - `complete` is `false` only when no feed is stored yet. Clients wait 3 seconds and ask once more.
 - `total_pages` is at least 1. A page past the end is empty.
 
+**`/categories`** answers a bare list, `[{ "id": "all", "name": "Today", "source_count": 51 }, ...]`. The iPhone app needs all three fields.
+
 **The reader's answer:** `status` (`ok` or `failed`), `url`, `title`, `author`, `content_html`, `word_count`, `image_url`, `source_name`, `published_at`, `extracted_at`, `reason`. When it failed, `reason` is `forbidden`, `timeout`, `video`, `extraction_empty` or `error`.
 
 **Errors:** `{"detail": ...}`. 400 for an address the reader refuses, 404 and 405 for unknown paths and methods, 422 with FastAPI's list of fields for bad parameters, 429 over a limit.
 
 **Caching:** `public, max-age=300` on articles, categories and sources. `no-store` on `refresh=true`, on `complete: false` and on every error. There are no CORS headers, so a page on another origin, localhost included, can't call the API.
 
-**Every article passes one gate before it is stored (R2, `pipeline/gate.ts`).** Required fields are non-empty, photos are absolute addresses or `null`, dates match the format, and no broken character reaches the iPhone. An article that fails is dropped and logged.
+**Every article passes one gate before it is stored (R2, `pipeline/gate.ts`).** Required fields are non-empty, photos are absolute addresses or `null`, and no broken character reaches the iPhone. `published_at` matches its format or is `null` (`feeds/dates.ts`). An article that fails is dropped and logged.
 
 ## 4. Feeds: the Cron Trigger
 
@@ -137,18 +147,18 @@ Every minute the cron calls one Durable Object, `Refresher`, pinned to Western N
 
 1. **Reads `state`.**
 2. **Picks the sources that are due:** last checked 15 minutes ago, or 5 minutes ago if that check failed.
-3. **Fetches them,** six at a time, each with a 10-second limit and a 5 MB cap. It asks only for changes (ETag, Last-Modified), and for the whole feed at least once a day.
+3. **Fetches them,** six at a time, each with a 10-second limit and a 5 MB cap. It asks only for changes (ETag, Last-Modified), and for the whole feed at least once a day. A body that is valid UTF-8 is read as UTF-8, whatever its header says.
 4. **Trims each source** to its newest 30 items from the last 7 days. In `sources.ts` a source can set a lower cap (`maxItems`) and headlines to skip (`skipTitle`).
 5. **Looks up missing photos** in the article's page (`og:image`, the first 256 KB, six at a time, 400 a run). Answers are kept.
 6. **Runs the AI step** below. A failure there never fails the run.
-7. **Rebuilds `feed`** if anything changed, then writes `state`.
+7. **Rebuilds `feed`** if anything changed, then writes `state`. In that order: if writing `feed` fails, `state` isn't written, and the next run sees the change again.
 8. **Reads Today's stories ahead** into the reader's cache after a new brief.
 
 A source that fails keeps its last good articles for 24 hours. A run stops at 40 seconds and leaves the rest for the next one. Each run logs one `cron run` line.
 
 **Building the lists** (`pipeline/build.ts`, `merge.ts`)
 
-- Headlines that are mostly non-Latin script are hidden in every tab.
+- Headlines with more than 20% of their letters in a non-Latin script are hidden in every tab.
 - Deals, betting, quizzes, listicles and celebrity items are dropped everywhere.
 - Repeats go: the same address anywhere, or headlines in the same category that share 60% of their main words. The copy with a photo stays.
 - Each tab shows one card per story. The card lists the other outlets.
@@ -161,6 +171,7 @@ A source that fails keeps its last good articles for 24 hours. A run stops at 40
 - **Labels:** Gemma 4 26B gives each new article a kind, up to three topics and an importance from 1 to 5.
 - **Embeddings:** bge-m3, for articles from the last 48 hours. Articles this close in meaning (cosine 0.75) are one story.
 - **Today, once an hour:** stories are scored, the top 40 go to one editor call that orders 14, and the first 10 that fit become Today. At most 2 per outlet, 2 on US politics and 2 on India, and no near repeats (0.70).
+- Only stories labeled news or analysis can be in Today.
 - **If Workers AI fails,** new articles count as news. Today keeps its brief for 6 hours, then shows the full list.
 - **Cost:** about 1,200 Neurons a day. 10,000 are free.
 - The measurements behind these numbers: [the Today design](archive/2026-11-414-today-design.md). Before changing a prompt, run `replay-brief.mjs` (runbook).
@@ -190,7 +201,7 @@ A source that fails keeps its last good articles for 24 hours. A run stops at 40
 
 `measure-reader.mjs` measures the reader on production before and after a change (runbook). The first measurements: [the reader investigation](archive/reviews/2026-11-01-reader-investigation.md).
 
-**`defuddle` stays at 0.19.6 on purpose.** Another version changes what the reader takes out. Compare old and new over the saved pages in `worker/.fixtures/reader-runs/` before changing it.
+**`defuddle` stays at 0.19.6 on purpose.** Another version changes what the reader takes out. To try one, measure the same articles through the local Worker with `SAMPLE_FROM` (runbook).
 
 ## 7. The site
 

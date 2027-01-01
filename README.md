@@ -67,7 +67,7 @@ cd web && npm install && NEXT_PUBLIC_API_URL=/api/v1 npx next build
 cd ../worker && npm install && npm test && npm run dev
 ```
 
-With the ClearNews Cloudflare token, `worker/scripts/dev.sh start` serves the site with a copy of the live stories.
+The local server needs a Cloudflare login, because Workers AI has no local version. With the ClearNews token, `worker/scripts/dev.sh start` serves the site with a copy of the live stories.
 
 The iOS and Android apps point to the production API by default; no local server is needed for them.
 
@@ -77,17 +77,15 @@ Deploying needs the ClearNews Cloudflare token; see [docs/deploy-runbook.md](doc
 
 | Doc | What it answers |
 |-|-|
-| [CURRENT_STATE.md](CURRENT_STATE.md) | What is live, the sources, known issues |
-| [NOW.md](NOW.md) | What is being worked on, and what comes next |
+| [NOW.md](NOW.md) | What is live, in progress and next, and the known issues |
 | [CHANGELOG.md](CHANGELOG.md) | What changed when |
 | [docs/cloudflare-architecture.md](docs/cloudflare-architecture.md) | How the server works, and the API contract the apps rely on |
 | [docs/deploy-runbook.md](docs/deploy-runbook.md) | Test, deploy, check, roll back. Secrets |
-| [docs/notifications.md](docs/notifications.md) | Alerts |
+| [docs/notifications.md](docs/notifications.md) | Alerts on both phones |
 | [docs/analytics.md](docs/analytics.md) | What is counted, and what each name means |
-| [web/README.md](web/README.md) | The website's code |
-| [ios/README.md](ios/README.md), [docs/app-store-submission-playbook.md](docs/app-store-submission-playbook.md) | The iPhone app, and releasing it |
-| [android/ClearNews/README.md](android/ClearNews/README.md), [docs/android-spec.md](docs/android-spec.md) | The Android app: build, test and release, and how it works |
-| [docs/archive/](docs/archive/README.md) | Old plans, designs and reviews |
+| [docs/android-spec.md](docs/android-spec.md) | The rules the Android app follows, many of them shared with the iPhone |
+| [web/README.md](web/README.md), [ios/README.md](ios/README.md), [android/ClearNews/README.md](android/ClearNews/README.md) | Each app: run, test, release, and where things are |
+| [docs/archive/](docs/archive/README.md) | Designs and measurements the code still points to |
 | [CLAUDE.md](CLAUDE.md) | Instructions for Claude Code |
 
 ## License
