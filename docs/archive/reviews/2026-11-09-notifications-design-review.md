@@ -1,7 +1,7 @@
 # Notifications design (#435): independent review and answers
 
 **Date:** November 9, 2026  
-**Reviewed:** the first draft of [`docs/435-notifications-design.md`](../435-notifications-design.md), against the Worker code (`cron.ts`, `refresher.ts`, `index.ts`, `api.ts`, `ai/`), `wrangler.jsonc`, the deploy runbook, `web/public/privacy.html`, the iOS app, and current Apple, Google, Android and Cloudflare docs.  
+**Reviewed:** the first draft of [`docs/435-notifications-design.md`](../2026-11-435-notifications-design.md), against the Worker code (`cron.ts`, `refresher.ts`, `index.ts`, `api.ts`, `ai/`), `wrangler.jsonc`, the deploy runbook, `web/public/privacy.html`, the iOS app, and current Apple, Google, Android and Cloudflare docs.  
 **Reviewer:** a separate agent that did not write the design. It changed no files.  
 **Answers:** by the author. Every finding is answered below. The design doc was revised the same day.
 

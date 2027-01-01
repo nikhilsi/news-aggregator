@@ -23,7 +23,7 @@ Both apps are live. Analytics is being added (#805): it is on the website, and v
 
 When each is live:
 
-1. CHANGELOG entry, CURRENT_STATE.md, the versions in README.md and both app READMEs, `docs/analytics.md`.
+1. CHANGELOG entry, CURRENT_STATE.md, `docs/analytics.md`.
 2. The cards product-status, app-store-accounts and clearnews-behavior.
 3. After both: close #805, and look at the first visits with Nikhil.
 
@@ -33,7 +33,7 @@ When each is live:
 - A source whose stories don't open in the reader goes, and gets a replacement that does (Nikhil, Nov 5): "its a stupid experience to have sources that dont show the story." Every candidate is tested through production's reader first.
 - General keeps a balance of right- and left-leaning outlets (Fox News and NPR News today).
 - Hindi and other non-Latin headlines stay hidden in every tab.
-- Privacy is not a design driver (Nikhil, Nov 1): don't lead with privacy or tracking arguments; when a feature changes what the privacy page or terms say, update them. The Android app has Google Analytics, its automatic counts only (Dec 30).
+- Privacy is not a design driver (Nikhil, Nov 1): don't lead with privacy or tracking arguments; when a feature changes what the privacy page or terms say, update them.
 - The aim (agreed with Nikhil, Dec 31): the reader is caught up, in as few taps and minutes as possible. "Not waste their time clicking. Do MORE with LESS."
 - Better anonymous analytics are wanted, to see how close we are to that aim (Nikhil, Dec 31, idea #805). The main number: visits that end with "You're all caught up", and the taps it took. The six counts are in `docs/analytics.md`: the website first, then both apps. "Baby steps."
 - Personalization is explicit (topics the reader picks), not learned from clicks (#414).
@@ -52,5 +52,5 @@ When each is live:
 
 - **On-device controls** (needs an iOS release): mute a source or topic, "less like this", stored on the phone.
 - **Web smart sharing**: match Android's formatted share text with a ClearNews reader link.
-- **iOS**: image caching if AsyncImage flicker shows; iPad layout.
+- **iOS**: image caching if AsyncImage flicker shows.
 - **Web notifications**: browser push was left out of #435 (apps only).

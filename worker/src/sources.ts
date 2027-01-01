@@ -56,7 +56,7 @@ export const CATEGORIES: readonly Category[] = [
 // one listed first. Ars Technica files stories in two sections (AI and Gadgets,
 // Space and Science), so AI and Space come before Technology and Science.
 // Sources added or changed on Nov 1, 2026 were tested from Cloudflare first
-// (docs/reviews/2026-11-01-sources-research.md, #414 step 1).
+// (docs/archive/reviews/2026-11-01-sources-research.md, #414 step 1).
 export const SOURCES: readonly Source[] = [
   // AI
   { id: 'the-decoder', name: 'The Decoder', type: 'rss', url: 'https://the-decoder.com/feed/', category: 'ai', isCuratedPositive: false, enabled: true },

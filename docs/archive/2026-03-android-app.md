@@ -1,3 +1,5 @@
+> Archived Dec 31, 2026. What is true today: [android-spec.md](../android-spec.md).
+
 # ClearNews Android — Implementation Plan
 
 **Created**: March 7, 2026

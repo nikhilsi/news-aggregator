@@ -1,6 +1,8 @@
+> Archived Dec 31, 2026. What is true today: [the README](../../README.md) and [the architecture](../cloudflare-architecture.md).
+
 # News Aggregator - Project Documentation
 
-> **Since Nov 1, 2026 ClearNews runs on one Cloudflare Worker.** Current architecture, API contract and decisions: [docs/cloudflare-architecture.md](docs/cloudflare-architecture.md). This file keeps the product idea, data model, dedup and sorting rules (unchanged by the move) and the design history.
+> **Since Nov 1, 2026 ClearNews runs on one Cloudflare Worker.** Current architecture, API contract and decisions: [docs/cloudflare-architecture.md](../cloudflare-architecture.md). This file keeps the product idea, data model, dedup and sorting rules (unchanged by the move) and the design history.
 
 ## Overview
 
@@ -48,7 +50,7 @@ Next.js site    iOS app    Android app
 3. **A client asks** for `GET /api/v1/articles?category=tech`. The Worker reads the stored list for that tab, applies search, and returns one page. Nothing is fetched on the request path.
 4. **The reader** fetches one article page on demand (SSRF checks on every redirect hop), extracts the main text with Mozilla Readability, and sanitizes it.
 
-Details and the reasons behind each choice: [docs/cloudflare-architecture.md](docs/cloudflare-architecture.md). Until Nov 1, 2026 a FastAPI backend fetched sources on demand with an in-memory stale-while-revalidate cache and a 25-second refresh loop.
+Details and the reasons behind each choice: [docs/cloudflare-architecture.md](../cloudflare-architecture.md). Until Nov 1, 2026 a FastAPI backend fetched sources on demand with an in-memory stale-while-revalidate cache and a 25-second refresh loop.
 
 ---
 
@@ -282,7 +284,7 @@ None. The Worker has no secrets. The site is built with `NEXT_PUBLIC_API_URL=/ap
 
 ## Deployment
 
-Cloudflare Workers on the OmSpark account, Worker `clearnews`, custom domains `getclearnews.com` and `www.getclearnews.com`. Deploy with `npm run deploy` in `worker/`; it builds the site, runs the tests, scans the upload and deploys. Checks, rollback and the switchover record: [docs/deploy-runbook.md](docs/deploy-runbook.md).
+Cloudflare Workers on the OmSpark account, Worker `clearnews`, custom domains `getclearnews.com` and `www.getclearnews.com`. Deploy with `npm run deploy` in `worker/`; it builds the site, runs the tests, scans the upload and deploys. Checks, rollback and the switchover record: [docs/deploy-runbook.md](../deploy-runbook.md).
 
 Until Nov 1, 2026 ClearNews ran on a $6 DigitalOcean droplet (Ubuntu, Docker Compose with FastAPI and Next.js, host nginx, Let's Encrypt). That code is in git history before commit `638b95a`.
 

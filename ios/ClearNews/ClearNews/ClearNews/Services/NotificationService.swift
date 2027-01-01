@@ -12,7 +12,7 @@ import UserNotifications
 /// state: the token, the time zone, and the time, or null when the switch or
 /// iOS permission is off. It sends on every change, and at most once a day
 /// when the app comes to the front, so a lost or stale server row repairs
-/// itself. Design: docs/435-notifications-design.md section 6.2.
+/// itself. Design: docs/notifications.md section 3.
 @Observable
 final class NotificationService {
     static let shared = NotificationService()

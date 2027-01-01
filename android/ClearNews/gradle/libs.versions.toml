@@ -1,5 +1,5 @@
 [versions]
-# The latest stable of each on Dec 28, 2026 (docs/android-spec.md 4.1).
+# The latest stable of each on Dec 28, 2026.
 agp = "9.5.3"
 kotlin = "2.5.0"
 core = "1.20.0"

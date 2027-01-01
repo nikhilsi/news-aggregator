@@ -27,7 +27,7 @@
 // are computed from those files every time, so a scoring change applies to
 // old runs too.
 //
-// The measures follow docs/reviews/2026-11-01-reader-investigation.md. The Nov 1
+// The measures follow docs/archive/reviews/2026-11-01-reader-investigation.md. The Nov 1
 // scripts were lost, so the definitions below are rebuilt from that doc and
 // task #436; numbers line up with Nov 1 only roughly.
 //   - Opened, or the reader's failure reason. "Not measured" when the script

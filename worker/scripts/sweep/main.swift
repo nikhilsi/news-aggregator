@@ -9,7 +9,7 @@
 // Build and run (see docs/deploy-runbook.md):
 //   swiftc -O <app>/Models/Article.swift <app>/Models/Category.swift \
 //     <app>/Models/ReaderContent.swift scripts/sweep/main.swift -o .fixtures/sweep
-//   .fixtures/sweep https://clearnews.nikhil-58a.workers.dev
+//   .fixtures/sweep https://getclearnews.com
 
 import Foundation
 

@@ -2,7 +2,7 @@
 // turned it on get one alert with a news article's headline. At most one a day per
 // phone, never between 10 PM and 7 AM on the phone's clock, once per story. Runs
 // each minute next to the feed refresh and the morning edition.
-// Design: docs/435-notifications-design.md section 6.5.
+// Design: docs/notifications.md section 5.
 
 import type { Feed, FeedStory } from '../types.ts';
 import { classify, EXPIRES_AFTER_S, sendAlert, type ApnsConfig } from './apns.ts';

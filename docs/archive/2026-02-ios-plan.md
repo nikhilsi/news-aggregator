@@ -1,3 +1,5 @@
+> Archived Dec 31, 2026. What is true today: [ios/README.md](../../ios/README.md).
+
 # ClearNews iOS App — Architecture & Implementation Plan
 
 **Created**: February 11, 2026

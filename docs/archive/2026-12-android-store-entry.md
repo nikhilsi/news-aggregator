@@ -1,3 +1,5 @@
+> Archived Dec 31, 2026. What is true today: [the Android README](../../android/ClearNews/README.md).
+
 # Google Play: the store entry
 
 **Status:** live on Google Play since Dec 30, 2026 with the first approved text. Nikhil approved a second version the same day. It is live since Dec 31, 2026 (#503). `playstore/metadata/` now holds the text for 2.3.0.

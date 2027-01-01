@@ -1,5 +1,5 @@
 // The morning edition (#435): the device list, the sign-up endpoint and the
-// sender. Design: docs/435-notifications-design.md.
+// sender. Design: docs/notifications.md.
 import { env, runInDurableObject, SELF } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ApnsConfig } from '../src/notify/apns.ts';

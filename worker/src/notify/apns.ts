@@ -1,7 +1,7 @@
 // Apple's push service (#435). fetch() reaches it over HTTP/2 through
 // Cloudflare's proxy in production (probe, Nov 9, 2026); local `wrangler dev`
 // cannot. Production only: TestFlight and App Store builds both use it.
-// Design: docs/435-notifications-design.md section 6.1.
+// Design: docs/notifications.md section 4.
 
 export const APNS_HOST = 'https://api.push.apple.com';
 /** Apple wants a new login token at least every 60 minutes. */
@@ -109,7 +109,7 @@ export async function sendAlert(
 
 export type Action = 'delivered' | 'remove' | 'relogin' | 'setup' | 'retry' | 'keep';
 
-/** What the sender does with each of Apple's answers (the table in section 6.1). */
+/** What the sender does with each of Apple's answers (the table in docs/notifications.md section 4). */
 export function classify(a: ApnsAnswer): Action {
   if (a.status === 200) return 'delivered';
   // Unregistered, ExpiredToken: the app is gone from that phone.

@@ -1,8 +1,8 @@
 # ClearNews for Android
 
-The Android app, in Kotlin with Jetpack Compose. Package `com.omspark.clearnews`. It ships on Google Play only. Version 2.2.0 has been [live there](https://play.google.com/store/apps/details?id=com.omspark.clearnews) since Dec 30, 2026.
+The Android app, in Kotlin with Jetpack Compose. Package `com.omspark.clearnews`. It ships on [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews) only. Live version: [CURRENT_STATE.md](../../CURRENT_STATE.md).
 
-- The plan for 2.2 and how each part works: [docs/android-spec.md](../../docs/android-spec.md)
+- How each part works: [docs/android-spec.md](../../docs/android-spec.md)
 - The API it reads: [docs/cloudflare-architecture.md](../../docs/cloudflare-architecture.md)
 
 ## Build
@@ -17,16 +17,21 @@ export ANDROID_HOME=~/Library/Android/sdk
 ./gradlew bundleRelease      # what goes to Google Play
 ```
 
-`keystore/` and `keystore.properties` hold the Google Play upload key. They are not in the repo. A copy is in `~/.secrets/android/`.
+Two things are not in this public repo:
 
-## Alerts
+| File | What for | Copy |
+|-|-|-|
+| `keystore/` and `keystore.properties` | The Google Play upload key | `~/.secrets/android/` |
+| `app/google-services.json` | Firebase: alerts and the counts. It has an entry for the app and one for its debug copy | `~/.secrets/firebase/` |
 
-Alerts need `app/google-services.json` from the Firebase console, with an entry for `com.omspark.clearnews` and one for `com.omspark.clearnews.debug`. It is not in the repo. Without it the app builds and runs, and shows nothing about alerts. `bundleRelease` stops without it. How alerts work: section 11 of the spec.
+Without the Firebase file the app builds and runs, hides alerts and counts nothing. `bundleRelease` stops without it.
 
 ## Test
 
 ```bash
 ./gradlew testDebugUnitTest lintDebug
+./gradlew testDebugUnitTest --tests '*FeedLoaderTest'           # one class
+./gradlew testDebugUnitTest --tests '*LiveTest' -Plive=true     # reads every tab from production
 
 ../scripts/emulator.sh start cn-api37-pixel8a
 ../scripts/ui-tests.sh              # every UI test
@@ -35,6 +40,25 @@ Alerts need `app/google-services.json` from the Firebase console, with an entry 
 ../scripts/emulator.sh stop
 ```
 
-The UI tests use a stand-in for Firebase, whatever the build holds.
+- **Emulators:** `cn-api37-pixel8a` (Android 17), `cn-api26-pixel2` (Android 8) and `cn-api37-tablet`. ClearNews's names start with `cn-` and use port 5578. The scripts never touch a phone or another app's emulator. Never run `adb kill-server`.
+- The UI tests use stand-ins for the server, Firebase and Google Analytics.
+- `sweep.sh` needs ImageMagick (`magick`).
+- After a change to the topic sections, `android/scripts/compare-topics.mjs` compares them with the website's rules on live stories.
+- GitHub runs the unit tests, lint and an unsigned release build on every push to main that touches the app (`.github/workflows/android-check.yml`).
 
-ClearNews's emulators have names starting `cn-` and run on port 5578. The scripts never touch a phone or another app's emulator. GitHub runs the unit tests, lint and an unsigned release build on every push that touches the app (`.github/workflows/android-check.yml`).
+## Release
+
+Submitting needs Nikhil's go.
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`. Every upload needs a new code.
+2. Run the unit tests, lint, and the UI tests on Android 17 and Android 8.
+3. Update `playstore/metadata/`. Nikhil approves the text. The two stores share one wording.
+4. `./gradlew bundleRelease`. The bundle is `app/build/outputs/bundle/release/app-release.aab`.
+5. In Play Console (the OmSpark account), Production, Create new release: upload the bundle, paste `release_notes.txt` and save. A warning about debug symbols is normal.
+6. If the description changed: Store listings, paste it and save.
+7. If the app collects something new: change the Data safety form and `web/public/privacy.html` first.
+8. Publishing overview: check that only your changes are listed, and send them for review. Google runs quick checks for up to 15 minutes before the review starts. An approved release goes live by itself.
+
+**Store pictures** are in `playstore/screenshots/`. `android/scripts/store-shots.sh` takes them from stories picked by hand: no other company's logo, no known faces. The file it reads is described in `StoreShots.kt`.
+
+**What the store entry says:** News & Magazines. Contact support@getclearnews.com. Privacy policy https://getclearnews.com/privacy. The data safety form lists device IDs (alerts and analytics), app interactions (analytics) and approximate location (analytics). Nothing is shared.

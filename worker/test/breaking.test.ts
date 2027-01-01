@@ -1,5 +1,5 @@
 // Breaking news (#487): finding stories, deciding them once, sending to phones that
-// are due. Design: docs/435-notifications-design.md section 6.5.
+// are due. Design: docs/notifications.md section 5.
 import { env, runInDurableObject, SELF } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { normalize, pack } from '../src/ai/vectors.ts';

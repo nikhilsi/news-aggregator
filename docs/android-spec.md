@@ -1,30 +1,13 @@
-# ClearNews for Android 2.2: spec
+# ClearNews for Android: how it works
 
-**Status:** version 2, Dec 28, 2026. Two independent reviews answered in [reviews/2026-12-28-android-spec-review.md](reviews/2026-12-28-android-spec-review.md). Nikhil gave the go-ahead for steps 1 to 9 on Dec 28, 2026, commits and pushes included. All 12 steps are done: 2.2.0 (versionCode 2) went live on Google Play on Dec 30, 2026, 8:07 PM PT.  
-**Tasks:** #426 (the app), #503 (Google Play)  
-**Read with it:** [the comparison with iPhone 2.1](reviews/2026-12-28-android-vs-iphone-2.1.md) (features, bugs, Google Play's rules), [435-notifications-design.md](435-notifications-design.md) (alerts), [cloudflare-architecture.md](cloudflare-architecture.md) (the API).
+The rules the Android app follows, and its side of the server. The code cites these sections by number, and the iPhone app follows sections 6 and 9 too. That is why some numbers are missing: the finished parts (the goal, the decisions, the steps) are in [the full 2.2 spec](archive/2026-12-android-2.2-spec.md).
 
-## 1. Goal
+Build, test and release: [the app's README](../android/ClearNews/README.md). The server and its API: [cloudflare-architecture.md](cloudflare-architecture.md). Alerts on both platforms: [notifications.md](notifications.md).
 
-ClearNews 2.2.0 is live on Google Play. It has everything in iPhone 2.1, plus topic sections and "new since your last visit" marks.
+## 3. Level with the iPhone
 
-## 2. Decided (Nikhil, December 2026)
-
-1. Google Play only, as a new app in the OmSpark LLC account. Package `com.omspark.clearnews` (working direction).
-2. Google holds the app signing key. The existing `clearnews` keystore is the upload key.
-3. Keep the old app. Rebuild the reader, the navigation and the story loading. Fix the rest in place. A kept part that turns out bad gets rebuilt too.
-4. There are no Android users. Nothing carries over from the old app.
-5. Launch with the reader view, declared as a news aggregator.
-6. Features: iPhone 2.1, plus #501 and #502 by the web's rules.
-7. Version 2.2.0.
-8. Alerts as on iPhone, through Firebase. nikhil@omspark.com owns the Firebase project.
-9. The published iPhone app depends on the server. Only add to it.
-
-## 3. How parity works
-
-- The iPhone's Swift code is the reference for behavior, text and order. Where its docs and code differ, the code wins.
+- The iPhone's Swift code is the reference for behavior, text and order.
 - The web's code is the reference for topic sections and new marks (`TopicSections.tsx`, `topics.ts`, `visits.ts`).
-- iPhone bugs are not copied. The ones in the comparison (section 2) are fixed on Android. The iPhone code changes only on Nikhil's word.
 - Every word of news on screen is the publisher's.
 
 **Where Android differs on purpose**
@@ -33,7 +16,6 @@ ClearNews 2.2.0 is live on Google Play. It has everything in iPhone 2.1, plus to
 |-|-|-|-|
 | Share | The publisher's address | Headline, outlet, time and a ClearNews reader link | It is better, and Android has it already |
 | Reader page | A native header above a web view that reports its height | One web page that scrolls itself, with scripts off | Simpler and safer. Zoom works |
-| A failed refresh | Replaces the list with the error | Keeps the list and shows a short message | Opening the app without a signal shouldn't wipe Today |
 | Back | No back button | Back from another tab or a search goes to Today. Back from Today leaves the app | Android's habit |
 | Alerts address | Apple's push token | Firebase's installation ID | Google deprecated tokens in June 2026 |
 | Phone without Google Play services | Not applicable | No Notifications section and no offer | Firebase can't reach it |
@@ -42,39 +24,23 @@ ClearNews 2.2.0 is live on Google Play. It has everything in iPhone 2.1, plus to
 
 ### 4.1 Versions
 
-Latest stable, read on Dec 28, 2026. Checked again on the day step 1 starts.
-
-| Piece | Now | 2.2 |
-|-|-|-|
-| Android Gradle Plugin | 8.9.1 | 9.5.3 |
-| Gradle | 8.11.1 | 9.9.4 |
-| Kotlin, with the Compose and serialization plugins | 2.1.10 | 2.5.0 |
-| compileSdk / targetSdk / minSdk | 35 / 35 / 26 | 37.2 / 37 / 26 |
-| Compose BOM | 2024.12.01 | 2026.12.00 |
-| Navigation / Lifecycle / Activity / Core | 2.8.5 / 2.8.7 / 1.9.3 / 1.15.0 | 2.10.2 / 2.11.1 / 1.13.1 / 1.20.0 |
-| Kotlin serialization | 1.7.3 | 1.13.0 |
-| OkHttp / Coil (both already in the app) | 4.12.0 / 3.0.4 | 5.5.1 / 3.7.0 |
-| Firebase messaging | none | 26.0.3 (step 8) |
-
-Test-only, none ships in the app: JUnit, `kotlinx-coroutines-test`, the AndroidX test runner, UI Automator, Compose UI test and its accessibility checks. `kotlinx-coroutines-test` is Kotlin's own and is the one name here outside AndroidX and JUnit.
+The libraries and tools are in `gradle/libs.versions.toml`, each at its latest stable version. The SDK levels are in `app/build.gradle.kts`.
 
 ### 4.2 Build
 
-1. Package, namespace and folders become `com.omspark.clearnews`. The debug build is `com.omspark.clearnews.debug`.
-2. `versionName` 2.2.0, `versionCode` 1. Every upload raises the code.
-3. AGP 9 has Kotlin built in, so the separate Kotlin plugin goes. Bytecode target 17. Gradle runs on Homebrew's `openjdk@17`.
-4. The hand-written ProGuard rules go if the release build decodes every response without them. The libraries ship their own.
-5. **Firebase's values without its Gradle plugin.** The build reads `google-services.json` if it is there and writes four string resources: `google_app_id`, `project_id`, `google_api_key`, `gcm_defaultSenderId`. The entry is picked by package name, since the debug app has its own. The file stays out of the public repo: step 1 adds it to `.gitignore`. Without it the app builds and runs, and alerts are hidden. Building the store bundle (`bundleRelease`) fails without it, so a store build can't ship without alerts. Other release builds work.
-6. Every call to the API sends the user agent `ClearNewsAndroid/2.2.0`, so the server's logs can tell Android apart.
-7. Remove `fdroid/` and `fastlane/` (the F-Droid listing, no longer used).
+1. The app is `com.omspark.clearnews`. The debug build is `com.omspark.clearnews.debug`, so both fit on one phone.
+2. Android's Gradle plugin has Kotlin built in. Bytecode target 17. Gradle runs on Homebrew's `openjdk@17`.
+3. There are no ProGuard rules of our own. The libraries ship theirs.
+4. **Firebase's values without its Gradle plugin.** The build reads `google-services.json` if it is there and writes four string resources: `google_app_id`, `project_id`, `google_api_key`, `gcm_defaultSenderId`. The entry is picked by package name, since the debug app has its own. The file stays out of the public repo. Without it the app builds and runs, hides alerts and counts nothing. `bundleRelease` stops without it, so a store build can't ship that way.
+5. Every call to the API sends the user agent `ClearNewsAndroid/<version>`, so the server's logs can tell Android apart.
 
 ### 4.3 Checks on GitHub
 
-`android-check.yml`, copied from GitaVani: on every push that touches `android/`, it runs the unit tests and lint, builds the UI tests and builds a release with no keystore. It uploads nothing.
+`android-check.yml`: on every push to main that touches `android/`, it runs the unit tests and lint, builds the UI tests and builds a release with no keystore. It uploads nothing.
 
 ### 4.4 Rules that come with target 37
 
-- Content draws edge to edge. Every screen handles the system bars, the keyboard and a display cutout, once each. (Today the top space is counted twice.)
+- Content draws edge to edge. Every screen handles the system bars, the keyboard and a display cutout, once each.
 - Back is the system's gesture with its preview. Nothing overrides `onBackPressed`.
 - No orientation lock. The app keeps its place through rotation, fold and resize.
 - 16 KB memory pages: check every native library in the release build.
@@ -90,28 +56,29 @@ One activity. Plain Kotlin classes hold the rules, so they can be tested without
 | `TopicSections` | The sections under Today (section 9) |
 | `Visits` | When the last visit ended (section 9) |
 | `HomeViewModel`, `ReaderViewModel` | State for the screens. One reader model per opened story |
-| `Notifications`, `SignUp` | The switches and what to send the server (section 11) |
+| `Alerts` | The switches and what to send the server (section 11) |
+| `Counts` | The six counts ([analytics.md](analytics.md)) |
 | `AppSettings` | Theme, reader text size, topics |
 
 **Screens (Navigation Compose, typed routes):** Home, Settings, About, Edit topics, Reader.
 - Home and Settings have the bottom bar. The highlighted item comes from the current screen, never from a separate variable.
-- The reader's route carries the address, headline, outlet, photo and date. These, the chosen tab and the submitted search survive Android closing the app in the background.
+- The reader's route carries the address, headline, outlet, photo and date, and where the story was opened from. These, the chosen tab and the submitted search survive Android closing the app in the background.
 - A tap on screen opens something only while its screen is active, so a double tap opens one story. A tapped alert is not held to that (section 11.1).
 - Rotation, folding and resizing don't rebuild the activity. Other changes, such as the system's font size, do.
 
-**Tests replace two parts,** the server calls and the clock, before they open the app (`ClearNewsApplication`). So the app needs no test hooks of its own. (Simpler than the launch extras planned at first; changed in step 2.)
+**Tests replace five parts** before they open the app (`ClearNewsApplication`): the server calls, the clock, the counts, the alerts and whether TalkBack is on. So the app needs no test hooks of its own.
 
 **Backup.** Android backs up theme, text size and topics. The notification and visit records are left out, since they belong to one phone.
 
-## 6. Story loading (rebuilt)
+## 6. Story loading
 
 Rules for `FeedLoader`:
 
-1. A new tab, search or refresh cancels the request before it, down to the network call. Starting a new load also turns "loading more" off. The canceled request then changes nothing and is never shown as an error. This fixes the list that stops at 20.
+1. A new tab, search or refresh cancels the request before it, down to the network call. Starting a new load also turns "loading more" off. The canceled request then changes nothing and is never shown as an error.
 2. A new tab or search shows placeholders and starts at the top. Today is the exception: its list, topic sections and place stay in memory while another tab or a search shows. Going back to it shows them at once.
 3. A pull to refresh keeps the list on screen and shows the refresh indicator. If it fails, the list stays and rule 9's text shows as a short message at the bottom.
 4. The next page loads when the third row from the end shows. If it fails, the end of the list shows Retry, and only Retry asks again. If a page adds nothing new, the loader asks for the next one.
-5. A story already in the list is skipped when a later page repeats its address. This removes the crash.
+5. A story already in the list is skipped when a later page repeats its address.
 6. `complete: false` on a first load: keep the placeholders, wait 3 seconds, load once more, then show what came. On a refresh it counts as a failed refresh, since the server sends it only with an empty list.
 7. The search field and the submitted search are separate. A search is submitted 400 ms after the last key. Paging and tab changes use the submitted one. A clear button empties the field and returns to the tab at once.
 8. The tabs come from `/categories`. If they are missing, every list load, Retry and refresh asks for them again.
@@ -129,9 +96,9 @@ Rules for `FeedLoader`:
 
 **Home** keeps its top bar, search field, tabs and cards.
 - Back goes to Today first (section 3). A tab chosen from elsewhere scrolls into view in the tab row.
-- Cards keep their look. They gain the "New" mark (step 6). As on iPhone, "Covered by" and the Fox and NPR marks appear in Today and in topic sections, not on cards.
+- Cards show the "New" mark. As on iPhone, "Covered by" and the Fox and NPR marks appear in Today and in topic sections, not on cards.
 - Windows 600 dp and wider show cards in two columns.
-- The color set gets ClearNews blue for every selected state, replacing Android's lavender. Every Material color role is set, so lavender can't come back in dialogs. "You're all caught up" gets a readable gray.
+- Every selected state is ClearNews blue. Every Material color role is set, so Android's own lavender can't show up in a dialog.
 
 **Today** shows on the first tab when the server sends `brief_at` and there is no search. Otherwise the tab shows cards. From `TodayView.swift`:
 
@@ -145,7 +112,7 @@ Rules for `FeedLoader`:
 
 Content is at most 700 dp wide, centered.
 
-## 8. The reader (rebuilt)
+## 8. The reader
 
 1. **While it loads:** the photo (or its placeholder), headline and outlet show at once from what the list knows, with placeholder lines below. From a tapped alert only the address is known, so the headline is a placeholder too.
 2. **When the text arrives:** one web page holds the photo, headline, source line and text, and scrolls by itself. The loading view stays until the page has drawn.
@@ -192,7 +159,7 @@ Content is at most 700 dp wide, centered.
 
 ## 10. Settings and About
 
-- **Settings:** Appearance (theme), Notifications (section 11), Reader (text size), About ClearNews. Same labels as today.
+- **Settings:** Appearance (theme), Notifications (section 11), Reader (text size), About ClearNews. 
 - **About:** version and build, the iPhone's current text, Privacy Policy, Support, and a Contact row with support@getclearnews.com. Google asks for the contact information to be reachable in the app.
 
 ## 11. Alerts
@@ -222,7 +189,7 @@ All additive. The iPhone's requests, answers, tables and logs stay as they are.
 4. **The rules are shared, the sending is not.** Shared: when a phone is due, quiet hours, which stories break, the wording. The iPhone's two sending loops stay exactly as they are. Android gets its own loop, which also claims each phone before sending.
 5. **Sender:** `POST https://fcm.googleapis.com/v1/projects/{id}/messages:send` with `message.fid`, the title and body, and `url` as data. Android settings: high priority (or a sleeping phone gets it late), `ttl` 7200s (for breaking news less in the evening: Google drops it at 10 PM on the phone's clock), the channel, a `tag` per kind. The iPhone's 3,500-byte limit applies: a longer message drops the address.
 6. **Login:** a one-hour access token from Google, signed for with the service account's key (RS256), kept until 5 minutes before it ends. It is fetched, with a 10-second limit, before a phone is claimed or a story is marked as sent, so a failed login loses nothing: the next minute tries again.
-7. **Pace:** five sends at a time, and no new sends after 40 seconds. The iPhone keeps one at a time and 10 seconds. That reaches roughly 70 to 450 phones for a breaking story. Today there are about 10.
+7. **Pace:** five sends at a time, and no new sends after 40 seconds. The iPhone keeps one at a time and 10 seconds. That reaches roughly 70 to 450 phones for a breaking story.
 8. **Answers:**
 
 | Google's answer | What the sender does |
@@ -239,23 +206,21 @@ All additive. The iPhone's requests, answers, tables and logs stay as they are.
 9. **Room:** 10,000 Android phones, with a warning in the log at 8,000. At 1,000, one address could push real phones off the list in under two hours.
 10. **Logs:** their own names, `android morning edition` and `android breaking story`.
 11. **Settings:** one secret, `FCM_SERVICE_ACCOUNT`. The project ID is inside it. Without it Android sends nothing and logs that when a phone is due.
-12. **`android_v2`,** Google's newer message format, is a preview in December 2026. Not used. Checked again in step 9.
+12. **`android_v2`,** Google's newer message format, is a preview in December 2026. Not used.
 
-### 11.3 What Nikhil sets up, one step at a time (step 10)
+### 11.3 Firebase
 
-Done Dec 30, 2026. The Firebase project (Analytics on, 11.4), two Android apps in it (`com.omspark.clearnews` and `.debug`), `google-services.json`, and a service account that can only manage messaging (role "Firebase Cloud Messaging API Admin"), not Firebase's default full-access one. Both files go in `~/.secrets/firebase/`. If Google refuses to create the key, that is an organization policy, and we stop and look.
+The project is `clearnews-963db`, with one entry per package. `google-services.json` and the service account file are in `~/.secrets/firebase/`. The service account can only manage messaging.
 
-### 11.4 Counting use (Nikhil, Dec 30, 2026)
+### 11.4 Counting use
 
-**From 2.3.0 the app also sends six counts of its own (Nikhil, Dec 31, 2026): [analytics.md](analytics.md).** This is what 2.2.0 does:
-
-The Android app has Google Analytics, through the same Firebase project. Only its automatic counts: installs, openings, time in the app, app version, phone type, country, and alerts received or tapped. Not which stories or searches. The advertising ID and everything for ads are off, and the ad permissions are taken out of the app. The test copy counts nothing. Neither does a phone whose time zone is in Europe, where an app has to ask first (`Counting.kt`). Google deletes events after 2 months and a copy's number 14 months after its last use (Analytics, Data retention). Google signals is off. The privacy page, the store text and the data safety form say so.
+[analytics.md](analytics.md).
 
 ## 12. Look and access
 
 - Every tap area is at least 48 dp. Every icon button has a label. Switches, tabs and "Covered by" say their state to TalkBack.
 - Text works at Android's largest font size. Rows stack instead of cutting words.
-- Text contrast is at least 4.5:1 in both themes. Three pairs in today's look miss it: the selected tab (4.0), the search hint (4.4) and the web's "New" mark in dark (3.7). They become #1D4ED8 on #DBEAFE, a darker gray, and white on #2563EB. A script checks the colors as they appear, mixed ones and the reader's page included.
+- Text contrast is at least 4.5:1 in both themes. `ThemeTest` checks the colors as they appear, mixed ones and the reader's page included.
 - The reader's headline is a heading. With TalkBack on, the story is the app's own text (section 8, item 14).
 - The app is in English, so dates are too, whatever the phone's language. Times follow the phone's 12 or 24 hours.
 - An app icon layer for Android's themed icons, from the same artwork.
@@ -263,7 +228,7 @@ The Android app has Google Analytics, through the same Firebase project. Only it
 
 ## 13. Words on screen
 
-Everything comes from the iPhone app, the website or today's Android app, word for word, except these:
+Everything is the same as in the iPhone app or on the website, word for word, except these:
 
 | Where | Text |
 |-|-|
@@ -276,36 +241,6 @@ Everything comes from the iPhone app, the website or today's Android app, word f
 
 The first and third are the iPhone's with "Android" for "iOS". The last is the website's without its second sentence, "Saved in this browser only."
 
-Drafted for Nikhil's OK when their step comes: the privacy and support pages (they name only iPhone and Apple today) and the Google Play listing.
-
-## 14. Steps
-
-Each step ends with its tests passing, an independent review with every finding fixed or answered, a commit and push, a note on the task and a checkpoint.
-
-**Needs nothing from Nikhil**
-
-1. **Tools and tests.** Versions, package name, GitHub checks, the test setup, `cn-` emulators and scripts on port 5578, F-Droid folders removed. *Done when* the old app looks and works the same on the new tools and a release build decodes production.
-2. **Story loading.** Section 6. *Done when* each rule has a test that fails with the rule taken out, and a check decodes every tab on production.
-3. **Navigation and layout.** Section 5's screens, back, edge to edge, colors, two columns. *Done when* back from the reader returns to the same place in the list (unless a new visit reloaded it), going to another tab and back keeps Today, and rotation keeps every screen.
-4. **Today.** Section 7, items 1 to 5. *Done when* it matches the iPhone's Today side by side on the same stories.
-5. **The reader.** Section 8. *Done when* one story from every source gives the same result and reason as the server, the same paragraph is on screen after rotation, a closed app returns to within one screen of it, a failed photo leaves no gap (Android 8 too), a killed page recovers, a test page with scripts runs none, and TalkBack reads a story from headline to end.
-6. **Topics and new marks.** Section 9, added to Today and the cards. *Done when* the sections match the website's for the same stories and picks (`android/scripts/compare-topics.mjs`).
-7. **Settings, About and access.** Sections 10 and 12. *Done when* the accessibility checks pass and every screen has been looked at in both themes, at normal and largest text, on a phone, a tablet and Android 8.
-8. **Alerts in the app.** Section 11.1, with a fake Firebase. *Done when* every rule has a test, failures midway included, the app runs without Firebase's file, and the new settings and the offer pass step 7's checks.
-9. **The server's Android side.** Section 11.2, with Google's answers faked. The exact request the iPhone's sender makes to Apple is recorded before the change and checked after it. *Done when* the iPhone's tests pass unedited, but for the one that uses "android" as its example of a wrong platform. The live checks (`verify.mjs`) and the runbook cover Android too. Pushed, not deployed.
-
-**Needs Nikhil**
-
-10. **Alerts, live.** Each part on his go:
-    1. The Firebase project (section 11.3). The app gets an ID on Android 17 and Android 8 emulators, and a script on the Mac (`worker/scripts/fcm-test.mjs`) sends it one test alert directly. Alerts are turned off with the connection cut and on again with it back, and the test alert has to arrive after that too. The same script records Google's live error answers, and the server's table is corrected.
-    2. The iPhone's log lines for two mornings are saved. Then the server change goes out alone, without Google's key, and the next two mornings have to match. No other server deploy goes out between step 9 and this one.
-    3. The privacy and support pages, and the setting that keeps searches and article addresses out of the server's logs. Google's data safety answers are settled first, since the page has to match them.
-    4. Google's key. *Done when* a morning edition from production reaches the signed release build, a tap opens the story, turning off removes the phone (seen in Cloudflare's own view of the Android table, read only), and one more iPhone morning matches.
-
-    Test alerts go to one phone by script. The breaking news bar on production is never lowered for a test, since that would alert every iPhone reader. Breaking news on iPhone rests on its tests until the next big story.
-11. **Release check.** The full test run on every emulator, a final independent review, a check of every claim against the build, the store text and screenshots. *Done when* the signed bundle is ready.
-12. **Google Play.** With Nikhil: create the app, then its content forms (news declaration, privacy policy, data safety, ads, sign-in, content rating, audience, government, finance, health, trader status), countries, listing and review. The first upload goes to the internal test track, and an alert has to arrive there before production. *Done when* it is live.
-
 ## 15. Testing
 
 - **Unit tests** on the Mac: loading, canceling, error texts, topics, visits, sign-up state, times, page building, decoding. The stories are made up, in the server's exact shape, and an optional check reads every tab from production with the app's own code. Network behavior is tested by standing in for the network inside OkHttp, so no extra library is needed.
@@ -315,13 +250,3 @@ Each step ends with its tests passing, an independent review with every finding 
 - **A screenshot sweep:** every screen, both themes, normal and largest text. Every picture gets looked at.
 - **Emulators:** Android 17 phone, Android 8 phone, tablet (resized to stand in for a foldable). All named `cn-`, port 5578. Never another app's, never Nikhil's phone.
 - **16 KB pages:** the native libraries in the release bundle are checked, without an extra emulator.
-- **What only a real phone can show** goes on a list for Nikhil, if he wants it.
-
-## 16. Asked first, each time
-
-Server deploys and secrets. New libraries beyond the table in 4.1. New text beyond section 13. Anything in Play Console or Firebase. Anything that costs money. Changes to the iPhone app.
-
-## 17. Not in this release
-
-- A home screen widget, reading offline, and opening ClearNews links straight in the app.
-- Any change to the iPhone app or to what the server sends it.

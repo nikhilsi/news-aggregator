@@ -2,7 +2,7 @@
 // row per iPhone that has either turned on, in the Refresher Durable Object's own
 // SQLite storage. Not a new
 // Durable Object class: a class change blocks `wrangler rollback`.
-// Design: docs/435-notifications-design.md section 6.1.
+// Design: docs/notifications.md section 2.
 
 /** Most devices the list holds. A handful of readers today. */
 export const MAX_DEVICES = 1000;
@@ -88,7 +88,7 @@ export interface SignUp {
 export type SignUpResult = 'saved' | 'removed' | 'full';
 
 /**
- * The app sends its whole state each time (section 6.2); the row is replaced.
+ * The app sends its whole state each time; the row is replaced.
  * A new device on a full list replaces the oldest row that never had a delivery.
  * Android phones have their own list with the same columns (android.ts).
  */

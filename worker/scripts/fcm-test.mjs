@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Test alerts for Android from this Mac, with the server's own code (#426 step 10,
-// docs/android-spec.md section 14). One phone at a time; production is not involved.
+// docs/android-spec.md section 11). One phone at a time; production is not involved.
 //   node scripts/fcm-test.mjs send <installation id> [morning|breaking] [story address]
 //   node scripts/fcm-test.mjs answers <installation id>
 // "send" delivers one alert. "answers" delivers nothing: it asks Google to check bad

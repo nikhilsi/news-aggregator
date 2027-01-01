@@ -1,6 +1,6 @@
 // The morning edition (#435): each minute, the devices whose chosen time has
 // come get Today's count and top story. Runs as its own call next to the feed
-// refresh, so neither holds up the other. Design: docs/435-notifications-design.md 6.1.
+// refresh, so neither holds up the other. Design: docs/notifications.md section 4.
 
 import { BRIEF_MAX_AGE_MS } from '../ai/brief.ts';
 import type { Feed } from '../types.ts';

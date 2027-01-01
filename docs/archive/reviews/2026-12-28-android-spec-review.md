@@ -1,7 +1,7 @@
 # Android 2.2 spec: two independent reviews, answered
 
 **Date:** Dec 28, 2026  
-**Reviewed:** version 1 of [docs/android-spec.md](../android-spec.md), before any code  
+**Reviewed:** version 1 of [docs/android-spec.md](../2026-12-android-2.2-spec.md), before any code  
 **Reviewers:** two separate agents. One took the app (25 findings), one took alerts, the server and Google Play (20 findings).  
 **Result:** every finding answered in version 2. One was taken in part. The same reviewers then checked version 2 (last section). Section numbers below are the spec's.
 

@@ -18,23 +18,23 @@ Every major news source is drowning in ads, clickbait, and political rage. Clear
 - **Notifications** (iPhone and Android): a morning edition with Today's top story at the time you pick, and breaking news when many outlets cover a big story at once; both off until you turn them on
 - Two-tier sorting in Latest: a varied top section (a mix of sources and categories), then newest first
 - Keyword search, infinite scroll, dark mode
-- Feeds refresh every minute in the background; pages and the apps read stored results, so they load in milliseconds
+- Each feed is checked every 15 minutes in the background; pages and the apps read stored results, so they load in milliseconds
 - No accounts and no ads. The website and the apps count how they are used (Google Analytics, no headlines and no searches): [docs/analytics.md](docs/analytics.md). With notifications on, the apps send an address for them, a time and a time zone
 
 ## Download
 
-| Platform | Status | Link |
-|-|-|-|
-| **Web** | Live | [getclearnews.com](https://getclearnews.com) |
-| **iOS** | v2.2 on App Store | [App Store](https://apps.apple.com/app/id6759177704) |
-| **Android** | v2.2.0 on Google Play | [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews) |
+| Platform | Link |
+|-|-|
+| **Web** | [getclearnews.com](https://getclearnews.com) |
+| **iPhone and iPad** | [App Store](https://apps.apple.com/app/id6759177704) |
+| **Android** | [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews) |
 
 ## Tech Stack
 
 | Layer | Technology |
 |-|-|
 | API and feed refresh | TypeScript / Hono on a Cloudflare Worker, Cron Trigger, Durable Object |
-| Storage | Workers KV |
+| Storage | Workers KV, and SQLite in the Durable Object for the phones signed up for alerts |
 | Web | Next.js 16 (React 19) static export / Tailwind CSS v4 |
 | iOS | SwiftUI (one outside package: Google Analytics) |
 | Android | Kotlin / Jetpack Compose / Material 3 |
@@ -44,24 +44,20 @@ Every major news source is drowning in ads, clickbait, and political rage. Clear
 
 ```
 news-aggregator/
-├── worker/               # Cloudflare Worker: API, feed refresh, reader (TypeScript)
+├── worker/               # Cloudflare Worker: API, feed refresh, reader, alerts (TypeScript)
 │   ├── src/sources.ts    # Every news source and category
 │   ├── test/             # Tests in the Workers runtime
-│   └── scripts/          # deploy, verify, contract diff, decoder sweep, cutover, brief replay, reader measurement
+│   └── scripts/          # Deploy, checks, a local site, replays and measurements
 ├── web/                  # Next.js site (static export served by the Worker)
-├── ios/                  # SwiftUI iOS app
-├── android/ClearNews/    # Kotlin + Jetpack Compose Android app
-├── docs/                 # Architecture, runbook, reviews, plans
-├── playstore/            # Google Play listing files
-├── CLAUDE.md             # Claude Code development guide
-├── CURRENT_STATE.md      # Current build status
-├── NOW.md                # Current priorities
-└── CHANGELOG.md          # Version history
+├── ios/                  # SwiftUI app
+├── android/              # Kotlin and Jetpack Compose app, and its emulator scripts
+├── appstore/, playstore/ # Store text and pictures
+└── docs/                 # How things work; docs/archive/ has old plans and reviews
 ```
 
 ## Getting Started
 
-Prerequisites: Node.js 20 or later. Android Studio or Xcode for the apps.
+Prerequisites: Node.js 22.19 or later. Xcode for the iPhone app, JDK 17 and the Android SDK for the Android app.
 
 ```bash
 # Site (static export)
@@ -71,19 +67,28 @@ cd web && npm install && NEXT_PUBLIC_API_URL=/api/v1 npx next build
 cd ../worker && npm install && npm test && npm run dev
 ```
 
+With the ClearNews Cloudflare token, `worker/scripts/dev.sh start` serves the site with a copy of the live stories.
+
 The iOS and Android apps point to the production API by default; no local server is needed for them.
 
 Deploying needs the ClearNews Cloudflare token; see [docs/deploy-runbook.md](docs/deploy-runbook.md).
 
 ## Documentation
 
-- **[docs/cloudflare-architecture.md](docs/cloudflare-architecture.md)**: how the Worker, cron, storage and reader work, and the API contract the apps rely on
-- **[docs/deploy-runbook.md](docs/deploy-runbook.md)**: deploy, checks, rollback
-- **[CURRENT_STATE.md](CURRENT_STATE.md)**: what's built
-- **[NOW.md](NOW.md)**: what's next
-- **[CHANGELOG.md](CHANGELOG.md)**: version history
-- **[PROJECT.md](PROJECT.md)**: original design and history
-- **[web/README.md](web/README.md)**, **[ios/README.md](ios/README.md)**, **[android/ClearNews/README.md](android/ClearNews/README.md)**: clients
+| Doc | What it answers |
+|-|-|
+| [CURRENT_STATE.md](CURRENT_STATE.md) | What is live, the sources, known issues |
+| [NOW.md](NOW.md) | What is being worked on, and what comes next |
+| [CHANGELOG.md](CHANGELOG.md) | What changed when |
+| [docs/cloudflare-architecture.md](docs/cloudflare-architecture.md) | How the server works, and the API contract the apps rely on |
+| [docs/deploy-runbook.md](docs/deploy-runbook.md) | Test, deploy, check, roll back. Secrets |
+| [docs/notifications.md](docs/notifications.md) | Alerts |
+| [docs/analytics.md](docs/analytics.md) | What is counted, and what each name means |
+| [web/README.md](web/README.md) | The website's code |
+| [ios/README.md](ios/README.md), [docs/app-store-submission-playbook.md](docs/app-store-submission-playbook.md) | The iPhone app, and releasing it |
+| [android/ClearNews/README.md](android/ClearNews/README.md), [docs/android-spec.md](docs/android-spec.md) | The Android app: build, test and release, and how it works |
+| [docs/archive/](docs/archive/README.md) | Old plans, designs and reviews |
+| [CLAUDE.md](CLAUDE.md) | Instructions for Claude Code |
 
 ## License
 

@@ -81,7 +81,7 @@ How it was built: `docs/android-spec.md`.
 - A story's photo is looked for in the first 256 KB of its page, not only the first 15,000 characters. IndieWire names it late.
 - The reader ends a story where the site's own extras begin: a "Live Blog" list, a list of games, a membership or newsletter pitch. The 1,241 saved article pages come out the same as before.
 
-Tests of 91 feeds: `docs/reviews/2026-12-30-source-replacements.md`. The apps need no update.
+Tests of 91 feeds: `docs/archive/reviews/2026-12-30-source-replacements.md`. The apps need no update.
 
 ## [3.9.1] - 2026-12-30 - Current packages; iPhone breaking news stops at 10 PM
 
@@ -115,7 +115,7 @@ No server change. Build 6 went live at 9:21 AM PT, released by Apple on approval
 ## [3.8.0] - 2026-11-09 - Breaking news alerts; privacy page for notifications (#487, #488)
 
 ### Added
-- **Breaking news.** When one story reaches 5 outlets, its first article is under 6 hours old, and one of its articles is labeled news with importance 4 or 5, the phones that turned breaking news on get one alert with that article's headline: "Breaking: covered by N outlets". At most one a day per phone, never between 10 PM and 7 AM on the phone's clock, once per story. Each story over the bar is decided and logged (`breaking story`), even with no phone signed up. The bar is two Worker vars, `BREAKING_MIN_OUTLETS` and `BREAKING_MIN_IMPORTANCE`. Design: `docs/435-notifications-design.md` section 6.5.
+- **Breaking news.** When one story reaches 5 outlets, its first article is under 6 hours old, and one of its articles is labeled news with importance 4 or 5, the phones that turned breaking news on get one alert with that article's headline: "Breaking: covered by N outlets". At most one a day per phone, never between 10 PM and 7 AM on the phone's clock, once per story. Each story over the bar is decided and logged (`breaking story`), even with no phone signed up. The bar is two Worker vars, `BREAKING_MIN_OUTLETS` and `BREAKING_MIN_IMPORTANCE`. Design: `docs/archive/2026-11-435-notifications-design.md` section 6.5.
 - The stored feed keeps a summary of each story with 3 or more outlets (`feed.stories`), with every article's date and labels. Tabs show one card per story, and the card's "Covered by" list has no dates or labels, so breaking news judges the whole story from this. The API serves none of it.
 - The sign-up takes an optional `breaking` switch (build 5 of the app doesn't send it). The device list keeps phones with breaking news on and the morning edition off. The 3.7.0 table is upgraded once, rows kept.
 
@@ -133,7 +133,7 @@ No server change. Build 6 went live at 9:21 AM PT, released by Apple on approval
 ## [3.7.0] - 2026-11-09 - The morning edition: server side (#435)
 
 ### Added
-- **The morning edition.** Once a day, at the time the reader picks on their iPhone's own clock, the server pushes Today's count and top story: "Today: 10 stories" with the outlet and headline. Tapping it opens the story in the reader. Design and rulings: `docs/435-notifications-design.md`.
+- **The morning edition.** Once a day, at the time the reader picks on their iPhone's own clock, the server pushes Today's count and top story: "Today: 10 stories" with the outlet and headline. Tapping it opens the story in the reader. Design and rulings: `docs/archive/2026-11-435-notifications-design.md`.
 - **`POST /api/v1/notifications`**, new and additive: the iOS app sends its whole state (push token, time zone, time, or null to turn off). JSON only, 2 KB, its own limit of 10 a minute per IP. The published paths and fields are untouched.
 - **The device list** lives in the `Refresher` Durable Object's own SQLite storage, made on first use. No new Durable Object class, so `wrangler rollback` stays possible. At most 1,000 devices.
 - **The sender** runs each minute next to the feed refresh, as its own call. It sends straight to Apple's push service (production) with an ES256 login signed from the new Worker secret `APNS_KEY`. Each device is claimed before its send, so overlapping runs can't double it. It skips when Today has no brief under 6 hours old. Apple's answers decide what happens next: delivered, device gone (deleted), our setup (stop, retry later), Apple busy (retry in 15 minutes inside the hour).
@@ -145,7 +145,7 @@ No server change. Build 6 went live at 9:21 AM PT, released by Apple on approval
 - Two API tests seeded articles dated Nov 1 and began failing on Nov 9, when those turned older than the 7-day limit. They now date articles relative to the day they run.
 
 ### Reviews
-- The design had an independent review (12 findings, all answered: `docs/reviews/2026-11-09-notifications-design-review.md`). A probe Worker proved `fetch()` from a Durable Object reaches Apple over HTTP/2, then was deleted.
+- The design had an independent review (12 findings, all answered: `docs/archive/reviews/2026-11-09-notifications-design-review.md`). A probe Worker proved `fetch()` from a Durable Object reaches Apple over HTTP/2, then was deleted.
 - A breaker pass on the built server found 14 problems (5 medium, 9 low), all fixed before deploy. Among them: overlapping runs could send twice, a timeout was retried though Apple may have delivered, time zone spellings could grow a cache, and the body was read before the size check. Its re-check of the fixes found 4 more (a connection failing at once marked every device sent; the deletion guard missed a case; real uninstalls could be held; nudging the time resent), also fixed. 155 tests.
 
 ---
@@ -194,7 +194,7 @@ No server change. Build 6 went live at 9:21 AM PT, released by Apple on approval
 - **JSTOR Daily** and **Popular Science** in Offbeat. Popular Science posts about 50 a week, so it shows 10 at most, and its shopping posts are skipped. No working odd-news feed in UPI's style is left.
 - **Reasons to be Cheerful** in Feel Good.
 
-Each replacement opened 3 of 3 test articles in full through production's reader and is reachable from Cloudflare (`docs/reviews/2026-11-05-source-replacements.md`). India keeps its four working sources. 51 sources across 15 categories; site copy and the social card updated.
+Each replacement opened 3 of 3 test articles in full through production's reader and is reachable from Cloudflare (`docs/archive/reviews/2026-11-05-source-replacements.md`). India keeps its four working sources. 51 sources across 15 categories; site copy and the social card updated.
 
 ---
 
@@ -225,7 +225,7 @@ Each replacement opened 3 of 3 test articles in full through production's reader
 ## [3.5.3] - 2026-11-05 - Reader measurement script (#436)
 
 ### Added
-- `worker/scripts/measure-reader.mjs`: the reader measurement behind #423, now in the repo (it had run from a session scratch folder). It reads the newest 5 articles of every enabled source through production's reader, paced at 14 a minute under the reader's limit, and scores each one: opened or the reason, words, text cut short against the page's own paragraphs (a plain and a tight yardstick), page junk, empty bullets and blocks, repeated text and the photo shown twice, with a table per source. `run` compares with the previous run of the same shape; `compare` takes any two; `report` scores a saved run again. Read-only on production. Runs are kept in `worker/.fixtures/reader-runs/`, and scores are recomputed from the saved files each time. First run and findings: `docs/reviews/2026-11-01-reader-investigation.md` section 8. No deploy.
+- `worker/scripts/measure-reader.mjs`: the reader measurement behind #423, now in the repo (it had run from a session scratch folder). It reads the newest 5 articles of every enabled source through production's reader, paced at 14 a minute under the reader's limit, and scores each one: opened or the reason, words, text cut short against the page's own paragraphs (a plain and a tight yardstick), page junk, empty bullets and blocks, repeated text and the photo shown twice, with a table per source. `run` compares with the previous run of the same shape; `compare` takes any two; `report` scores a saved run again. Read-only on production. Runs are kept in `worker/.fixtures/reader-runs/`, and scores are recomputed from the saved files each time. First run and findings: `docs/archive/reviews/2026-11-01-reader-investigation.md` section 8. No deploy.
 
 ---
 
@@ -258,7 +258,7 @@ Each replacement opened 3 of 3 test articles in full through production's reader
 - Reader results are kept in KV for 6 hours (30 minutes for a block or timeout), so opening an article again is instant and does not hit the publisher; after each new Today brief the cron reads its stories ahead.
 - Video pages answer `failed` with reason `video` instead of page text.
 - Web: a message per failure reason ("NDTV doesn't allow reader view.", "This is a video, not an article."), with "Watch on" for videos; links in articles open in a new tab; long links wrap instead of widening the page on phones; the photo above the title is capped in height; quotes no longer get doubled quote marks; reading time rounds down like the apps.
-- `docs/reviews/2026-11-01-reader-investigation.md`: the measurements behind this release.
+- `docs/archive/reviews/2026-11-01-reader-investigation.md`: the measurements behind this release.
 
 ### Not in this release
 - Photos through getclearnews.com image resizing (lighter pages, publishers no longer see readers' addresses): waits for Nikhil's yes.

@@ -1,98 +1,64 @@
-# Web Frontend — Next.js
+# ClearNews website
 
-The web frontend for the news aggregator. A clean, responsive news reader with category filtering, search, dark mode, infinite scroll, and an in-app reader view with client-side HTML sanitization.
+Next.js, exported as static files and served by the Worker in `worker/`, which also answers the API on the same address. No Next server runs.
 
-## Quick Start
+## Run it
 
 ```bash
-cd web
-npm install
-NEXT_PUBLIC_API_URL=/api/v1 npx next build   # static export to web/out
+cd web && npm install
+NEXT_PUBLIC_API_URL=/api/v1 npx next build    # the site, in web/out
+
+cd ../worker && scripts/dev.sh start          # the site on http://localhost:8787 with a copy of the live stories
+scripts/dev.sh stop
 ```
 
-The site is a static export (`output: 'export'`) served by the Cloudflare Worker in `worker/`, which also serves the API on the same origin. To run it locally, build it, then `cd ../worker && npm run dev`. `npm run dev` here also works against the live API if `NEXT_PUBLIC_API_URL` points to `https://getclearnews.com/api/v1`.
+`dev.sh` needs the ClearNews Cloudflare token. Without it, `npm run dev` in `worker/` serves the site, and `GET /__scheduled` fills it with one feed refresh.
+
+`npm run dev` here can't show stories by itself: the live API refuses calls from another address.
+
+Deploying is the Worker's job: [docs/deploy-runbook.md](../docs/deploy-runbook.md). After a change to what is counted, run `node scripts/count-walk.mjs` in `worker/`. `npm run lint` reports five older errors of one rule, `set-state-in-effect`. Anything else is new.
 
 ## Pages
 
-| Route | Page | Description |
-|-|-|-|
-| `/` | Home | Today page on the first tab (the hourly brief, then your topic sections); every other tab and search: article grid with infinite scroll |
-| `/article` | Reader | Standalone reader view (shared links: `/article?url=...`) |
-| `/about` | About | Static page |
+| Address | What |
+|-|-|
+| `/` | Today on the first tab, with the topic sections below it. Every other tab and a search show cards |
+| `/article?url=` | One story, for shared links. Android's share links use it, so it can't change |
+| `/about` | About |
+| `/privacy`, `/support` | Plain HTML in `public/`. Both apps open them |
 
-`/privacy` and `/support` are plain HTML in `public/` (opened from the apps' About screens). Google Analytics counts six things (`src/lib/analytics.ts`): [docs/analytics.md](../docs/analytics.md).
-
-## Folder Structure
+## Where things are
 
 ```
 web/src/
-├── app/
-│   ├── layout.tsx           # Root layout (theme provider, dark mode script)
-│   ├── page.tsx             # Home: Today page or article grid, reader modal state
-│   ├── error.tsx            # Error boundary — catches unhandled exceptions with retry
-│   ├── globals.css          # Tailwind imports + dark mode config + typography plugin
-│   └── article/
-│       └── page.tsx         # Standalone reader view (fallback for direct URL access)
-│
+├── app/            # The pages, layout.tsx (theme script, analytics, metadata), robots and sitemap
 ├── components/
-│   ├── Header.tsx           # Header (logo, search, refresh button, theme toggle); pinned with the tabs by page.tsx
-│   ├── CategoryTabs.tsx     # Category tabs: one scrolling row on phones, wrapped rows from sm up
-│   ├── TodayView.tsx        # Today page: date, chips, numbered brief rows, caught-up line (#414 step 3)
-│   ├── TopicSections.tsx    # "Your topics" under Today, and the topic picker
-│   ├── AppBadges.tsx        # The App Store and Google Play badges
-│   ├── StoryBits.tsx        # New mark, Fox/NPR marks, "Covered by N outlets" list, thumbnail
-│   ├── ArticleCard.tsx      # Single article card (image, title, summary, source, marks, coverage), memoized
-│   ├── ArticleGrid.tsx      # Responsive grid + infinite scroll + loading/error/retry states
-│   ├── ReaderModal.tsx      # Accessible reader overlay (role="dialog", focus trap, DOMPurify)
-│   ├── SearchBar.tsx        # Debounced search input (400ms)
-│   └── ThemeToggle.tsx      # Dark/light mode toggle button
-│
-├── hooks/
-│   ├── useArticles.ts       # Article fetching with pagination, infinite scroll, force refresh; Today's brief_at
-│   └── useCategories.ts     # The tab list from /api/v1/categories
-│
-├── context/
-│   └── ThemeContext.tsx      # Dark mode state + toggle (localStorage + OS preference)
-│
+│   ├── Header, CategoryTabs, SearchBar, ThemeToggle
+│   ├── TodayView       # The numbered brief and "You're all caught up"
+│   ├── TopicSections   # "Your topics" under Today, and the picker
+│   ├── ArticleGrid, ArticleCard
+│   ├── StoryBits       # "New" mark, Fox and NPR marks, "Covered by N outlets", thumbnail
+│   ├── ReaderModal     # The reader over the list
+│   ├── AppBadges       # App Store and Google Play
+│   └── Analytics       # Starts Google Analytics
+├── hooks/          # useArticles (lists and paging), useCategories (tabs), useStoryCounts (the reader's counts)
+├── context/        # ThemeContext
 └── lib/
-    ├── api.ts               # API client (fetch wrapper with 15s timeout)
-    ├── types.ts             # TypeScript interfaces (Article, Coverage, Category, ReaderTarget, etc.)
-    ├── reader.ts            # Reader HTML (links open in a new tab), reading time, failure messages by reason
-    ├── topics.ts            # The topic sections the reader picked (localStorage)
-    ├── visits.ts            # "New since your last visit" (localStorage)
-    └── utils.ts             # Utility functions (relative time formatting)
+    ├── api.ts, types.ts    # The server's calls and shapes
+    ├── reader.ts           # Links, reading time, a message for each way the reader fails
+    ├── topics.ts, visits.ts    # The picked topics and the "New" marks, kept in the browser
+    └── analytics.ts        # The six counts (docs/analytics.md)
 ```
 
-## Key Patterns
+## How it behaves
 
-- **Today page (#414 step 3)**: while `/api/v1/articles` (first tab, no search) returns a `brief_at`, the first tab shows the brief as numbered rows (the publisher's headline, source, time, a small photo, the summary from the sm width up), chips for the story count, reading time, edition time and new stories, then "You're all caught up" with the next edition's time, then the topic sections. With `brief_at` null it shows the grid with a note.
-- **Stories, not articles**: a card or row whose story other outlets also covered shows "Covered by N outlets"; it opens (a `<details>`) to each outlet's own headline, each opening in the reader.
-- **Fox and NPR marks**: on stories whose main topic is US politics, two dots say whether Fox News and NPR News covered it.
-- **Kept in the browser only**: `theme`, `clearnews.topics` (the topic sections and their order), `clearnews.lastSeen` and `clearnews.visitBase` (a visit starts after 30 minutes away; stories published after the previous visit get a "New" mark). Read through `useSyncExternalStore`, so the static export renders the same HTML on the server and the first client render. Nothing is sent to the server; `public/privacy.html` says so.
-
-- **Client-side HTML sanitization** — Reader view content sanitized with DOMPurify before rendering via `dangerouslySetInnerHTML`. Defense-in-depth alongside backend nh3 sanitization.
-- **Accessible reader modal** — `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, focus trapping (Tab cycles within modal), auto-focus on close button.
-- **Error boundary** — `error.tsx` catches unhandled exceptions with user-friendly "Something went wrong" UI and retry button.
-- **Force refresh** — Refresh button in header sends `?refresh=true` to backend, triggering non-blocking background refresh. Same function used for retry on errors.
-- **Fetch timeout** — All API calls timeout after 15 seconds via AbortController. Timeout errors shown with distinct "Taking longer than expected" messaging.
-- **Error recovery** — Retry button on all error states. Slow-loading hint ("Fetching fresh articles...") after 3 seconds of loading.
-- **Smooth transitions** — Category/search changes keep previous articles visible while new data loads (no flash of empty state).
-- **Dark mode** — Class-based via Tailwind (`dark:` variants). Inline script in `<head>` prevents flash of wrong theme on load. Respects OS preference, persists user choice in localStorage.
-- **Infinite scroll** — Intersection Observer on a sentinel element at the bottom of the grid. Loads next page when sentinel enters viewport (with 200px root margin for early trigger).
-- **ArticleCard memoization** — Wrapped with `React.memo` to prevent unnecessary re-renders during infinite scroll.
-- **Debounced search** — SearchBar waits 400ms after user stops typing before calling the API.
-- **Auto-retry on partial data** — When backend returns `complete: false` (cold cache, partial sources), useArticles silently re-fetches after 3 seconds to get the full article set.
-- **Race condition handling** — useArticles tracks request IDs to discard stale responses when filters change quickly.
-- **Responsive grid** — 1 column mobile, 2 tablet (md), 3 desktop (lg).
-- **Skeleton loading** — Animated placeholder cards while articles load.
-
-## Dependencies
-
-| Package | Purpose |
-|-|-|
-| next | React framework (App Router) |
-| react / react-dom | UI library |
-| tailwindcss | Utility-first CSS |
-| @tailwindcss/typography | Prose styling for reader view content |
-| dompurify | Client-side HTML sanitization |
-| typescript | Type safety |
+- **Today** shows the brief while the server sends `brief_at`. Without one, the first tab shows cards with a note.
+- **Kept in the browser only:** `theme`, `clearnews.topics`, `clearnews.lastSeen`, `clearnews.visitBase`, and for one visit `clearnews.visit` (the counts). The site works when a browser blocks its storage.
+- **The same HTML on the server and in the browser.** Values kept in the browser are read through `useSyncExternalStore`, so the first drawing matches the exported page.
+- **Article text is cleaned twice,** by the server and by DOMPurify before it is shown.
+- **Changing a tab or a search** keeps the old stories until the new ones arrive. An answer that comes too late is ignored.
+- **The refresh button** asks with `refresh=true`, which skips the browser's 5-minute cache.
+- **`complete: false`** means the server has no stories yet. The site asks again after 3 seconds.
+- **A call gives up after 15 seconds.** Every error has a Retry button.
+- **The reader** is a dialog that keeps the keyboard focus inside. Links open in a new tab.
+- **Columns:** one on phones, two from `md`, three from `lg`.
