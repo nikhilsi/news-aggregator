@@ -6,21 +6,26 @@ Shipped work lives in CHANGELOG.md; this file looks forward only.
 
 ## Now
 
-Both apps are live. Analytics is being added (#805): it is on the website, and version 2.3 of both apps is built.
+Both apps are live. Analytics is being added (#805): it is on the website, and version 2.3 of both apps is in the stores' review.
 
 | What | Where it stands (Dec 31, 2026) |
 |-|-|
 | iPhone 2.2 | Live on the App Store since Dec 30, 9:23 PM PT |
 | Android 2.2.0 | Live on [Google Play](https://play.google.com/store/apps/details?id=com.omspark.clearnews) since Dec 30, 8:07 PM PT |
-| Website and server | Live, 3.11.0, with the six counts |
+| Website and server | Live, 3.11.1, with the six counts |
 
-**Version 2.3 of both apps (#805)**
+**Waiting for the stores (#805)**
 
-Built, tested and reviewed. Nothing has been sent to a store. In this order, on Nikhil's go:
+| What | Where it stands (Dec 31, 2026) |
+|-|-|
+| iPhone 2.3 (build 8) | In Apple's review since 5:19 PM PT. Goes live by itself |
+| Android 2.3.0 (versionCode 3) | Sent to Google about 5:30 PM PT, with the new description. Goes live by itself |
 
-1. Deploy the website, for the privacy page that covers the apps' counts.
-2. iPhone 2.3 (build 8): `ios/scripts/testflight-upload.sh`, the new text from `appstore/metadata/`, and the App Privacy answers in App Store Connect (they have to match `PrivacyInfo.xcprivacy`: Device ID, Product Interaction and Coarse Location, for analytics, not linked, no tracking). Then submit.
-3. Android 2.3.0 (versionCode 3): the bundle, the new text from `playstore/metadata/`, and a look at the data safety form. Then submit.
+When each is live:
+
+1. CHANGELOG entry, CURRENT_STATE.md, the versions in README.md and both app READMEs, `docs/analytics.md`.
+2. The cards product-status, app-store-accounts and clearnews-behavior.
+3. After both: close #805, and look at the first visits with Nikhil.
 
 ## Ruled decisions that govern next steps
 

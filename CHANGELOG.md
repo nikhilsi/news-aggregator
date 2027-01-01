@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.11.1] - 2026-12-31 - The privacy page covers the apps' counts (#805)
+
+- The privacy page says what version 2.3 of the apps counts. Both were sent to their stores the same day.
+- A device set to GMT isn't counted, like one set to UTC.
+
 ## [3.11.0] - 2026-12-31 - Six counts on the website (#805)
 
 The aim, agreed with Nikhil: the reader is caught up, in as few taps and minutes as possible. These counts show how close we are.
