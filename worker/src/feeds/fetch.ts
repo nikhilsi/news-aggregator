@@ -22,7 +22,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * Bodies that are valid UTF-8 are decoded as UTF-8; otherwise by the charset
- * in Content-Type (spec section 3: fixes feeds that mislabel UTF-8, R10).
+ * in Content-Type (spec section 4: fixes feeds that mislabel UTF-8, R10).
  */
 export function decodeBody(bytes: Uint8Array, contentType: string | null): string {
   try {

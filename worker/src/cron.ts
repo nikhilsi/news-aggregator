@@ -160,7 +160,7 @@ export async function runCron(env: Env, now = Date.now()): Promise<RunSummary> {
     next[s.id] = { ...st, articles: kept, og };
   }
 
-  // Step 4: a source with no success for 24 hours loses its articles.
+  // A source with no success for 24 hours loses its articles.
   const agedOut: string[] = [];
   for (const [id, st] of Object.entries(next)) {
     if (st.articles.length && (st.ok_at === null || now - st.ok_at > MAX_AGE_MS)) {
@@ -171,7 +171,7 @@ export async function runCron(env: Env, now = Date.now()): Promise<RunSummary> {
   }
   if (Object.keys(prevBy).some((id) => !Object.hasOwn(next, id))) changed = true;
 
-  // Step 5: labels, embeddings and the hourly Today brief (#414). Never fails the run.
+  // Step 6: labels, embeddings and the hourly Today brief (#414). Never fails the run.
   const held = Object.values(next).flatMap((st) => st.articles);
   const ai = await enrich(env.AI as unknown as AiRunner | undefined, held, await readAi(env.CACHE), SOURCE_ORDER, now, deadline);
   if (ai.changed) {
@@ -179,7 +179,7 @@ export async function runCron(env: Env, now = Date.now()): Promise<RunSummary> {
     changed = true;
   }
 
-  // Step 6 and 7: feed first, then state.
+  // Step 7: feed first, then state.
   let feedWritten = false;
   let articleCount: number | null = null;
   if (changed) {

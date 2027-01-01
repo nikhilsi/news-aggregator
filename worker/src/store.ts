@@ -1,8 +1,8 @@
-// KV access for the two values the Worker keeps (spec section 4):
+// KV access for the values the cron keeps (spec section 2):
 //   "state": what the cron knows per source (validators, times, articles)
 //   "feed":  the merged lists the API serves
 //   "ai":    labels, embeddings and the Today brief, by article URL (#414)
-// Only the cron writes. Reads that fail to parse, or carry another schema
+// Only the cron writes these. Reads that fail to parse, or carry another schema
 // version, count as missing, which makes the next cron run a full run (R5).
 
 import { AI_VERSION, FEED_VERSION, STATE_VERSION, type AiStore, type Feed, type State } from './types.ts';

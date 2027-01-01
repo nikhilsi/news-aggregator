@@ -1,5 +1,5 @@
 // Builds the Feed the API serves from per-source articles: one list per tab,
-// computed the way get_articles computed it per request (spec section 4 step 6),
+// computed the way get_articles computed it per request (spec section 4),
 // plus the AI step's results (#414 step 2):
 //   - "latest" is what the first tab showed until Nov 1, 2026: every source merged
 //   - "all" (named Today) is the hourly brief, or the Latest list without one

@@ -12,7 +12,7 @@ cd ../worker && scripts/dev.sh start          # the site on http://localhost:878
 scripts/dev.sh stop
 ```
 
-`dev.sh` needs the ClearNews Cloudflare token. Without it, `npm run dev` in `worker/` serves the site, and `GET /__scheduled` fills it with one feed refresh.
+`dev.sh` needs the ClearNews Cloudflare token. Any local Worker needs a Cloudflare login, because Workers AI has no local version.
 
 `npm run dev` here can't show stories by itself: the live API refuses calls from another address.
 
@@ -59,6 +59,6 @@ web/src/
 - **Changing a tab or a search** keeps the old stories until the new ones arrive. An answer that comes too late is ignored.
 - **The refresh button** asks with `refresh=true`, which skips the browser's 5-minute cache.
 - **`complete: false`** means the server has no stories yet. The site asks again after 3 seconds.
-- **A call gives up after 15 seconds.** Every error has a Retry button.
+- **A call gives up after 15 seconds.** A list that failed has a Retry button. The reader links to the original instead.
 - **The reader** is a dialog that keeps the keyboard focus inside. Links open in a new tab.
 - **Columns:** one on phones, two from `md`, three from `lg`.

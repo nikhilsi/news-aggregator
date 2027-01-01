@@ -6,7 +6,7 @@
 # Each upload needs a build number not used before for its version: raise
 # CURRENT_PROJECT_VERSION in the project first. The build number is uploaded as is.
 # Apple then processes the build; it shows in App Store Connect under TestFlight.
-# Steps after that: docs/app-store-submission-playbook.md.
+# Steps after that: ios/README.md, "App Store Connect".
 # Output and the log go to ios/build/ (ignored by git).
 
 set -euo pipefail

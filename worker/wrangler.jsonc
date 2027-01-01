@@ -4,10 +4,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-10-28",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  // Live on getclearnews.com since the Nov 1, 2026 switchover (custom domains
-  // attached by scripts/cutover.mjs). The workers.dev address is off so there is
-  // one origin. ROLLBACK to the droplet: remove these routes first, or the next
-  // deploy takes the hostnames back (docs/deploy-runbook.md).
+  // Live on getclearnews.com since Nov 1, 2026. The workers.dev address is off so
+  // there is one origin.
   "routes": [
     { "pattern": "getclearnews.com", "custom_domain": true },
     { "pattern": "www.getclearnews.com", "custom_domain": true }
