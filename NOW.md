@@ -39,6 +39,7 @@ Built, tested and reviewed. Nothing has been sent to a store. In this order, on 
 - Android is on Google Play only. No GitHub APK, no F-Droid. A release is a signed bundle built on the Mac and uploaded in Play Console.
 - The iPhone app, the Android app and the website stay level with each other (Nikhil, Dec 30).
 - EU, on the App Store: not a trader (Nov 9). On Google Play the OmSpark account is a trader (Dec 8).
+- "What's new" text is short and about the reader, with no analytics words (Nikhil, Dec 31: "very cut and dry"). For 2.3 he picked: "We made some changes behind the scenes. They help us get you to your news faster."
 - Store text gets a pass for AI tells before any submission (Nov 9). Submissions to either store need Nikhil's go. New text that people see needs his OK.
 - GitaVani shares the Apple developer account. Its Claude Code session and ClearNews's coordinate App Store Connect and phone use by cross-session message.
 
